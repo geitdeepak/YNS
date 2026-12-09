@@ -1,0 +1,212 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon';
+import ChatPanel from '../../components/ChatPanel';
+import { Header } from '../../components/site/Header';
+import { CtaBand } from '../../components/site/Footer';
+import { useUI } from '../../state/UIContext';
+import { useData } from '../../state/DataContext';
+import { FIRM, HOME_PRACTICE_CARDS, TEAM } from '../../data/content';
+import { formatDate, readingTime } from '../../lib/utils';
+
+export function TrustRow() {
+  const { t, noTr } = useUI();
+  return (
+    <div translate={noTr.translate} className={`trust ${noTr.className || ''}`}>
+      <span><Icon name="shield" />{t.trustConfidential}</span>
+      <span><Icon name="clock" />{t.trustReply}</span>
+      <span><Icon name="user" />{t.trustLawyer}</span>
+    </div>
+  );
+}
+
+export default function Home() {
+  const { t, openChat, noTr } = useUI();
+  const { publications } = useData();
+  const [q, setQ] = useState('');
+  const latest = publications.filter((p) => p.status === 'Published').sort((a, b) => b.date.localeCompare(a.date));
+  const [featured, ...rest] = latest;
+
+  return (
+    <>
+      <section className="dots hero-section">
+        <Header />
+        <div className="container hero">
+          <div className="stack gap-24">
+            <span translate={noTr.translate} className={`kicker ${noTr.className || ''}`}>{t.heroKicker}</span>
+            <h1 {...noTr}>{t.heroTitle}</h1>
+            <p translate={noTr.translate} className={`hero-lead ${noTr.className || ''}`}>{t.heroLead}</p>
+            <form translate={noTr.translate} className={`hero-search ${noTr.className || ''}`} onSubmit={(e) => { e.preventDefault(); if (q.trim()) { openChat(q.trim()); setQ(''); } }}>
+              <span className="ic"><Icon name="search" size={20} /></span>
+              <label htmlFor="hq" className="sr">Describe your problem</label>
+              <input id="hq" placeholder={t.heroPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
+              <button type="submit" className="btn btn-primary">{t.findHelp}</button>
+            </form>
+            <div className="row wrap gap-8 popular">
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,.7)' }}>{t.popular}</span>
+              <Link to="/practice-areas/trademark-registration">Register a trademark</Link>
+              <Link to="/contact?service=Patent">File a patent</Link>
+              <Link to="/contact?service=Company%20%2F%20Corporate">Start a company</Link>
+              <Link to="/contact?service=Contracts">Contract review</Link>
+            </div>
+            <TrustRow />
+            <button type="button" className="hero-ask-card" onClick={() => openChat()}>
+              <span className="avatar" style={{ width: 40, height: 40, flexBasis: 40 }}><Icon name="chat" size={20} /></span>
+              <span className="grow stack" style={{ textAlign: 'left' }}>
+                <b className="display">Ask our assistant</b>
+                <span className="muted" style={{ fontSize: 13 }}>Answers in seconds · lawyer on request</span>
+              </span>
+              <Icon name="arrow" />
+            </button>
+          </div>
+          <div className="hero-chat">
+            <ChatPanel compact />
+          </div>
+        </div>
+      </section>
+
+      <section className="overlap">
+        <div className="container">
+          <div className="stats-band">
+            {FIRM.stats.map(([n, l]) => (
+              <div key={l}><span className="stat-num">{n}</span><span className="muted" style={{ fontSize: 14 }}>{l}</span></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <div className="stack gap-12"><p className="eyebrow">Practice areas</p><h2>One firm for your IP, your company and your disputes</h2></div>
+            <Link to="/practice-areas" className="link-arrow">All services <Icon name="arrow" size={16} /></Link>
+          </div>
+          <div className="g4">
+            <Link to="/practice-areas/trademark-registration" className="practice-feature dots">
+              <div className="stack gap-12">
+                <p className="eyebrow light">Most requested</p>
+                <span className="display" style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.1 }}>Trademark registration</span>
+                <span style={{ fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,.82)' }}>Search, filing and follow-up until your brand is registered, by an attorney who knows the Registry.</span>
+              </div>
+              <ul className="check-list">
+                {['Trademark search', 'Filing & objections', 'Oppositions', 'Renewals'].map((s) => <li key={s}><span style={{ color: 'var(--sky)' }}><Icon name="check" size={16} stroke={2.2} /></span>{s}</li>)}
+              </ul>
+              <span className="btn btn-white btn-sm" style={{ alignSelf: 'flex-start' }}>Explore service <Icon name="arrow" size={16} /></span>
+            </Link>
+            {HOME_PRACTICE_CARDS.map((c) => (
+              <Link key={c.n} to="/practice-areas" className="card practice-card">
+                <span style={{ fontSize: 12, color: 'var(--blue)', letterSpacing: '.08em' }}>{c.n}</span>
+                <span className="display" style={{ fontWeight: 700, fontSize: 20 }}>{c.t}</span>
+                <span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{c.d}</span>
+                <span className="link-arrow" style={{ marginTop: 'auto', fontSize: 14, fontWeight: 600 }}>Learn more <Icon name="arrow" size={15} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-soft">
+        <div className="container">
+          <div className="section-head"><div className="stack gap-12"><p className="eyebrow">How it works</p><h2>From first message to solved, in four steps</h2></div></div>
+          <ol className="steps">
+            {[['Tell us what happened', 'Search, chat with our assistant or send a query in plain words.'], ['Talk to a lawyer', 'An advocate calls you back within one working day.'],
+              ['Get a clear plan', 'You know the steps, the documents and the timeline.'], ['We handle it', 'We file, follow up and keep you updated at every stage.']].map(([h, d], i) => (
+              <li key={h}>
+                <span className={`step-num${i === 0 ? ' first' : ''}`}>{i + 1}</span>
+                <span className="display" style={{ fontWeight: 700, fontSize: 19 }}>{h}</span>
+                <span className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>{d}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <WhyUs />
+      <TeamSection />
+
+      <section className="section section-soft">
+        <div className="container">
+          <div className="section-head">
+            <div className="stack gap-12"><p className="eyebrow">Insights</p><h2>Articles, newsletters and legal news</h2></div>
+            <Link to="/publications" className="link-arrow">All publications <Icon name="arrow" size={16} /></Link>
+          </div>
+          {featured && (
+            <div className="insights">
+              <Link to={`/publications/${featured.id}`} className="pub-card">
+                <div className="cover" style={{ height: 260, backgroundImage: featured.cover ? `url(${featured.cover})` : undefined }}>{!featured.cover && '[Cover image]'}</div>
+                <div className="stack gap-10" style={{ padding: 26 }}>
+                  <span className="badge" style={{ alignSelf: 'flex-start', background: 'var(--navy)', color: '#fff' }}>{featured.type}</span>
+                  <span className="display" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25 }}>{featured.title}</span>
+                  <span className="muted" style={{ fontSize: 14 }}>{[featured.date && formatDate(featured.date), `${readingTime(featured.body)} min read`].filter(Boolean).join(' · ')}</span>
+                </div>
+              </Link>
+              <div className="stack gap-12">
+                {rest.slice(0, 3).map((p) => (
+                  <Link key={p.id} to={`/publications/${p.id}`} className="pub-row">
+                    <span className="pub-thumb" style={{ backgroundImage: p.cover ? `url(${p.cover})` : undefined }} />
+                    <span className="stack gap-6">
+                      <span className="eyebrow" style={{ fontSize: 12, letterSpacing: '.06em' }}>{p.type}</span>
+                      <span className="display" style={{ fontWeight: 700, fontSize: 17, lineHeight: 1.3 }}>{p.title}</span>
+                      {p.date && <span className="muted" style={{ fontSize: 13 }}>{formatDate(p.date)}</span>}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div style={{ height: 96 }} />
+      <CtaBand />
+    </>
+  );
+}
+
+export function WhyUs() {
+  return (
+    <section className="section">
+      <div className="container split">
+        <div className="stack gap-16">
+          <p className="eyebrow">Why Y&amp;S Legal</p>
+          <h2 className="h2">Clear advice. No jargon. No surprises.</h2>
+          <p className="muted" style={{ fontSize: 17, lineHeight: 1.7 }}>{FIRM.about}</p>
+          <Link to="/about" className="btn btn-navy" style={{ alignSelf: 'flex-start' }}>About the firm</Link>
+        </div>
+        <div className="g2">
+          {[['A lawyer, not a call centre', 'Every call is with an advocate.'], ['Plain language', 'We explain options so you can decide.'],
+            ['English & हिन्दी', 'Advice in the language you prefer.'], ['Updates without chasing', 'You hear from us at every stage.']].map(([h, d]) => (
+            <div key={h} className="feature-tile"><span className="display" style={{ fontWeight: 700, fontSize: 17 }}>{h}</span><span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{d}</span></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TeamSection() {
+  return (
+    <section className="section" id="team" style={{ paddingTop: 0 }}>
+      <div className="container">
+        <div className="section-head">
+          <div className="stack gap-12"><p className="eyebrow">Our people</p><h2>Partners and advocates</h2></div>
+          <Link to="/about#team" className="link-arrow">Meet the team <Icon name="arrow" size={16} /></Link>
+        </div>
+        <div className="g4">
+          {TEAM.map((m) => (
+            <div key={m.name} className="stack gap-12">
+              {m.photo
+                ? <img className="photo" src={m.photo} alt={m.name} loading="lazy" style={{ objectFit: 'cover', padding: 0, width: '100%' }} />
+                : <div className="photo" aria-hidden="true" style={{ alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--display)', fontSize: 44, fontWeight: 700, color: 'var(--navy)' }}>{m.name.replace(/^(Advocate|Adv\.|Ms\.|Mr\.)\s+/, '').split(' ').map((w) => w[0]).join('').slice(0, 2)}</div>}
+              <div className="stack gap-6">
+                <b className="display" style={{ fontSize: 18 }}>{m.name}</b>
+                <span style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600 }}>{m.role}</span>
+                <span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{m.bio}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

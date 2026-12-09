@@ -1,0 +1,41 @@
+# Y&S Legal — website and admin dashboard (React)
+
+React implementation of the "Sapphire" redesign: a mobile-responsive public website and an admin dashboard.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+```
+
+Admin sign-in: `/admin/login` — demo account `admin@yandslegal.com` / `admin123`.
+
+## Two roles
+
+| Role   | Who                     | Routes |
+|--------|-------------------------|--------|
+| public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/trademark-registration`, `/publications`, `/publications/:id`, `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
+| admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/publications`, `/admin/publications/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/settings` |
+
+Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state/AuthContext.jsx)); anyone without the admin role is sent to the login page.
+
+## How the pieces connect
+
+- **Leads**: contact query, consultation booking, service-page form, chatbot call-back, WhatsApp hand-off and the DPDP data-rights form all create a lead that shows up in Admin → Leads.
+- **Publications**: written in Admin → Publications. Published (or scheduled and now due) items appear on the public Publications page and the home page. A Hindi version shows only after it is marked "reviewed by a lawyer".
+- **Newsletter**: footer / form opt-ins add subscribers. Publications with "Also email to subscribers" are listed as campaigns. CSV import and export are supported.
+- **Settings**: phone, email, address, hours, WhatsApp number and chatbot greetings are edited in the admin and used across the public site.
+- **Languages**: English and Hindi are built in ([src/data/i18n.js](src/data/i18n.js)); other languages use Google Translate.
+- **Cookies**: consent banner + preferences modal; the language choice is only remembered when preference cookies are allowed.
+
+## Before going live
+
+This build has **no backend**. Data lives in the browser's `localStorage` ([src/state/DataContext.jsx](src/state/DataContext.jsx)) and the admin password is checked in the browser. To launch:
+
+1. Replace `login` in `AuthContext.jsx` with a real auth API, and check the admin role on the server for every admin request.
+2. Replace the actions in `DataContext.jsx` (`addLead`, `savePublication`, `subscribe`, …) with API calls. Components only use those actions, so the UI does not need to change.
+3. Send email/WhatsApp lead alerts and newsletters from the server (e.g. an email service and the WhatsApp Business API).
+4. Fill in the bracketed placeholders (`[number]`, `[Office address]`, team names, FAQ answers, legal-page values) and have the firm review the legal pages.
+5. Configure the host to serve `index.html` for all routes (SPA fallback).

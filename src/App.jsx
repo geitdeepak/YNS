@@ -1,0 +1,76 @@
+import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
+import { DataProvider } from './state/DataContext';
+import { AuthProvider, RequireRole } from './state/AuthContext';
+import { UIProvider } from './state/UIContext';
+
+import PublicLayout from './components/site/PublicLayout';
+import Home from './pages/public/Home';
+import PracticeAreas from './pages/public/PracticeAreas';
+import ServiceTrademark from './pages/public/ServiceTrademark';
+import Publications, { PublicationDetail } from './pages/public/Publications';
+import Contact from './pages/public/Contact';
+import Legal from './pages/public/Legal';
+import { About, Assistant, Careers, NotFoundPage } from './pages/public/Misc';
+
+import AdminLayout from './pages/admin/AdminLayout';
+import Login from './pages/admin/Login';
+import Dashboard from './pages/admin/Dashboard';
+import Leads from './pages/admin/Leads';
+import PublicationsAdmin from './pages/admin/PublicationsAdmin';
+import Editor from './pages/admin/Editor';
+import Newsletter from './pages/admin/Newsletter';
+import { ChatbotSettings, Settings } from './pages/admin/SettingsPages';
+
+// Remount the editor when switching between publications so its form state resets.
+function EditorRoute() {
+  const { id } = useParams();
+  return <Editor key={id} />;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
+}
+
+export function AppRoutes() {
+  return (
+      <DataProvider>
+        <AuthProvider>
+          <UIProvider>
+            <Routes>
+              {/* Public role: open to everyone */}
+              <Route element={<PublicLayout />}>
+                <Route index element={<Home />} />
+                <Route path="about" element={<About />} />
+                <Route path="careers" element={<Careers />} />
+                <Route path="practice-areas" element={<PracticeAreas />} />
+                <Route path="practice-areas/trademark-registration" element={<ServiceTrademark />} />
+                <Route path="publications" element={<Publications />} />
+                <Route path="publications/:id" element={<PublicationDetail />} />
+                <Route path="contact" element={<Contact />} />
+                <Route path="legal" element={<Legal />} />
+                <Route path="legal/:tab" element={<Legal />} />
+                <Route path="assistant" element={<Assistant />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+
+              {/* Admin role: signed-in firm staff only */}
+              <Route path="admin/login" element={<Login />} />
+              <Route path="admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
+                <Route index element={<Dashboard />} />
+                <Route path="leads" element={<Leads />} />
+                <Route path="publications" element={<PublicationsAdmin />} />
+                <Route path="publications/:id" element={<EditorRoute />} />
+                <Route path="newsletter" element={<Newsletter />} />
+                <Route path="chatbot" element={<ChatbotSettings />} />
+                <Route path="settings" element={<Settings />} />
+              </Route>
+            </Routes>
+          </UIProvider>
+        </AuthProvider>
+      </DataProvider>
+  );
+}

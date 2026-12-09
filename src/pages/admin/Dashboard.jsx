@@ -1,0 +1,76 @@
+import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon';
+import { AdminHeader } from './AdminLayout';
+import { Kpi, StatusBadge } from './common';
+import { useData } from '../../state/DataContext';
+import { formatDate, initials, timeAgo } from '../../lib/utils';
+
+export default function Dashboard() {
+  const { leads, publications, subscribers } = useData();
+  const week = Date.now() - 7 * 86400000;
+  const month = Date.now() - 30 * 86400000;
+  const newWeek = leads.filter((l) => new Date(l.at) >= week).length;
+  const waiting = leads.filter((l) => l.st === 'New').length;
+  const converted = leads.filter((l) => l.st === 'Converted').length;
+  const activeSubs = subscribers.filter((s) => s.status === 'Active').length;
+  const nextSend = publications.filter((p) => p.status === 'Scheduled' && p.email).sort((a, b) => a.date.localeCompare(b.date))[0];
+
+  const bySource = leads.reduce((acc, l) => ({ ...acc, [l.src]: (acc[l.src] || 0) + 1 }), {});
+  const maxSrc = Math.max(1, ...Object.values(bySource));
+  const byService = Object.entries(leads.reduce((acc, l) => ({ ...acc, [l.s]: (acc[l.s] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  return (
+    <>
+      <AdminHeader title="Dashboard" subtitle="An overview of enquiries, publications and subscribers">
+        <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New publication</Link>
+      </AdminHeader>
+      <div className="g4" style={{ gap: 16 }}>
+        <Kpi label="New leads this week" value={newWeek} hint={`${leads.length} total`} icon="plus" />
+        <Kpi label="Waiting for reply" value={waiting} hint="Reply within 1 working day" icon="clock" />
+        <Kpi label="Converted to clients" value={converted} hint={`${leads.length ? Math.round((converted / leads.length) * 100) : 0}% of all leads`} icon="check" />
+        <Kpi label="Active subscribers" value={activeSubs} hint={`${subscribers.filter((s) => new Date(s.at) >= month).length} new this month`} icon="user" />
+      </div>
+
+      <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
+        <section className="panel" style={{ flex: '999 1 520px', minWidth: 0, overflow: 'hidden' }}>
+          <div className="panel-head"><h2>Latest leads</h2><Link to="/admin/leads" className="link-arrow" style={{ fontSize: 14 }}>All leads <Icon name="arrow" size={15} /></Link></div>
+          <div className="table-wrap">
+            <table className="table" style={{ minWidth: 520 }}>
+              <thead><tr><th>Lead</th><th>Service</th><th>Received</th><th>Status</th></tr></thead>
+              <tbody>
+                {leads.slice(0, 6).map((l) => (
+                  <tr key={l.id}>
+                    <td><Link to={`/admin/leads?id=${l.id}`} className="row gap-10" style={{ color: 'var(--ink)', textDecoration: 'none' }}><span className="avatar avatar-sm">{initials(l.n)}</span><b>{l.n}</b></Link></td>
+                    <td>{l.s}</td><td className="muted">{timeAgo(l.at)}</td><td><StatusBadge s={l.st} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div className="stack gap-20" style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <section className="panel panel-pad stack gap-12">
+            <h2 style={{ fontSize: 17 }}>Leads by source</h2>
+            {Object.entries(bySource).map(([src, n]) => (
+              <div key={src} className="stack gap-6">
+                <span className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}><span>{src}</span><b>{n}</b></span>
+                <span style={{ height: 8, borderRadius: 999, background: 'var(--tint)' }}><span style={{ display: 'block', height: '100%', width: `${(n / maxSrc) * 100}%`, borderRadius: 999, background: 'var(--navy)' }} /></span>
+              </div>
+            ))}
+          </section>
+          <section className="panel panel-pad stack gap-10">
+            <h2 style={{ fontSize: 17 }}>Top services asked about</h2>
+            {byService.map(([s, n]) => <span key={s} className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}><span>{s}</span><span className="badge badge-tint">{n}</span></span>)}
+          </section>
+          <section className="panel panel-pad stack gap-8">
+            <h2 style={{ fontSize: 17 }}>Next newsletter</h2>
+            {nextSend
+              ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span><Link to={`/admin/publications/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link></>
+              : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled. <Link to="/admin/publications/new?type=Newsletter">Write one</Link></span>}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
