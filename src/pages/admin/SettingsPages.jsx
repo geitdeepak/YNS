@@ -33,7 +33,7 @@ export function ChatbotSettings() {
           </label>
           <label className="check" style={{ fontSize: 15, color: 'var(--ink)' }}>
             <input type="checkbox" checked={draft.enquiryPopup !== false} onChange={set('enquiryPopup')} />
-            <span><b>Open “Tell us what you need” automatically for new visitors</b><br /><span className="muted" style={{ fontSize: 13 }}>Appears once, after the disclaimer. Visitors can close it; it does not come back once closed or submitted.</span></span>
+            <span><b>Open “Tell us what you need” automatically for new visitors</b><br /><span className="muted" style={{ fontSize: 13 }}>Appears a few seconds after the disclaimer, once per visit. If a visitor closes it, it returns on their next visit; after they submit it, it stops appearing.</span></span>
           </label>
           <label className="field" style={{ maxWidth: 260 }}><span>Open after (seconds)</span>
             <input className="input input-sm" type="number" min={0} max={60} value={draft.enquiryPopupDelay ?? 4} disabled={draft.enquiryPopup === false}

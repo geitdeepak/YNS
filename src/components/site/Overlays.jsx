@@ -114,7 +114,10 @@ export function CookieModal() {
 }
 
 /* Floating chat button + popover (desktop), WhatsApp FAB, and bottom quick-contact bar (mobile). */
-const ENQUIRY_DONE_KEY = 'yns-enquiry-done';
+// Closing hides it for this visit (browser session); submitting hides it for good.
+const ENQUIRY_CLOSED_KEY = 'yns-enquiry-closed';
+const ENQUIRY_SENT_KEY = 'yns-enquiry-sent';
+const enquiryDone = () => sessionStorage.getItem(ENQUIRY_CLOSED_KEY) || localStorage.getItem(ENQUIRY_SENT_KEY);
 
 /*
  * "Tell us what you need" — opens by itself for new visitors a few seconds after they arrive
@@ -133,13 +136,13 @@ export function EnquiryPopup() {
   const eligible = settings.enquiryPopup !== false && disclaimerDone && pathname !== '/assistant' && !pathname.startsWith('/legal') && !pathname.startsWith('/contact');
 
   useEffect(() => {
-    if (!eligible || open || chat.open || cookieModal || localStorage.getItem(ENQUIRY_DONE_KEY)) return undefined;
+    if (!eligible || open || chat.open || cookieModal || enquiryDone()) return undefined;
     const delay = Math.max(0, Number(settings.enquiryPopupDelay ?? 4)) * 1000;
     const id = setTimeout(() => setOpen(true), delay);
     return () => clearTimeout(id);
   }, [eligible, open, chat.open, cookieModal, settings.enquiryPopupDelay]);
 
-  const close = () => { localStorage.setItem(ENQUIRY_DONE_KEY, '1'); setOpen(false); };
+  const close = () => { sessionStorage.setItem(ENQUIRY_CLOSED_KEY, '1'); setOpen(false); };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -159,7 +162,7 @@ export function EnquiryPopup() {
     if (!f.service) return setErr('Please choose a service area.');
     if (!f.consent) return setErr('Please give consent so we can contact you.');
     addLead({ n: f.name.trim(), p: f.phone.trim(), s: f.service, src: 'Website form', m: 'Enquiry from the “Tell us what you need” pop-up.' });
-    localStorage.setItem(ENQUIRY_DONE_KEY, '1');
+    localStorage.setItem(ENQUIRY_SENT_KEY, '1');
     setErr(''); setSent(true);
   };
 
