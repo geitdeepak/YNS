@@ -4,7 +4,8 @@ import Icon from '../Icon';
 import ChatPanel from '../ChatPanel';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
-import { telHref, waHref } from '../../lib/utils';
+import { isPhone, telHref, waHref } from '../../lib/utils';
+import { SERVICE_OPTIONS } from '../../data/content';
 
 /* Bar Council of India rules: advocates may not solicit work, so visitors confirm they came of their own accord. */
 export function DisclaimerModal() {
@@ -113,6 +114,109 @@ export function CookieModal() {
 }
 
 /* Floating chat button + popover (desktop), WhatsApp FAB, and bottom quick-contact bar (mobile). */
+const ENQUIRY_DONE_KEY = 'yns-enquiry-done';
+
+/*
+ * "Tell us what you need" — opens by itself for new visitors a few seconds after they arrive
+ * (after the disclaimer). Closing or submitting it is remembered, so it does not come back.
+ */
+export function EnquiryPopup() {
+  const { disclaimerOk, openChat, chat, cookieModal } = useUI();
+  const { settings, addLead } = useData();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: '', phone: '', service: '', consent: false });
+  const [err, setErr] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const disclaimerDone = settings.disclaimerEnabled === false || disclaimerOk;
+  const eligible = settings.enquiryPopup !== false && disclaimerDone && pathname !== '/assistant' && !pathname.startsWith('/legal') && !pathname.startsWith('/contact');
+
+  useEffect(() => {
+    if (!eligible || open || chat.open || cookieModal || localStorage.getItem(ENQUIRY_DONE_KEY)) return undefined;
+    const delay = Math.max(0, Number(settings.enquiryPopupDelay ?? 4)) * 1000;
+    const id = setTimeout(() => setOpen(true), delay);
+    return () => clearTimeout(id);
+  }, [eligible, open, chat.open, cookieModal, settings.enquiryPopupDelay]);
+
+  const close = () => { localStorage.setItem(ENQUIRY_DONE_KEY, '1'); setOpen(false); };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && close();
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [open]);
+
+  if (!open) return null;
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!f.name.trim()) return setErr('Please enter your name.');
+    if (!isPhone(f.phone)) return setErr('Please enter a valid phone number.');
+    if (!f.service) return setErr('Please choose a service area.');
+    if (!f.consent) return setErr('Please give consent so we can contact you.');
+    addLead({ n: f.name.trim(), p: f.phone.trim(), s: f.service, src: 'Website form', m: 'Enquiry from the “Tell us what you need” pop-up.' });
+    localStorage.setItem(ENQUIRY_DONE_KEY, '1');
+    setErr(''); setSent(true);
+  };
+
+  return (
+    <div className="modal-backdrop enquiry-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
+      <section className="modal enquiry-modal" role="dialog" aria-modal="true" aria-labelledby="enq-title">
+        <div className="row gap-12" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <span className="row gap-10">
+            <span className="brand-mark" style={{ background: 'var(--navy)', color: '#fff' }}>Y&amp;S</span>
+            <span className="stack" style={{ lineHeight: 1.2 }}>
+              <b className="display" style={{ fontSize: 17 }}>Y&amp;S Legal</b>
+              <span style={{ fontSize: 11, letterSpacing: '.08em', color: 'var(--muted)', textTransform: 'uppercase' }}>Advocates · IP Attorneys</span>
+            </span>
+          </span>
+          <button type="button" className="icon-btn" style={{ width: 40, height: 40, flexBasis: 40 }} onClick={close} aria-label="Close"><Icon name="close" size={16} /></button>
+        </div>
+
+        {sent ? (
+          <div className="stack gap-12" style={{ padding: '8px 0' }}>
+            <div className="success-box" role="status">Thank you, {f.name.trim().split(' ')[0]} — a lawyer will call you within one working day.</div>
+            <button type="button" className="btn btn-navy" onClick={() => setOpen(false)}>Continue to the website</button>
+          </div>
+        ) : (
+          <form className="stack gap-12" onSubmit={submit} noValidate>
+            <div className="stack gap-6">
+              <p className="eyebrow" style={{ fontSize: 11 }}>How can we help?</p>
+              <h2 id="enq-title" style={{ fontSize: 28, fontWeight: 700 }}>Tell us what you <span style={{ color: 'var(--blue)' }}>need</span></h2>
+              <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>Share a few details and a lawyer will call you back — the first call is free.</p>
+            </div>
+            <label className="field"><span>Your name</span><input className="input input-sm" autoComplete="name" autoFocus placeholder="Enter your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+            <label className="field"><span>Phone number</span><input className="input input-sm" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+            <label className="field"><span>What kind of service do you need?</span>
+              <select className="input input-sm" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>
+                <option value="">Choose a service area</option>
+                {SERVICE_OPTIONS.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} />
+              <span>I consent to Y&amp;S Legal contacting me about this enquiry, as described in the <Link to="/legal/privacy" onClick={close}>Privacy Notice</Link>.</span>
+            </label>
+            {err && <p className="error-text" role="alert">{err}</p>}
+            <button type="submit" className="btn btn-primary">Submit enquiry <Icon name="arrow" size={16} /></button>
+            <div className="row gap-10 muted" style={{ fontSize: 12 }}><span className="grow" style={{ height: 1, background: 'var(--line)' }} />OR<span className="grow" style={{ height: 1, background: 'var(--line)' }} /></div>
+            <div className="enquiry-alt">
+              <a href={telHref(settings.phone)} className="btn btn-outline btn-sm"><Icon name="phone" size={15} />Call us</a>
+              <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" onClick={close}><Icon name="whatsapp" size={15} />WhatsApp</a>
+              {settings.chatEnabled && <button type="button" className="btn btn-navy btn-sm" onClick={() => { close(); openChat(); }}><Icon name="chat" size={15} />Ask our assistant</button>}
+            </div>
+            <p className="muted row gap-6" style={{ fontSize: 12 }}><Icon name="lock" size={13} />Please don’t share confidential details here.</p>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export function FloatingActions() {
   const { chat, openChat, closeChat, t, noTr } = useUI();
   const { settings } = useData();

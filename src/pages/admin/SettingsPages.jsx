@@ -15,7 +15,7 @@ function useDraft(keys) {
 }
 
 export function ChatbotSettings() {
-  const { draft, setDraft, dirty, save } = useDraft(['chatEnabled', 'whatsapp', 'waMessage', 'chatGreeting', 'chatGreetingHi']);
+  const { draft, setDraft, dirty, save } = useDraft(['chatEnabled', 'whatsapp', 'waMessage', 'chatGreeting', 'chatGreetingHi', 'enquiryPopup', 'enquiryPopupDelay']);
   const [flash, setFlash] = useFlash();
   const [previewKey, setPreviewKey] = useState(0);
   const set = (k) => (e) => setDraft({ ...draft, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -30,6 +30,14 @@ export function ChatbotSettings() {
           <label className="check" style={{ fontSize: 15, color: 'var(--ink)' }}>
             <input type="checkbox" checked={draft.chatEnabled} onChange={set('chatEnabled')} />
             <span><b>Show the floating assistant on the website</b><br /><span className="muted" style={{ fontSize: 13 }}>The home page assistant and /assistant page stay available.</span></span>
+          </label>
+          <label className="check" style={{ fontSize: 15, color: 'var(--ink)' }}>
+            <input type="checkbox" checked={draft.enquiryPopup !== false} onChange={set('enquiryPopup')} />
+            <span><b>Open “Tell us what you need” automatically for new visitors</b><br /><span className="muted" style={{ fontSize: 13 }}>Appears once, after the disclaimer. Visitors can close it; it does not come back once closed or submitted.</span></span>
+          </label>
+          <label className="field" style={{ maxWidth: 260 }}><span>Open after (seconds)</span>
+            <input className="input input-sm" type="number" min={0} max={60} value={draft.enquiryPopupDelay ?? 4} disabled={draft.enquiryPopup === false}
+              onChange={(e) => setDraft({ ...draft, enquiryPopupDelay: Math.min(60, Math.max(0, Number(e.target.value) || 0)) })} />
           </label>
           <label className="field"><span>WhatsApp Business number (with country code, digits only)</span>
             <input className="input" inputMode="numeric" value={draft.whatsapp} onChange={set('whatsapp')} placeholder="919876543210" />

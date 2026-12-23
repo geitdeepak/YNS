@@ -23,6 +23,8 @@ export const SEED = {
     chatGreeting: 'Hi! Tell me what’s going on and I’ll point you to the right lawyer.',
     chatGreetingHi: 'नमस्ते! बताइए क्या हुआ है, मैं आपको सही वकील तक पहुँचाऊँगा।',
     chatEnabled: true,
+    enquiryPopup: true,
+    enquiryPopupDelay: 4,
     lawyers: ['Adv. Mohammad Yunus', 'Ms. Shabnam Perween'],
   },
   leads: [
@@ -83,6 +85,7 @@ export const SEED = {
       status: 'Published',
       date: iso(40),
       email: false,
+      cover: '/img/brand.svg',
       topics: ['Trademarks'],
       summary: 'Why registering and protecting a trademark early matters — looking at the Trade Marks Act, 1999, the Madrid Protocol and lessons from trademark disputes.',
       body: '<p>[Full article text to be migrated from the current website.]</p><p>Original: <a href="https://www.yandslegal.com/alternative-dispute-resolution-vs-litigation/">yandslegal.com</a></p>',

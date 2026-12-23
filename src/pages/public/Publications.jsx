@@ -5,7 +5,7 @@ import PageHero from '../../components/site/PageHero';
 import { CtaBand, SubscribeForm } from '../../components/site/Footer';
 import { useData } from '../../state/DataContext';
 import { useUI } from '../../state/UIContext';
-import { formatDate, readingTime, sanitizeHtml } from '../../lib/utils';
+import { coverFor, formatDate, readingTime, sanitizeHtml } from '../../lib/utils';
 import NotFound from './NotFound';
 
 const TABS = [['All', 'All'], ['Article', 'Articles'], ['Newsletter', 'Newsletters'], ['News', 'News'], ['IP Alert', 'IP Alerts']];
@@ -16,7 +16,7 @@ const isLive = (p) => p.status === 'Published' || (p.status === 'Scheduled' && p
 export function PubCard({ p }) {
   return (
     <Link to={`/publications/${p.id}`} className="pub-card">
-      <div className="cover" style={{ height: 180, backgroundImage: p.cover ? `url(${p.cover})` : undefined }}>{!p.cover && '[Cover image]'}</div>
+      <div className="cover" role="img" aria-label="" style={{ height: 180, backgroundImage: `url(${coverFor(p)})` }} />
       <div className="stack gap-10" style={{ padding: 22 }}>
         <span className="eyebrow" style={{ fontSize: 12, letterSpacing: '.06em' }}>{p.type}</span>
         <span className="display" style={{ fontWeight: 700, fontSize: 19, lineHeight: 1.3 }}>{p.title}</span>
@@ -104,7 +104,7 @@ export function PublicationDetail() {
         <p style={{ color: 'rgba(255,255,255,.8)', fontSize: 15 }}>{[p.date && formatDate(p.date), p.author, `${readingTime(body)} min read`].filter(Boolean).join(' · ')}</p>
       </PageHero>
       <article className="container" style={{ maxWidth: 860, paddingTop: 56, paddingBottom: 64 }}>
-        {p.cover && <img src={p.cover} alt="" style={{ borderRadius: 24, marginBottom: 32, width: '100%' }} />}
+        <img src={coverFor(p)} alt="" style={{ borderRadius: 24, marginBottom: 32, width: '100%', aspectRatio: p.cover ? undefined : '1200 / 630', objectFit: 'cover' }} />
         {p.summary && <p style={{ fontSize: 19, lineHeight: 1.6, marginBottom: 24 }}>{p.summary}</p>}
         <div className="prose" dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }} />
         {p.topics?.length > 0 && <div className="row wrap gap-6" style={{ marginTop: 32 }}>{p.topics.map((tp) => <span key={tp} className="badge badge-tint">{tp}</span>)}</div>}

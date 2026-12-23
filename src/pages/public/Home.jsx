@@ -7,7 +7,7 @@ import { CtaBand } from '../../components/site/Footer';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
 import { FIRM, HOME_PRACTICE_CARDS, TEAM } from '../../data/content';
-import { formatDate, readingTime } from '../../lib/utils';
+import { coverFor, formatDate, readingTime } from '../../lib/utils';
 
 export function TrustRow() {
   const { t, noTr } = useUI();
@@ -133,7 +133,7 @@ export default function Home() {
           {featured && (
             <div className="insights">
               <Link to={`/publications/${featured.id}`} className="pub-card">
-                <div className="cover" style={{ height: 260, backgroundImage: featured.cover ? `url(${featured.cover})` : undefined }}>{!featured.cover && '[Cover image]'}</div>
+                <div className="cover" style={{ height: 260, backgroundImage: `url(${coverFor(featured)})` }} />
                 <div className="stack gap-10" style={{ padding: 26 }}>
                   <span className="badge" style={{ alignSelf: 'flex-start', background: 'var(--navy)', color: '#fff' }}>{featured.type}</span>
                   <span className="display" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.25 }}>{featured.title}</span>
@@ -143,7 +143,7 @@ export default function Home() {
               <div className="stack gap-12">
                 {rest.slice(0, 3).map((p) => (
                   <Link key={p.id} to={`/publications/${p.id}`} className="pub-row">
-                    <span className="pub-thumb" style={{ backgroundImage: p.cover ? `url(${p.cover})` : undefined }} />
+                    <span className="pub-thumb" style={{ backgroundImage: `url(${coverFor(p)})` }} />
                     <span className="stack gap-6">
                       <span className="eyebrow" style={{ fontSize: 12, letterSpacing: '.06em' }}>{p.type}</span>
                       <span className="display" style={{ fontWeight: 700, fontSize: 17, lineHeight: 1.3 }}>{p.title}</span>

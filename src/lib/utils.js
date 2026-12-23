@@ -27,6 +27,14 @@ export const initials = (name = '') => name.split(/\s+/).filter(Boolean).map((w)
 export const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
 export const waHref = (number, text = '') => `https://wa.me/${String(number).replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
+// Cover image for a publication: its own upload, or an illustration matching its type/topic (public/img).
+export function coverFor(p = {}) {
+  if (p.cover) return p.cover;
+  if (p.type === 'Newsletter') return '/img/newsletter.svg';
+  const topic = (p.topics || [])[0];
+  return { Patents: '/img/patent.svg', Trademarks: '/img/trademark.svg', Corporate: '/img/company.svg', Litigation: '/img/justice.svg' }[topic] || '/img/brand.svg';
+}
+
 export const readingTime = (html = '') => Math.max(1, Math.round(html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200));
 
 export function downloadCsv(filename, rows) {

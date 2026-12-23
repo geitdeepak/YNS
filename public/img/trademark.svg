@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#061a4d"/><stop offset="0.55" stop-color="#0b2a7a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  <pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff" fill-opacity=".14"/></pattern>
+</defs>
+<rect width="1200" height="630" fill="url(#g)"/>
+<rect width="1200" height="630" fill="url(#d)"/>
+<circle cx="1010" cy="110" r="270" fill="#7dd3fc" fill-opacity=".08"/>
+<circle cx="160" cy="580" r="220" fill="#fff" fill-opacity=".05"/>
+<path d="M0 520 C 300 450 520 600 1200 470 V630 H0Z" fill="#fff" fill-opacity=".04"/>
+<g transform="translate(600 325)">
+  <path d="M-210 -120 H70 L190 0 L70 120 H-210 A30 30 0 0 1 -240 90 V-90 A30 30 0 0 1 -210 -120 Z" fill="#fff" fill-opacity=".08" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="100" cy="0" r="20" fill="none" stroke="#7dd3fc" stroke-width="10"/>
+  <text x="-80" y="42" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="124" fill="#ffffff" text-anchor="middle">TM</text>
+  <circle cx="250" cy="-160" r="56" fill="#7dd3fc"/>
+  <text x="250" y="-136" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="66" fill="#061a4d" text-anchor="middle">R</text>
+  <circle cx="250" cy="-160" r="40" fill="none" stroke="#061a4d" stroke-width="6"/>
+</g>
+</svg>

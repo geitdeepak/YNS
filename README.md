@@ -27,6 +27,8 @@ Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state
 - **Publications**: written in Admin → Publications. Published (or scheduled and now due) items appear on the public Publications page and the home page. A Hindi version shows only after it is marked "reviewed by a lawyer".
 - **Newsletter**: footer / form opt-ins add subscribers. Publications with "Also email to subscribers" are listed as campaigns. CSV import and export are supported.
 - **Settings**: phone, email, address, hours, WhatsApp number and pre-filled message, chatbot greetings, the team shown on the website and the Bar Council disclaimer are edited in the admin and used across the public site.
+- **"Tell us what you need" pop-up**: opens by itself for new visitors a few seconds after the disclaimer (delay and on/off in Admin → Chatbot). Visitors can close it (×, Esc or clicking outside); once closed or submitted it does not come back. Submissions become leads.
+- **Images**: all illustrations in `public/img` (article covers, service banners, hero background, `og-image.png` for link previews) were drawn for this site as SVG — no stock or third-party artwork. Replace them with the firm's own photos any time.
 - **Bar Council disclaimer**: visitors confirm "I agree" once before using the site (can be switched off in Admin → Settings).
 - **Assistant**: recognises services and links to the matching service page, answers office/hours/contact/fees questions from Settings, and hands off to a lawyer by call-back or WhatsApp.
 - **Lead follow-ups**: set a "Follow up on" date on a lead; due and overdue follow-ups show on the dashboard.

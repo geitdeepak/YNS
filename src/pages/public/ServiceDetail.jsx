@@ -11,6 +11,13 @@ import { PRACTICE_AREAS } from '../../data/content';
 import { SERVICE_DETAILS } from '../../data/services';
 import { NotFoundPage } from './Misc';
 
+// Original illustrations in public/img (drawn for this site).
+const SERVICE_IMAGES = {
+  'trademark-registration': '/img/trademark.svg', patent: '/img/patent.svg', 'copyright-registration': '/img/copyright.svg',
+  'design-registration': '/img/brand.svg', 'company-registration': '/img/company.svg', certifications: '/img/brand.svg',
+  contracts: '/img/contract.svg', disputes: '/img/justice.svg',
+};
+
 function ServiceLeadForm({ page }) {
   const { addLead, subscribe, settings } = useData();
   const empty = { name: '', phone: '', email: '', brand: '', message: '', consent: false, newsletter: false };
@@ -87,7 +94,8 @@ export default function ServiceDetail({ slug: fixedSlug }) {
       <section className="container" style={{ paddingTop: 64, paddingBottom: 96 }}>
         <div className="two-col" style={{ gap: 56 }}>
           <div className="main stack" style={{ gap: 56 }}>
-            <div className="stack gap-16">
+            <img className="service-banner" src={SERVICE_IMAGES[slug] || '/img/brand.svg'} alt="" width="1200" height="630" />
+            <div className="stack gap-16" style={{ marginTop: -24 }}>
               <p className="eyebrow">Why it matters</p>
               <h2 className="service-h2">{page.whyTitle}</h2>
               <p className="muted" style={{ fontSize: 17, lineHeight: 1.7 }}>{page.whyText}</p>
