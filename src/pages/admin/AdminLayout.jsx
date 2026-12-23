@@ -42,7 +42,7 @@ export function AdminHeader({ title, subtitle, children }) {
 
 export default function AdminLayout() {
   const { logout, user } = useAuth();
-  const { settings, leads } = useData();
+  const { leads } = useData();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -73,10 +73,6 @@ export default function AdminLayout() {
           <Link to="/" target="_blank" className="row gap-10" style={{ color: 'rgba(255,255,255,.78)', textDecoration: 'none', padding: '10px 14px', fontSize: 14 }}><Icon name="external" />View website</Link>
           <button type="button" className="row gap-10" onClick={() => { logout(); navigate('/admin/login'); }}
             style={{ background: 'none', border: 0, color: 'rgba(255,255,255,.78)', padding: '10px 14px', fontSize: 14 }}><Icon name="logout" />Sign out</button>
-          <div style={{ background: 'rgba(255,255,255,.08)', borderRadius: 16, padding: 14, fontSize: 13, lineHeight: 1.5 }}>
-            <b style={{ display: 'block' }}>Leads go to</b>
-            {[settings.alertEmail && 'Email', settings.alertWhatsapp && 'WhatsApp'].filter(Boolean).join(' + ') || 'Dashboard only'} alert to {settings.leadAlertTo}
-          </div>
         </div>
       </aside>
       <main className="admin-main">
