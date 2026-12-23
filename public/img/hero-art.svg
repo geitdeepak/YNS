@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" aria-hidden="true">
+<defs>
+  <radialGradient id="glow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".28"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+</defs>
+<circle cx="300" cy="280" r="290" fill="url(#glow)"/>
+<circle cx="300" cy="280" r="215" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+<circle cx="300" cy="280" r="255" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="2" stroke-dasharray="4 10"/>
+<g transform="translate(300 300)" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -175 V150"/>
+  <path d="M-185 -130 Q0 -150 185 -130"/>
+  <path d="M-185 -130 L-245 -5 M-185 -130 L-125 -5"/>
+  <path d="M185 -130 L125 -5 M185 -130 L245 -5"/>
+  <path d="M-262 -5 A80 44 0 0 0 -108 -5 Z" fill="url(#pan)"/>
+  <path d="M108 -5 A80 44 0 0 0 262 -5 Z" fill="url(#pan)" stroke="#7dd3fc"/>
+  <path d="M-95 195 H95 M-55 158 H55 M-25 150 L-45 195 M25 150 L45 195"/>
+</g>
+<circle cx="300" cy="108" r="17" fill="#7dd3fc"/>
+<!-- small floating badges -->
+<g transform="translate(92 410)"><rect x="-44" y="-30" width="88" height="60" rx="16" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text y="11" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="28" fill="#ffffff" text-anchor="middle">TM</text></g>
+<g transform="translate(512 420)"><circle r="34" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M12 -12 A17 17 0 1 0 12 12" fill="none" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/></g>
+<g transform="translate(500 120)"><rect x="-26" y="-34" width="52" height="68" rx="8" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M-13 -14 H13 M-13 -2 H13 M-13 10 H5" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(104 140)"><circle r="30" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M0 -12 a10 10 0 0 1 6 18 v4 h-12 v-4 a10 10 0 0 1 6 -18z M-5 16 h10" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

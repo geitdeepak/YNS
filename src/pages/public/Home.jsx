@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
-import ChatPanel from '../../components/ChatPanel';
 import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
 import { useUI } from '../../state/UIContext';
@@ -45,9 +44,9 @@ export default function Home() {
             <div className="row wrap gap-8 popular">
               <span style={{ fontSize: 13, color: 'rgba(255,255,255,.7)' }}>{t.popular}</span>
               <Link to="/practice-areas/trademark-registration">Register a trademark</Link>
-              <Link to="/contact?service=Patent">File a patent</Link>
-              <Link to="/contact?service=Company%20%2F%20Corporate">Start a company</Link>
-              <Link to="/contact?service=Contracts">Contract review</Link>
+              <Link to="/practice-areas/patent">File a patent</Link>
+              <Link to="/practice-areas/company-registration">Start a company</Link>
+              <Link to="/practice-areas/contracts">Contract review</Link>
             </div>
             <TrustRow />
             <button type="button" className="hero-ask-card" onClick={() => openChat()}>
@@ -59,8 +58,9 @@ export default function Home() {
               <Icon name="arrow" />
             </button>
           </div>
-          <div className="hero-chat">
-            <ChatPanel compact />
+          {/* Decorative illustration (original SVG). The assistant opens from "Ask us" / the search box instead. */}
+          <div className="hero-art" aria-hidden="true">
+            <img src="/img/hero-art.svg" alt="" width="600" height="600" />
           </div>
         </div>
       </section>

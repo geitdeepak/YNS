@@ -199,7 +199,6 @@ textarea.input { resize: vertical; }
 .trust { display: flex; gap: 22px; flex-wrap: wrap; }
 .trust span { display: flex; gap: 8px; align-items: center; font-size: 14px; color: rgba(255, 255, 255, 0.88); }
 .trust svg { color: var(--sky); }
-.hero-chat { height: 560px; }
 .hero-ask-card { display: none; gap: 12px; align-items: center; background: #fff; color: var(--ink); border: 0; border-radius: var(--r-lg); padding: 14px; width: 100%; }
 .popular a { border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; border-radius: 999px; padding: 7px 13px; font-size: 13px; }
 
@@ -397,15 +396,20 @@ details.faq p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(
 .service-facts > div { padding: 4px 20px; border-left: 1px solid rgba(255, 255, 255, 0.2); }
 .service-h2 { font-size: 34px; font-weight: 700; }
 .service-banner { width: 100%; height: auto; aspect-ratio: 1200 / 430; object-fit: cover; border-radius: var(--r-lg); }
-/* Home hero: faint line-art scales of justice behind the content (original SVG in public/img). */
-.hero-section {
-  background-image: url('/img/hero-scales.svg'), radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.3px);
-  background-repeat: no-repeat, repeat;
-  background-size: 600px auto, 22px 22px;
-  background-position: left -90px bottom 40px, 0 0; /* the chat panel covers the right side on desktop */
-}
-@media (max-width: 600px) {
-  .hero-section { background-size: 92vw auto, 22px 22px; background-position: right -30vw bottom 70px, 0 0; }
+/* Home hero illustration (original SVG in public/img). Desktop shows it beside the text;
+   narrower screens show a faint version behind the content instead. */
+.hero-art { display: flex; align-items: center; justify-content: center; }
+.hero-art img { width: min(560px, 100%); height: auto; animation: hero-float 7s ease-in-out infinite; }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .hero-art img { animation: none; } }
+@media (max-width: 1100px) {
+  .hero-art { display: none; }
+  .hero-section {
+    background-image: url('/img/hero-scales.svg'), radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.3px);
+    background-repeat: no-repeat, repeat;
+    background-size: min(560px, 92vw) auto, 22px 22px;
+    background-position: right -12% bottom 70px, 0 0;
+  }
 }
 .service-form { position: sticky; top: 24px; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; font-size: inherit; }
@@ -555,7 +559,6 @@ details.faq p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(
   .practice-feature { grid-column: auto; padding: 22px; }
   .check-list { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 32px; gap: 32px; }
-  .hero-chat { display: none; }
   .hero-ask-card { display: flex; }
   .popular { display: none !important; }
   .hero h1 { font-size: 38px; }
