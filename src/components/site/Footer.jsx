@@ -44,7 +44,7 @@ export function CtaBand() {
         </div>
         <div className="stack gap-10">
           <Link to="/contact" className="btn btn-white">{t.talkToLawyer}</Link>
-          <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><Icon name="whatsapp" />{t.whatsappUs}</a>
+          <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><Icon name="whatsapp" />{t.whatsappUs}</a>
           <a href={telHref(settings.phone)} style={{ color: '#fff', textDecoration: 'none', textAlign: 'center', fontWeight: 600, padding: 8 }}>{t.orCall} {settings.phone}</a>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function Footer() {
             <p className="row gap-10" style={{ alignItems: 'flex-start' }}><span style={{ color: 'var(--sky)' }}><Icon name="pin" /></span>{settings.address}</p>
             <a href={telHref(settings.phone)} className="row gap-10" style={{ color: '#fff' }}><span style={{ color: 'var(--sky)' }}><Icon name="phone" /></span>{settings.phone}</a>
             <a href={`mailto:${settings.email}`} className="row gap-10" style={{ color: '#fff' }}><span style={{ color: 'var(--sky)' }}><Icon name="mail" /></span>{settings.email}</a>
-            <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" style={{ alignSelf: 'flex-start', color: 'var(--wa-ink)' }}><Icon name="whatsapp" size={16} />WhatsApp</a>
+            <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" style={{ alignSelf: 'flex-start', color: 'var(--wa-ink)' }}><Icon name="whatsapp" size={16} />WhatsApp</a>
             <p>{settings.hours}</p>
           </div>
         </div>

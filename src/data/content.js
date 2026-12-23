@@ -1,3 +1,5 @@
+import { SERVICE_SLUGS } from './services';
+
 // Site content, taken from the firm's current website (yandslegal.com) where it exists.
 // Bracketed values are placeholders the firm still has to supply.
 
@@ -37,16 +39,16 @@ export const PRACTICE_AREAS = [
   },
 ];
 
-// Services that have their own detail page.
-export const SERVICE_PAGES = { 'Trademark registration': '/practice-areas/trademark-registration' };
+// Services that have their own detail page (see data/services.js); the rest open the contact form.
+export const SERVICE_PAGES = Object.fromEntries(Object.entries(SERVICE_SLUGS).map(([name, slug]) => [name, `/practice-areas/${slug}`]));
 
 export const HOME_PRACTICE_CARDS = [
-  { n: '02', t: 'Patents', d: 'Search, drafting, filing and prosecution in India, plus PCT international filing.' },
-  { n: '03', t: 'Design & copyright', d: 'Protect product designs, software and creative work.' },
-  { n: '04', t: 'Company registration', d: 'Proprietorship, OPC, LLP, private and public limited, Section 8.' },
-  { n: '05', t: 'Certifications', d: 'ISO, FSSAI, ISI, Hallmark and MSME registration.' },
-  { n: '06', t: 'Contracts & e-commerce', d: 'Commercial contracts, business licensing and e-commerce compliance.' },
-  { n: '07', t: 'Disputes', d: 'Civil, criminal, consumer, family and property matters.' },
+  { n: '02', t: 'Patents', d: 'Search, drafting, filing and prosecution in India, plus PCT international filing.', to: '/practice-areas/patent' },
+  { n: '03', t: 'Design & copyright', d: 'Protect product designs, software and creative work.', to: '/practice-areas/copyright-registration' },
+  { n: '04', t: 'Company registration', d: 'Proprietorship, OPC, LLP, private and public limited, Section 8.', to: '/practice-areas/company-registration' },
+  { n: '05', t: 'Certifications', d: 'ISO, FSSAI, ISI, Hallmark and MSME registration.', to: '/practice-areas/certifications' },
+  { n: '06', t: 'Contracts & e-commerce', d: 'Commercial contracts, business licensing and e-commerce compliance.', to: '/practice-areas/contracts' },
+  { n: '07', t: 'Disputes', d: 'Civil, criminal, consumer, family and property matters.', to: '/practice-areas/disputes' },
 ];
 
 // Service options used in forms, chatbot and admin.
@@ -71,16 +73,29 @@ export const PUB_TOPICS = ['Trademarks', 'Patents', 'Corporate', 'Litigation'];
 export const LANGUAGES = [
   { code: 'en', label: 'English', full: true },
   { code: 'hi', label: 'हिन्दी (Hindi)', full: true },
+  // Indian languages
+  { code: 'bn', label: 'বাংলা (Bengali)', group: 'in' },
+  { code: 'ta', label: 'தமிழ் (Tamil)', group: 'in' },
+  { code: 'te', label: 'తెలుగు (Telugu)', group: 'in' },
+  { code: 'mr', label: 'मराठी (Marathi)', group: 'in' },
+  { code: 'gu', label: 'ગુજરાતી (Gujarati)', group: 'in' },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', group: 'in' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', group: 'in' },
+  { code: 'ml', label: 'മലയാളം (Malayalam)', group: 'in' },
+  { code: 'ur', label: 'اردو (Urdu)', group: 'in' },
+  // International
+  { code: 'es', label: 'Español (Spanish)' },
+  { code: 'fr', label: 'Français (French)' },
   { code: 'zh-CN', label: '中文 (Chinese)' },
   { code: 'ko', label: '한국어 (Korean)' },
-  { code: 'es', label: 'Español (Spanish)' },
   { code: 'it', label: 'Italiano (Italian)' },
   { code: 'ja', label: '日本語 (Japanese)' },
-  { code: 'fr', label: 'Français (French)' },
   { code: 'de', label: 'Deutsch (German)' },
   { code: 'ru', label: 'Русский (Russian)' },
   { code: 'pt', label: 'Português (Portuguese)' },
   { code: 'ar', label: 'العربية (Arabic)' },
   { code: 'nl', label: 'Nederlands (Dutch)' },
+  { code: 'id', label: 'Bahasa Indonesia' },
+  { code: 'vi', label: 'Tiếng Việt (Vietnamese)' },
   { code: 'tr', label: 'Türkçe (Turkish)' },
 ];

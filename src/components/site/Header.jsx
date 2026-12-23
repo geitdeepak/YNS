@@ -30,8 +30,11 @@ export function LanguageSelect({ variant = 'pill' }) {
         <optgroup label="Fully translated">
           {LANGUAGES.filter((l) => l.full).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </optgroup>
-        <optgroup label="More languages (Google Translate)">
-          {LANGUAGES.filter((l) => !l.full).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+        <optgroup label="Indian languages (Google Translate)">
+          {LANGUAGES.filter((l) => l.group === 'in').map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+        </optgroup>
+        <optgroup label="International (Google Translate)">
+          {LANGUAGES.filter((l) => !l.full && !l.group).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </optgroup>
       </select>
     </label>
@@ -48,6 +51,7 @@ export function TopBar() {
         <span className="row gap-20 wrap">
           <a href={telHref(settings.phone)}>{settings.phone}</a>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>
+          <Link to="/admin/login" className="row gap-6" style={{ opacity: 0.85 }}><Icon name="lock" size={13} />Staff login</Link>
         </span>
       </div>
     </div>
@@ -118,7 +122,7 @@ function MobileMenu({ onClose }) {
           <Link to="/contact" className="btn btn-white" onClick={onClose}>{t.talkToLawyer}</Link>
           <div className="g2" style={{ gap: 10 }}>
             <a href={telHref(settings.phone)} className="btn btn-ghost-light">{t.call}</a>
-            <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-wa">WhatsApp</a>
+            <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-wa">WhatsApp</a>
           </div>
         </div>
       </div>

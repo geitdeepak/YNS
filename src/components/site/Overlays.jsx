@@ -6,9 +6,47 @@ import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
 import { telHref, waHref } from '../../lib/utils';
 
+/* Bar Council of India rules: advocates may not solicit work, so visitors confirm they came of their own accord. */
+export function DisclaimerModal() {
+  const { disclaimerOk, acceptDisclaimer } = useUI();
+  const { settings } = useData();
+  const { pathname } = useLocation();
+  const show = settings.disclaimerEnabled !== false && !disclaimerOk && !pathname.startsWith('/legal');
+  useEffect(() => {
+    if (!show) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [show]);
+  if (!show) return null;
+  return (
+    <div className="modal-backdrop" style={{ zIndex: 120 }}>
+      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="disc-title" style={{ width: 600 }}>
+        <span className="kpi-ic" style={{ width: 48, height: 48 }}><Icon name="shield" size={22} /></span>
+        <h1 id="disc-title" style={{ fontSize: 26, fontWeight: 700 }}>Disclaimer &amp; confirmation</h1>
+        <p className="muted" style={{ fontSize: 15, lineHeight: 1.65 }}>
+          As per the rules of the Bar Council of India, advocates may not solicit work or advertise. By clicking “I agree” you confirm that:
+        </p>
+        <ul className="muted" style={{ fontSize: 14, lineHeight: 1.6, margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <li>you are visiting this website of your own accord, to learn about Y&amp;S Legal;</li>
+          <li>there has been no advertisement, invitation or inducement from the firm or its members;</li>
+          <li>nothing on this website is legal advice, and using it does not create a lawyer–client relationship.</li>
+        </ul>
+        <p className="muted" style={{ fontSize: 13 }}>Read our <Link to="/legal/terms">Terms of use</Link> and <Link to="/legal/privacy">Privacy Notice</Link>.</p>
+        <div className="row wrap gap-10" style={{ justifyContent: 'flex-end', marginTop: 4 }}>
+          <a href="https://www.barcouncilofindia.org" className="btn btn-outline" rel="noopener noreferrer">Leave</a>
+          <button type="button" className="btn btn-navy" autoFocus onClick={acceptDisclaimer}>I agree</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function CookieBanner() {
-  const { consent, saveConsent, setCookieModal, cookieModal } = useUI();
-  if (consent || cookieModal) return null;
+  const { consent, saveConsent, setCookieModal, cookieModal, disclaimerOk } = useUI();
+  const { settings } = useData();
+  // Wait until the disclaimer is answered so two prompts never stack.
+  if (consent || cookieModal || (settings.disclaimerEnabled !== false && !disclaimerOk)) return null;
   return (
     <section className="cookie-banner" aria-label="Cookie consent">
       <span className="kpi-ic" style={{ width: 40, height: 40, flex: '0 0 40px' }}><Icon name="shield" size={20} /></span>
@@ -91,7 +129,7 @@ export function FloatingActions() {
 
   if (onAssistantPage || !settings.chatEnabled) {
     return onAssistantPage ? null : (
-      <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fab-wa"><Icon name="whatsapp" size={26} /></a>
+      <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fab-wa"><Icon name="whatsapp" size={26} /></a>
     );
   }
 
@@ -100,10 +138,10 @@ export function FloatingActions() {
       {!chat.open && (
         <>
           <button type="button" translate={noTr.translate} className={`fab-chat ${noTr.className || ''}`} onClick={() => openChat()}><Icon name="chat" size={20} />{t.askUs}</button>
-          <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fab-wa"><Icon name="whatsapp" size={26} /></a>
+          <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fab-wa"><Icon name="whatsapp" size={26} /></a>
           <nav translate={noTr.translate} className={`quick-bar ${noTr.className || ''}`} aria-label="Quick contact">
             <a href={telHref(settings.phone)} style={{ background: 'var(--tint)', color: 'var(--navy)' }}><Icon name="phone" size={17} />{t.call}</a>
-            <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" style={{ background: 'var(--wa)', color: 'var(--wa-ink)' }}><Icon name="whatsapp" size={17} />WhatsApp</a>
+            <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" style={{ background: 'var(--wa)', color: 'var(--wa-ink)' }}><Icon name="whatsapp" size={17} />WhatsApp</a>
             <button type="button" onClick={() => openChat()} style={{ background: 'var(--navy)', color: '#fff' }}><Icon name="chat" size={17} />{t.askUs}</button>
           </nav>
         </>

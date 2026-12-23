@@ -6,7 +6,7 @@ import { UIProvider } from './state/UIContext';
 import PublicLayout from './components/site/PublicLayout';
 import Home from './pages/public/Home';
 import PracticeAreas from './pages/public/PracticeAreas';
-import ServiceTrademark from './pages/public/ServiceTrademark';
+import ServiceDetail from './pages/public/ServiceDetail';
 import Publications, { PublicationDetail } from './pages/public/Publications';
 import Contact from './pages/public/Contact';
 import Legal from './pages/public/Legal';
@@ -47,7 +47,7 @@ export function AppRoutes() {
                 <Route path="about" element={<About />} />
                 <Route path="careers" element={<Careers />} />
                 <Route path="practice-areas" element={<PracticeAreas />} />
-                <Route path="practice-areas/trademark-registration" element={<ServiceTrademark />} />
+                <Route path="practice-areas/:slug" element={<ServiceDetail />} />
                 <Route path="publications" element={<Publications />} />
                 <Route path="publications/:id" element={<PublicationDetail />} />
                 <Route path="contact" element={<Contact />} />

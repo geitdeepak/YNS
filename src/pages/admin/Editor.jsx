@@ -110,7 +110,13 @@ export default function Editor() {
         <button type="button" className="btn btn-outline btn-sm" onClick={() => save('draft')}>Save draft</button>
         <button type="button" className="btn btn-navy btn-sm" onClick={() => save('publish')}>{doc.date && new Date(doc.date) > new Date() ? 'Schedule' : 'Publish'}</button>
       </AdminHeader>
-      {err && <p className="error-text" role="alert" style={{ background: 'var(--danger-bg)', padding: '10px 14px', borderRadius: 12 }}>{err}</p>}
+      {/* Phones: keep the main actions reachable at the bottom while writing. */}
+      <div className="editor-mobile-bar">
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => setPreview(true)}>Preview</button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => save('draft')}>Save draft</button>
+        <button type="button" className="btn btn-navy btn-sm" onClick={() => save('publish')}>{doc.date && new Date(doc.date) > new Date() ? 'Schedule' : 'Publish'}</button>
+      </div>
+      {err &&<p className="error-text" role="alert" style={{ background: 'var(--danger-bg)', padding: '10px 14px', borderRadius: 12 }}>{err}</p>}
 
       <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
         <section className="panel stack gap-16" style={{ flex: '999 1 560px', minWidth: 0, padding: 'clamp(16px, 3vw, 26px)' }}>

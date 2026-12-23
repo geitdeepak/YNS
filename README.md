@@ -16,7 +16,7 @@ Admin sign-in: `/admin/login` — demo account `admin@yandslegal.com` / `admin12
 
 | Role   | Who                     | Routes |
 |--------|-------------------------|--------|
-| public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/trademark-registration`, `/publications`, `/publications/:id`, `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
+| public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/:slug` (trademark-registration, patent, copyright-registration, design-registration, company-registration, certifications, contracts, disputes), `/publications`, `/publications/:id`, `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
 | admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/publications`, `/admin/publications/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/settings` |
 
 Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state/AuthContext.jsx)); anyone without the admin role is sent to the login page.
@@ -26,8 +26,12 @@ Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state
 - **Leads**: contact query, consultation booking, service-page form, chatbot call-back, WhatsApp hand-off and the DPDP data-rights form all create a lead that shows up in Admin → Leads.
 - **Publications**: written in Admin → Publications. Published (or scheduled and now due) items appear on the public Publications page and the home page. A Hindi version shows only after it is marked "reviewed by a lawyer".
 - **Newsletter**: footer / form opt-ins add subscribers. Publications with "Also email to subscribers" are listed as campaigns. CSV import and export are supported.
-- **Settings**: phone, email, address, hours, WhatsApp number and chatbot greetings are edited in the admin and used across the public site.
-- **Languages**: English and Hindi are built in ([src/data/i18n.js](src/data/i18n.js)); other languages use Google Translate.
+- **Settings**: phone, email, address, hours, WhatsApp number and pre-filled message, chatbot greetings, the team shown on the website and the Bar Council disclaimer are edited in the admin and used across the public site.
+- **Bar Council disclaimer**: visitors confirm "I agree" once before using the site (can be switched off in Admin → Settings).
+- **Assistant**: recognises services and links to the matching service page, answers office/hours/contact/fees questions from Settings, and hands off to a lawyer by call-back or WhatsApp.
+- **Lead follow-ups**: set a "Follow up on" date on a lead; due and overdue follow-ups show on the dashboard.
+- **Languages**: English and Hindi are built in ([src/data/i18n.js](src/data/i18n.js)); 23 more (including Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam and Urdu) use Google Translate.
+- **Deploying**: `npm run build` and serve `dist/`. `vercel.json` (Vercel) and `public/_redirects` (Netlify) send every URL to the app so deep links like `/about` work.
 - **Cookies**: consent banner + preferences modal; the language choice is only remembered when preference cookies are allowed.
 
 ## Before going live

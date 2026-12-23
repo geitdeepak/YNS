@@ -94,7 +94,7 @@ export default function Home() {
               <span className="btn btn-white btn-sm" style={{ alignSelf: 'flex-start' }}>Explore service <Icon name="arrow" size={16} /></span>
             </Link>
             {HOME_PRACTICE_CARDS.map((c) => (
-              <Link key={c.n} to="/practice-areas" className="card practice-card">
+              <Link key={c.n} to={c.to || '/practice-areas'} className="card practice-card">
                 <span style={{ fontSize: 12, color: 'var(--blue)', letterSpacing: '.08em' }}>{c.n}</span>
                 <span className="display" style={{ fontWeight: 700, fontSize: 20 }}>{c.t}</span>
                 <span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{c.d}</span>
@@ -185,15 +185,17 @@ export function WhyUs() {
 }
 
 export function TeamSection() {
+  const { settings } = useData();
+  const team = (settings.team?.length ? settings.team : TEAM).filter((m) => m.name?.trim());
   return (
     <section className="section" id="team" style={{ paddingTop: 0 }}>
       <div className="container">
         <div className="section-head">
-          <div className="stack gap-12"><p className="eyebrow">Our people</p><h2>Partners and advocates</h2></div>
-          <Link to="/about#team" className="link-arrow">Meet the team <Icon name="arrow" size={16} /></Link>
+          <div className="stack gap-12"><p className="eyebrow">Our people</p><h2>Meet our legal team</h2></div>
+          <Link to="/about#team" className="link-arrow">About our team <Icon name="arrow" size={16} /></Link>
         </div>
         <div className="g4">
-          {TEAM.map((m) => (
+          {team.map((m) => (
             <div key={m.name} className="stack gap-12">
               {m.photo
                 ? <img className="photo" src={m.photo} alt={m.name} loading="lazy" style={{ objectFit: 'cover', padding: 0, width: '100%' }} />

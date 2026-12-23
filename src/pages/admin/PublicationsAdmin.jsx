@@ -27,10 +27,12 @@ export default function PublicationsAdmin() {
         <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New publication</Link>
       </AdminHeader>
       <section className="panel" style={{ overflow: 'hidden' }}>
-        <div className="row wrap gap-8" style={{ padding: 16, borderBottom: '1px solid var(--line)' }}>
-          {['All', ...PUB_TYPES].map((t) => (
-            <button key={t} type="button" className={`chip chip-sm${type === t ? ' active' : ''}`} style={{ color: type === t ? '#fff' : 'var(--ink)' }} onClick={() => setType(t)}>{t}</button>
-          ))}
+        <div className="row wrap gap-8 filter-bar" style={{ padding: 16, borderBottom: '1px solid var(--line)' }}>
+          <div className="row wrap gap-8 chips">
+            {['All', ...PUB_TYPES].map((t) => (
+              <button key={t} type="button" className={`chip chip-sm${type === t ? ' active' : ''}`} style={{ color: type === t ? '#fff' : 'var(--ink)' }} onClick={() => setType(t)}>{t}</button>
+            ))}
+          </div>
           <select className="input input-sm" style={{ width: 'auto', borderRadius: 999 }} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
             {['All', 'Published', 'Scheduled', 'Draft'].map((s) => <option key={s}>{s}</option>)}
           </select>
@@ -40,18 +42,18 @@ export default function PublicationsAdmin() {
           </label>
         </div>
         <div className="table-wrap">
-          <table className="table" style={{ minWidth: 720 }}>
+          <table className="table rtable" style={{ minWidth: 720 }}>
             <thead><tr><th>Title</th><th>Type</th><th>Author</th><th>Date</th><th>Status</th><th><span className="sr">Actions</span></th></tr></thead>
             <tbody>
               {rows.length === 0 && <tr><td colSpan={6} className="muted" style={{ padding: 24 }}>Nothing here yet.</td></tr>}
               {rows.map((p) => (
                 <tr key={p.id} className="clickable" onClick={() => navigate(`/admin/publications/${p.id}`)}>
-                  <td><b>{p.title || '(Untitled)'}</b>{p.email && <span className="badge badge-tint" style={{ marginLeft: 8 }}>Email</span>}</td>
-                  <td>{p.type}</td>
-                  <td className="muted">{p.author}</td>
-                  <td className="muted">{formatDate(p.date)}</td>
-                  <td><StatusBadge s={p.status} /></td>
-                  <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                  <td className="c-main"><b>{p.title || '(Untitled)'}</b>{p.email && <span className="badge badge-tint" style={{ marginLeft: 8 }}>Email</span>}</td>
+                  <td className="c-meta">{p.type}</td>
+                  <td className="muted c-meta" style={{ maxWidth: 220 }}>{p.author}</td>
+                  <td className="muted nowrap c-meta">{formatDate(p.date)}</td>
+                  <td className="c-end"><StatusBadge s={p.status} /></td>
+                  <td className="c-act" style={{ whiteSpace: 'nowrap', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
                     <Link to={`/admin/publications/${p.id}`} className="icon-btn" style={{ width: 36, height: 36, flexBasis: 36, display: 'inline-flex' }} aria-label={`Edit ${p.title}`}><Icon name="edit" size={16} /></Link>{' '}
                     <button type="button" className="icon-btn" style={{ width: 36, height: 36, flexBasis: 36, color: 'var(--danger)' }} aria-label={`Delete ${p.title}`}
                       onClick={() => { if (window.confirm(`Delete “${p.title}”?`)) { deletePublication(p.id); setFlash('Publication deleted'); } }}><Icon name="trash" size={16} /></button>

@@ -39,7 +39,7 @@ export default function Newsletter() {
         <input ref={fileRef} type="file" accept=".csv,.txt" hidden onChange={(e) => onImport(e.target.files[0])} />
         <Link to="/admin/publications/new?type=Newsletter" className="btn btn-navy btn-sm">New newsletter</Link>
       </AdminHeader>
-      <div className="g4" style={{ gap: 16 }}>
+      <div className="g4 kpis" style={{ gap: 16 }}>
         <Kpi label="Active subscribers" value={active.length} hint={`${subscribers.length - active.length} unsubscribed`} icon="user" />
         <Kpi label="Average open rate" value="[N%]" hint="Connect an email service to track" icon="mail" />
         <Kpi label="Next send" value={next ? formatDate(next.date, { day: 'numeric', month: 'short' }) : '—'} hint={next ? 'Scheduled' : 'Nothing scheduled'} icon="calendar" />
@@ -49,16 +49,17 @@ export default function Newsletter() {
       <section className="panel" style={{ overflow: 'hidden' }}>
         <div className="panel-head"><h2>Campaigns</h2></div>
         <div className="table-wrap">
-          <table className="table" style={{ minWidth: 640 }}>
+          <table className="table rtable" style={{ minWidth: 640 }}>
             <thead><tr><th>Title</th><th>Send date</th><th>Status</th><th>Recipients</th><th>Opened</th></tr></thead>
             <tbody>
+              {campaigns.length === 0 && <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>No campaigns yet.</td></tr>}
               {campaigns.map((c) => (
                 <tr key={c.id}>
-                  <td><Link to={`/admin/publications/${c.id}`} style={{ color: 'var(--ink)', fontWeight: 700, textDecoration: 'none' }}>{c.type === 'Newsletter' ? '' : `${c.type}: `}{c.title}</Link></td>
-                  <td className="muted">{formatDate(c.date)}</td>
-                  <td><StatusBadge s={c.campaignStatus} /></td>
-                  <td>{c.campaignStatus === 'Sent' ? (c.recipients ?? active.length) : '—'}</td>
-                  <td>{c.campaignStatus === 'Sent' ? (c.opened || '—') : '—'}</td>
+                  <td className="c-main"><Link to={`/admin/publications/${c.id}`} style={{ color: 'var(--ink)', fontWeight: 700, textDecoration: 'none' }}>{c.type === 'Newsletter' ? '' : `${c.type}: `}{c.title}</Link></td>
+                  <td className="muted nowrap c-meta">{formatDate(c.date)}</td>
+                  <td className="c-end"><StatusBadge s={c.campaignStatus} /></td>
+                  <td className="c-meta">{c.campaignStatus === 'Sent' ? `${c.recipients ?? active.length} recipients` : '—'}</td>
+                  <td className="c-meta">{c.campaignStatus === 'Sent' ? `${c.opened || '—'} opened` : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -69,8 +70,8 @@ export default function Newsletter() {
       <section className="panel" style={{ overflow: 'hidden' }}>
         <div className="panel-head">
           <h2>Subscribers</h2>
-          <div className="row wrap gap-8">
-            <label className="search-pill" style={{ minWidth: 220 }}>
+          <div className="row wrap gap-8 grow" style={{ justifyContent: 'flex-end' }}>
+            <label className="search-pill" style={{ flex: '1 1 200px', maxWidth: 300 }}>
               <Icon name="search" size={16} /><span className="sr">Search subscribers</span>
               <input placeholder="Search email" value={q} onChange={(e) => setQ(e.target.value)} style={{ fontSize: 14, padding: '10px 0' }} />
             </label>
@@ -78,17 +79,17 @@ export default function Newsletter() {
           </div>
         </div>
         <div className="table-wrap">
-          <table className="table" style={{ minWidth: 600 }}>
+          <table className="table rtable" style={{ minWidth: 600 }}>
             <thead><tr><th>Email</th><th>Signed up from</th><th>Date</th><th>Status</th><th><span className="sr">Action</span></th></tr></thead>
             <tbody>
               {shown.length === 0 && <tr><td colSpan={5} className="muted" style={{ padding: 24 }}>No subscribers match.</td></tr>}
               {shown.map((s) => (
                 <tr key={s.email}>
-                  <td style={{ overflowWrap: 'anywhere' }}>{s.email}</td>
-                  <td className="muted">{s.from}</td>
-                  <td className="muted">{formatDate(s.at)}</td>
-                  <td><StatusBadge s={s.status} /></td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="c-main" style={{ overflowWrap: 'anywhere' }}>{s.email}</td>
+                  <td className="muted c-meta">{s.from}</td>
+                  <td className="muted nowrap c-meta">{formatDate(s.at)}</td>
+                  <td className="c-end"><StatusBadge s={s.status} /></td>
+                  <td className="c-act" style={{ textAlign: 'right' }}>
                     <button type="button" className="btn btn-outline btn-sm" style={{ padding: '6px 12px', fontSize: 13 }}
                       onClick={() => setSubscriberStatus(s.email, s.status === 'Active' ? 'Unsubscribed' : 'Active')}>
                       {s.status === 'Active' ? 'Unsubscribe' : 'Reactivate'}

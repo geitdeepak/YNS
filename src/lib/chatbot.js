@@ -62,8 +62,59 @@ const INTENTS = [
   },
 ];
 
+// Service detail page for each intent (shown as a "Read more" link under the reply).
+const PAGES = {
+  Trademark: 'trademark-registration', Patent: 'patent', 'Copyright / Design': 'copyright-registration', 'Certification (ISO / FSSAI / MSME)': 'certifications',
+  'Family / property dispute': 'disputes', 'E-commerce': 'contracts', 'Company / Corporate': 'company-registration', Contracts: 'contracts',
+  'Property / RERA': 'disputes', 'Litigation / dispute': 'disputes',
+};
+
 export function detectIntent(text) {
-  return INTENTS.find((i) => i.test.test(text)) || null;
+  const found = INTENTS.find((i) => i.test.test(text));
+  return found ? { ...found, page: PAGES[found.service] } : null;
+}
+
+/*
+ * Practical questions the assistant answers directly from the firm's settings, without a hand-off.
+ * Each answer is a function of settings so admin changes show up immediately.
+ */
+const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const INFO = [
+  {
+    test: /^(hi|hello|hey|namaste|good (morning|afternoon|evening)|नमस्ते|हेलो)\b/i,
+    en: () => 'Hello! Tell me in a sentence what you need help with — for example “register my brand name” or “builder delayed my flat”.',
+    hi: () => 'नमस्ते! एक वाक्य में बताइए आपको किस बारे में मदद चाहिए — जैसे “मेरे ब्रांड का नाम पंजीकृत करना है”।',
+  },
+  {
+    test: /(address|office|where are you|location|located|directions|map|पता|ऑफिस|कहाँ)/i,
+    en: (s) => `Our office: <b>${esc(s.address)}</b>. Please call before visiting so a lawyer is available.`,
+    hi: (s) => `हमारा कार्यालय: <b>${esc(s.address)}</b>। आने से पहले कॉल करें ताकि वकील उपलब्ध रहें।`,
+  },
+  {
+    test: /(hours|timing|open|working days|when.*(call|visit)|समय|कब)/i,
+    en: (s) => `We are available <b>${esc(s.hours)}</b>. Messages sent outside these hours are answered the next working day.`,
+    hi: (s) => `हम <b>${esc(s.hours)}</b> उपलब्ध हैं। इसके बाद भेजे गए संदेशों का उत्तर अगले कार्य-दिवस में दिया जाता है।`,
+  },
+  {
+    test: /(phone|number|email|contact|reach you|call you|फ़ोन|फोन|ईमेल|संपर्क)/i,
+    en: (s) => `You can call <b>${esc(s.phone)}</b>, email <b>${esc(s.email)}</b>, or use the WhatsApp button above.`,
+    hi: (s) => `आप <b>${esc(s.phone)}</b> पर कॉल करें, <b>${esc(s.email)}</b> पर ईमेल करें, या ऊपर WhatsApp बटन का उपयोग करें।`,
+  },
+  {
+    test: /(fee|fees|cost|charge|price|how much|kitna|फीस|शुल्क|कितना)/i,
+    en: () => 'Fees depend on the work involved, and Bar Council rules don’t allow us to publish a price list. A lawyer will explain the scope and fees on a free first call — shall someone call you?',
+    hi: () => 'फीस काम पर निर्भर करती है, और बार काउंसिल के नियमों के कारण हम मूल्य-सूची प्रकाशित नहीं कर सकते। पहली मुफ्त कॉल पर वकील फीस बताएँगे — क्या कोई आपको कॉल करे?',
+    offer: true,
+  },
+  {
+    test: /^(thanks|thank you|ok|okay|धन्यवाद|शुक्रिया)\b/i,
+    en: () => 'You’re welcome! Is there anything else I can help with?',
+    hi: () => 'आपका स्वागत है! क्या मैं और किसी चीज़ में मदद कर सकता हूँ?',
+  },
+];
+
+export function detectInfo(text) {
+  return INFO.find((i) => i.test.test(text.trim())) || null;
 }
 
 export const wantsLawyer = (text) => /(lawyer|advocate|call me|talk to|speak to|वकील|कॉल)/i.test(text);
@@ -76,6 +127,7 @@ export const BOT_TEXT = {
     form: (lawyer) => `Talk to a ${lawyer}`,
     done: (name) => `Thank you${name ? `, ${name}` : ''}. Your request is with our team — a lawyer will call you within one working day. Anything else?`,
     waOpened: 'I’ve opened WhatsApp with a summary of this chat.',
+    readMore: 'Read about this service',
   },
   hi: {
     offer: (lawyer) => `क्या ${lawyer} आज आपको कॉल करें?`,
@@ -84,5 +136,6 @@ export const BOT_TEXT = {
     form: (lawyer) => `${lawyer} से बात करें`,
     done: (name) => `धन्यवाद${name ? `, ${name}` : ''}। आपका अनुरोध हमारी टीम को मिल गया है — एक वकील एक कार्य-दिवस में कॉल करेंगे।`,
     waOpened: 'मैंने इस चैट के सारांश के साथ WhatsApp खोल दिया है।',
+    readMore: 'इस सेवा के बारे में पढ़ें',
   },
 };

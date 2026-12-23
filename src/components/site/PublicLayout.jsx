@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Footer from './Footer';
 import { TopBar } from './Header';
-import { CookieBanner, CookieModal, FloatingActions, Toast } from './Overlays';
+import { CookieBanner, CookieModal, DisclaimerModal, FloatingActions, Toast } from './Overlays';
 import { useUI } from '../../state/UIContext';
 
 function ScrollManager() {
@@ -30,6 +30,7 @@ export default function PublicLayout() {
       <FloatingActions />
       <CookieBanner />
       <CookieModal />
+      <DisclaimerModal />
       <Toast />
     </div>
   );

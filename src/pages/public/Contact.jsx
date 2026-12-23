@@ -120,7 +120,7 @@ export default function Contact() {
 
   const cards = [
     { href: telHref(settings.phone), icon: 'phone', title: 'Call us', text: settings.phone },
-    { href: waHref(settings.whatsapp), icon: 'whatsapp', title: 'WhatsApp', text: 'Chat with a lawyer', wa: true, ext: true },
+    { href: waHref(settings.whatsapp, settings.waMessage), icon: 'whatsapp', title: 'WhatsApp', text: 'Chat with a lawyer', wa: true, ext: true },
     { href: `mailto:${settings.email}`, icon: 'mail', title: 'Email', text: settings.email },
     { to: '/assistant', icon: 'chat', title: 'Ask the assistant', text: 'Instant answers, 24×7' },
   ];

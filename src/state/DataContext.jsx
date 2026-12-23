@@ -8,10 +8,11 @@ import { uid } from '../lib/utils';
  * when a backend is connected — the components only use the actions exposed here.
  */
 // Bump the version when seed content changes so browsers pick up the new data.
-const KEY = 'yns-data-v2';
+const KEY = 'yns-data-v3';
 const DataContext = createContext(null);
 
 function load() {
+  localStorage.removeItem('yns-data-v2'); // superseded demo data
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {

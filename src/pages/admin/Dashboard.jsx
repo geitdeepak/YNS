@@ -15,6 +15,10 @@ export default function Dashboard() {
   const activeSubs = subscribers.filter((s) => s.status === 'Active').length;
   const nextSend = publications.filter((p) => p.status === 'Scheduled' && p.email).sort((a, b) => a.date.localeCompare(b.date))[0];
 
+  const today = new Date().toISOString().slice(0, 10);
+  const dueFollowUps = leads.filter((l) => l.followUp && l.followUp <= today && l.st !== 'Closed' && l.st !== 'Converted')
+    .sort((a, b) => a.followUp.localeCompare(b.followUp)).slice(0, 5);
+
   const bySource = leads.reduce((acc, l) => ({ ...acc, [l.src]: (acc[l.src] || 0) + 1 }), {});
   const maxSrc = Math.max(1, ...Object.values(bySource));
   const byService = Object.entries(leads.reduce((acc, l) => ({ ...acc, [l.s]: (acc[l.s] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -24,7 +28,7 @@ export default function Dashboard() {
       <AdminHeader title="Dashboard" subtitle="An overview of enquiries, publications and subscribers">
         <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New publication</Link>
       </AdminHeader>
-      <div className="g4" style={{ gap: 16 }}>
+      <div className="g4 kpis" style={{ gap: 16 }}>
         <Kpi label="New leads this week" value={newWeek} hint={`${leads.length} total`} icon="plus" />
         <Kpi label="Waiting for reply" value={waiting} hint="Reply within 1 working day" icon="clock" />
         <Kpi label="Converted to clients" value={converted} hint={`${leads.length ? Math.round((converted / leads.length) * 100) : 0}% of all leads`} icon="check" />
@@ -35,13 +39,14 @@ export default function Dashboard() {
         <section className="panel" style={{ flex: '999 1 520px', minWidth: 0, overflow: 'hidden' }}>
           <div className="panel-head"><h2>Latest leads</h2><Link to="/admin/leads" className="link-arrow" style={{ fontSize: 14 }}>All leads <Icon name="arrow" size={15} /></Link></div>
           <div className="table-wrap">
-            <table className="table" style={{ minWidth: 520 }}>
+            <table className="table rtable" style={{ minWidth: 520 }}>
               <thead><tr><th>Lead</th><th>Service</th><th>Received</th><th>Status</th></tr></thead>
               <tbody>
+                {leads.length === 0 && <tr><td colSpan={4} className="muted" style={{ padding: 24 }}>No leads yet.</td></tr>}
                 {leads.slice(0, 6).map((l) => (
                   <tr key={l.id}>
-                    <td><Link to={`/admin/leads?id=${l.id}`} className="row gap-10" style={{ color: 'var(--ink)', textDecoration: 'none' }}><span className="avatar avatar-sm">{initials(l.n)}</span><b>{l.n}</b></Link></td>
-                    <td>{l.s}</td><td className="muted">{timeAgo(l.at)}</td><td><StatusBadge s={l.st} /></td>
+                    <td className="c-main"><Link to={`/admin/leads?id=${l.id}`} className="row gap-10" style={{ color: 'var(--ink)', textDecoration: 'none' }}><span className="avatar avatar-sm">{initials(l.n)}</span><b>{l.n}</b></Link></td>
+                    <td className="c-meta c-indent">{l.s}</td><td className="muted nowrap c-meta">{timeAgo(l.at)}</td><td className="c-end"><StatusBadge s={l.st} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -50,6 +55,18 @@ export default function Dashboard() {
         </section>
 
         <div className="stack gap-20" style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <section className="panel panel-pad stack gap-10">
+            <h2 style={{ fontSize: 17 }}>Follow-ups due</h2>
+            {dueFollowUps.length === 0
+              ? <span className="muted" style={{ fontSize: 14 }}>Nothing due. Set a “Follow up on” date on a lead to see it here.</span>
+              : dueFollowUps.map((l) => (
+                <Link key={l.id} to={`/admin/leads?id=${l.id}`} className="row gap-10" style={{ textDecoration: 'none', color: 'var(--ink)', fontSize: 14 }}>
+                  <span className="avatar avatar-sm">{initials(l.n)}</span>
+                  <span className="grow"><b style={{ display: 'block' }}>{l.n}</b><span className="muted" style={{ fontSize: 12 }}>{l.s}</span></span>
+                  <span className={`badge ${l.followUp < today ? 'badge-warn' : 'badge-blue'}`}>{l.followUp < today ? 'Overdue' : 'Today'}</span>
+                </Link>
+              ))}
+          </section>
           <section className="panel panel-pad stack gap-12">
             <h2 style={{ fontSize: 17 }}>Leads by source</h2>
             {Object.entries(bySource).map(([src, n]) => (

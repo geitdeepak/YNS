@@ -5,6 +5,7 @@ import { STRINGS } from '../data/i18n';
 const UIContext = createContext(null);
 const LANG_KEY = 'yns-lang';
 const CONSENT_KEY = 'yns-cookie-consent';
+const DISCLAIMER_KEY = 'yns-disclaimer';
 
 const readCookie = (name) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.split('=')[1];
 
@@ -46,6 +47,9 @@ export function UIProvider({ children }) {
     try { return JSON.parse(localStorage.getItem(CONSENT_KEY)); } catch { return null; }
   });
   const [cookieModal, setCookieModal] = useState(false);
+  // Bar Council of India disclaimer: accepted once per browser (stored as an essential, functional value).
+  const [disclaimerOk, setDisclaimerOk] = useState(() => localStorage.getItem(DISCLAIMER_KEY) === '1');
+  const acceptDisclaimer = useCallback(() => { localStorage.setItem(DISCLAIMER_KEY, '1'); setDisclaimerOk(true); }, []);
   const [chat, setChat] = useState({ open: false, seed: null, key: 0 });
   const [toast, setToast] = useState('');
   const toastTimer = useRef();
@@ -90,8 +94,8 @@ export function UIProvider({ children }) {
   const closeChat = useCallback(() => setChat((c) => ({ ...c, open: false })), []);
 
   const value = useMemo(() => ({
-    lang, setLang, t, native, noTr, consent, saveConsent, cookieModal, setCookieModal, chat, openChat, closeChat, toast, showToast,
-  }), [lang, setLang, t, native, noTr, consent, saveConsent, cookieModal, chat, openChat, closeChat, toast, showToast]);
+    lang, setLang, t, native, noTr, consent, saveConsent, cookieModal, setCookieModal, chat, openChat, closeChat, toast, showToast, disclaimerOk, acceptDisclaimer,
+  }), [lang, setLang, t, native, noTr, consent, saveConsent, cookieModal, chat, openChat, closeChat, toast, showToast, disclaimerOk, acceptDisclaimer]);
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 }

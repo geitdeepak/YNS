@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { useData } from '../state/DataContext';
 import { useUI } from '../state/UIContext';
-import { BOT_TEXT, detectIntent, wantsLawyer } from '../lib/chatbot';
+import { BOT_TEXT, detectInfo, detectIntent, wantsLawyer } from '../lib/chatbot';
 import { isPhone, waHref } from '../lib/utils';
 
 /*
@@ -34,11 +34,12 @@ export default function ChatPanel({ seed = null, onClose, compact = false }) {
   const lawyerWord = intent?.lawyer?.[native] || (native === 'hi' ? 'वकील' : 'lawyer');
   const userText = () => msgs.filter((m) => m.from === 'me').map((m) => m.text).join(' / ');
 
-  const botSay = (lines, nextStage) => {
+  // `link` (optional) is shown as an in-app link under the last line.
+  const botSay = (lines, nextStage, link) => {
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, ...lines.map((html) => ({ from: 'bot', html }))]);
+      setMsgs((m) => [...m, ...lines.map((html, i) => ({ from: 'bot', html, link: i === lines.length - 1 ? link : undefined }))]);
       if (nextStage) setStage(nextStage);
     }, 550);
   };
@@ -55,10 +56,13 @@ export default function ChatPanel({ seed = null, onClose, compact = false }) {
     const found = detectIntent(clean);
     if (found) {
       setIntent(found);
-      if (found.followUp) return botSay([found.reply[native]], 'ask');
-      return botSay([`${found.reply[native]} ${B.offer(found.lawyer[native])}`], 'offer');
+      const link = found.page && { to: `/practice-areas/${found.page}`, label: B.readMore };
+      if (found.followUp) return botSay([found.reply[native]], 'ask', link);
+      return botSay([`${found.reply[native]} ${B.offer(found.lawyer[native])}`], 'offer', link);
     }
     if (wantsLawyer(clean)) return botSay([B.handoff], 'form');
+    const info = detectInfo(clean);
+    if (info) return botSay([info[native](settings)], info.offer ? 'offer' : 'start');
     return botSay([B.fallback], 'offer');
   };
 
@@ -98,7 +102,7 @@ export default function ChatPanel({ seed = null, onClose, compact = false }) {
           <span className="display" style={{ fontWeight: 700, fontSize: 16 }}>{t.chatTitle}</span>
           <span style={{ fontSize: 12 }} className="muted">{compact ? t.chatStatus : 'Online · English & हिन्दी'}</span>
         </div>
-        <a href={waHref(settings.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Continue on WhatsApp" className="icon-btn" style={{ background: 'var(--wa)', color: 'var(--wa-ink)', border: 0, width: 40, height: 40, flexBasis: 40 }}>
+        <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" aria-label="Continue on WhatsApp" className="icon-btn" style={{ background: 'var(--wa)', color: 'var(--wa-ink)', border: 0, width: 40, height: 40, flexBasis: 40 }}>
           <Icon name="whatsapp" size={20} />
         </a>
         {onClose && <button type="button" className="icon-btn" style={{ width: 40, height: 40, flexBasis: 40 }} onClick={onClose} aria-label="Close chat"><Icon name="close" size={16} /></button>}
@@ -107,7 +111,12 @@ export default function ChatPanel({ seed = null, onClose, compact = false }) {
       <div className="chat-body" ref={bodyRef} aria-live="polite">
         {msgs.map((m, i) => (m.from === 'bot'
           // Bot text comes from our own templates (never from user input), so it is safe to render as HTML.
-          ? <div key={i} className="bubble bot" dangerouslySetInnerHTML={{ __html: m.html }} />
+          ? (
+            <div key={i} className="bubble bot">
+              <span dangerouslySetInnerHTML={{ __html: m.html }} />
+              {m.link && <Link to={m.link.to} onClick={onClose} style={{ display: 'block', marginTop: 6, fontWeight: 600 }}>{m.link.label} →</Link>}
+            </div>
+          )
           : <div key={i} className="bubble me">{m.text}</div>))}
         {typing && <div className="bubble bot"><span className="typing" aria-label="Typing"><i /><i /><i /></span></div>}
 
