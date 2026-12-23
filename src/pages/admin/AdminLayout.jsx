@@ -8,6 +8,7 @@ import { initials } from '../../lib/utils';
 const NAV = [
   ['/admin', 'dashboard', 'Dashboard', true],
   ['/admin/leads', 'list', 'Leads'],
+  ['/admin/visitors', 'globe', 'Visitors'],
   ['/admin/publications', 'doc', 'Publications'],
   ['/admin/newsletter', 'mail', 'Newsletter'],
   ['/admin/chatbot', 'chat', 'Chatbot & WhatsApp'],

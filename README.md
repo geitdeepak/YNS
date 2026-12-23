@@ -36,6 +36,22 @@ Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state
 - **Deploying**: `npm run build` and serve `dist/`. `vercel.json` (Vercel) and `public/_redirects` (Netlify) send every URL to the app so deep links like `/about` work.
 - **Cookies**: consent banner + preferences modal; the language choice is only remembered when preference cookies are allowed.
 
+## Visitor statistics (Admin → Visitors)
+
+Shows where visitors come from — by country, world region and city — plus visits per day and the most visited pages.
+
+- `src/lib/analytics.js` sends one anonymous "visit" per page load and a "page" event per route change to `/api/track` (production builds only, never for `/admin`).
+- `api/track.js` reads the visitor's country and city from Vercel's request headers and adds 1 to daily counters in Upstash Redis. No IP address, cookie or visitor ID is stored. Bots are ignored.
+- `api/stats.js` returns the report to the dashboard; it needs the `STATS_KEY` secret.
+- "New visitors" are only counted for visitors who accepted analytics cookies (nothing is written to anyone else's device).
+
+**Turn it on (once, in the Vercel project):**
+1. Storage → Create → **Upstash Redis** (free plan is enough) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Settings → Environment Variables → add `STATS_KEY` with a long random value.
+3. Redeploy. In Admin → Visitors, enter the same `STATS_KEY` once; it is remembered in that browser.
+
+Until then — and always when running locally — the Visitors page shows clearly labelled demo data.
+
 ## Before going live
 
 This build has **no backend**. Data lives in the browser's `localStorage` ([src/state/DataContext.jsx](src/state/DataContext.jsx)) and the admin password is checked in the browser. To launch:

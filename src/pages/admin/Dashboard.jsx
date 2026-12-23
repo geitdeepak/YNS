@@ -1,9 +1,33 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
 import { Kpi, StatusBadge } from './common';
 import { useData } from '../../state/DataContext';
 import { formatDate, initials, timeAgo } from '../../lib/utils';
+import { countryName, fetchVisitorStats } from '../../lib/visitorStats';
+import { RankedBars } from './Visitors';
+
+/* Top countries over the last 30 days, linking to the full Visitors report. */
+function VisitorsCard() {
+  const [r, setR] = useState(null);
+  useEffect(() => { let alive = true; fetchVisitorStats(30).then((x) => alive && setR(x.report)); return () => { alive = false; }; }, []);
+  return (
+    <section className="panel panel-pad stack gap-12">
+      <div className="row" style={{ justifyContent: 'space-between', gap: 10 }}>
+        <h2 style={{ fontSize: 17 }}>Visitors by country</h2>
+        <Link to="/admin/visitors" className="link-arrow" style={{ fontSize: 14 }}>Report <Icon name="arrow" size={15} /></Link>
+      </div>
+      {!r ? <span className="muted" style={{ fontSize: 14 }}>Loading…</span> : (
+        <>
+          <span className="muted" style={{ fontSize: 13 }}>{r.totals.visits.toLocaleString('en-IN')} visits · last 30 days{r.demo ? ' · demo data' : ''}</span>
+          <RankedBars compact label="Country" total={r.totals.visits}
+            rows={r.countries.slice(0, 5).map((c) => ({ key: c.code, flag: c.code, name: countryName(c.code), visits: c.visits }))} />
+        </>
+      )}
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const { leads, publications, subscribers } = useData();
@@ -55,6 +79,7 @@ export default function Dashboard() {
         </section>
 
         <div className="stack gap-20" style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <VisitorsCard />
           <section className="panel panel-pad stack gap-10">
             <h2 style={{ fontSize: 17 }}>Follow-ups due</h2>
             {dueFollowUps.length === 0

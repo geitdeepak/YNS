@@ -64,3 +64,8 @@ export function sanitizeHtml(html = '') {
   walk(doc.body.firstChild);
   return doc.body.firstChild.innerHTML;
 }
+
+// Last n calendar days as YYYY-MM-DD in India time (matches the visitor-stats API).
+export function lastDaysLocal(n, ms = Date.now()) {
+  return Array.from({ length: n }, (_, i) => new Date(ms - (n - 1 - i) * 86400000 + 330 * 60000).toISOString().slice(0, 10));
+}

@@ -20,6 +20,7 @@ import Leads from './pages/admin/Leads';
 import PublicationsAdmin from './pages/admin/PublicationsAdmin';
 import Editor from './pages/admin/Editor';
 import Newsletter from './pages/admin/Newsletter';
+import Visitors from './pages/admin/Visitors';
 import { ChatbotSettings, Settings } from './pages/admin/SettingsPages';
 
 // Remount the editor when switching between publications so its form state resets.
@@ -67,6 +68,7 @@ export function AppRoutes() {
                 <Route path="publications" element={<PublicationsAdmin />} />
                 <Route path="publications/:id" element={<EditorRoute />} />
                 <Route path="newsletter" element={<Newsletter />} />
+                <Route path="visitors" element={<Visitors />} />
                 <Route path="chatbot" element={<ChatbotSettings />} />
                 <Route path="settings" element={<Settings />} />
               </Route>

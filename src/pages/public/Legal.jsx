@@ -14,7 +14,7 @@ function Privacy({ s }) {
       <h2>Who we are</h2>
       <p>Y&amp;S Legal is the Data Fiduciary for personal data collected through this website. Address: {s.address}. Email: {s.email}.</p>
       <h2>What we collect</h2>
-      <ul><li>Name, phone number and email you give us in a form, chat or WhatsApp</li><li>The service you are interested in and your message</li><li>Booking details for consultations</li><li>Cookies and usage data, only with your consent (see Cookie Policy)</li></ul>
+      <ul><li>Name, phone number and email you give us in a form, chat or WhatsApp</li><li>The service you are interested in and your message</li><li>Booking details for consultations</li><li>Cookies and usage data, only with your consent (see Cookie Policy)</li><li>Anonymous visit counts by country, city and page. Location is approximate and comes from our hosting provider; we do not store your IP address or anything that identifies you</li></ul>
       <h2>Why we use it</h2>
       <ul><li>To reply to your query and arrange a consultation</li><li>To send newsletters, only if you separately opt in</li><li>To meet legal and professional obligations</li></ul>
       <h2>Sharing</h2>

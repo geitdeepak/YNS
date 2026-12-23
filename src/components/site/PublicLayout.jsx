@@ -8,6 +8,7 @@ import { ABOUT_FAQ, CONTACT_FAQ, HOME_FAQ, INTL_FAQ } from '../../data/content';
 import { SERVICE_DETAILS } from '../../data/services';
 import { breadcrumbSchema, faqSchema, seoFor, serviceSchema } from '../../data/seo';
 import { useSeo } from '../../lib/seo';
+import { trackPage } from '../../lib/analytics';
 
 /* Title, description, canonical and structured data for every route listed in data/seo.js.
    Pages with their own data (publication detail, 404) call useSeo themselves. */
@@ -28,6 +29,14 @@ function RouteSeo() {
 }
 function SeoTags({ seo, path, jsonLd }) {
   useSeo({ title: seo.title, description: seo.description, path, jsonLd, noindex: seo.noindex });
+  return null;
+}
+
+/* Anonymous visit counter by country/city for the admin "Visitors" report. */
+function VisitTracker() {
+  const { pathname } = useLocation();
+  const { consent } = useUI();
+  useEffect(() => { trackPage(pathname, consent); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -78,6 +87,7 @@ export default function PublicLayout() {
   return (
     <div lang={native}>
       <RouteSeo />
+      <VisitTracker />
       <ScrollManager />
       <RevealManager />
       <TopBar />
