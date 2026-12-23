@@ -909,6 +909,8 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
 .nowrap-names .rank-name { white-space: nowrap; min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 700px) {
   .insight { flex-wrap: wrap; }
+  .insight > p { flex-basis: calc(100% - 50px); }
+  .pub-row-foot .badge { white-space: normal; text-align: left; }
   .insight > .btn { margin-left: 50px; }
 }
 
@@ -950,4 +952,30 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .add-lead .grid-form-3 { grid-template-columns: minmax(0, 1fr); }
   .lead-filters select.input { flex: 1 1 calc(50% - 8px); }
   .msg-preview { display: none; }
+}
+
+/* Publications admin */
+.pub-list { list-style: none; margin: 0; padding: 0; }
+.pub-row { display: flex; gap: 16px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.pub-row:hover { background: var(--soft); }
+.pub-row-main { display: flex; gap: 16px; align-items: flex-start; flex: 1 1 auto; min-width: 0; color: var(--ink); text-decoration: none; }
+.pub-row-thumb { flex: 0 0 104px; height: 76px; border-radius: 12px; background: var(--tint) center / cover no-repeat; }
+.pub-row-meta { font-size: 12px; align-items: center; }
+.pub-row-meta .badge { display: inline-flex; gap: 4px; align-items: center; }
+.pub-row-title { font-size: 16px; line-height: 1.35; }
+.pub-row-main:hover .pub-row-title { color: var(--blue); }
+.pub-row-sum { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.pub-row-foot { font-size: 12px; align-items: center; }
+.pub-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: 0 0 auto; }
+.pub-act { width: 34px; height: 34px; flex: 0 0 34px; display: inline-flex; }
+.pub-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px 16px; }
+@media (max-width: 700px) {
+  .pub-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .pub-row-thumb { flex-basis: 72px; height: 56px; }
+  .pub-row-side { flex-direction: row; justify-content: space-between; align-items: center; }
+  .pub-row-sum { -webkit-line-clamp: 2; }
+  .insight { flex-wrap: wrap; }
+  .insight > p { flex-basis: calc(100% - 50px); }
+  .pub-row-foot .badge { white-space: normal; text-align: left; }
+  .insight > .btn { margin-left: 50px; }
 }
