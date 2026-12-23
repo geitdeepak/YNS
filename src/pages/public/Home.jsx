@@ -5,7 +5,7 @@ import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
-import { FIRM, HOME_PRACTICE_CARDS, PRACTICE_AREAS, TEAM } from '../../data/content';
+import { FIRM, HOME_PRACTICE_CARDS, PRACTICE_AREAS, TEAM, TESTIMONIALS } from '../../data/content';
 import { coverFor, formatDate, readingTime } from '../../lib/utils';
 
 export function TrustRow() {
@@ -174,6 +174,7 @@ export default function Home() {
 
       <WhyUs />
       <TeamSection />
+      <Testimonials />
 
       <section className="section section-soft">
         <div className="container">
@@ -280,6 +281,30 @@ export function TeamSection() {
                 <span className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>{m.bio}</span>
               </div>
             </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Testimonials() {
+  return (
+    <section className="section" style={{ paddingTop: 0 }}>
+      <div className="container">
+        <div className="section-head reveal">
+          <div className="stack gap-12"><p className="eyebrow lined">Client voices</p><h2>What our clients <em className="serif">say</em> about us</h2></div>
+        </div>
+        <div className="testi-grid">
+          {TESTIMONIALS.map((t, i) => (
+            <figure key={t.name} className={`testi-card reveal d${i % 2}`}>
+              <span className="testi-mark" aria-hidden="true"><Icon name="quote" size={28} /></span>
+              <blockquote>{t.quote}</blockquote>
+              <figcaption className="row gap-12">
+                <span className="testi-avatar" aria-hidden="true">{t.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                <span className="stack"><b className="display">{t.name}</b><span className="muted" style={{ fontSize: 13 }}>{t.topic}</span></span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>

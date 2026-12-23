@@ -55,6 +55,14 @@ export const HOME_PRACTICE_CARDS = [
 export const SERVICE_OPTIONS = ['Trademark', 'Patent', 'Copyright / Design', 'Company / Corporate', 'Certification (ISO / FSSAI / MSME)', 'Contracts', 'E-commerce',
   'Litigation / dispute', 'Family / property dispute', 'Property / RERA', 'Something else'];
 
+// Client testimonials, from the firm's current website (yandslegal.com).
+export const TESTIMONIALS = [
+  { name: 'Subham Sharma', topic: 'Patent registration & trademark protection',
+    quote: 'It was a great experience working with Y&S Legal. They took the time to understand our unique needs and provided clear, actionable advice on patent registration…' },
+  { name: 'Neha Kaushik', topic: 'Dispute resolution',
+    quote: 'I am incredibly grateful to Y&S Legal for their professionalism and dedication. The team kept me informed at every stage and explained everything in simple terms…' },
+];
+
 export const TEAM = [
   {
     name: 'Advocate Mohammad Yunus', role: 'Advocate · Intellectual Property & Techno-Legal',

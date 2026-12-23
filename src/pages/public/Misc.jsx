@@ -4,7 +4,7 @@ import ChatPanel from '../../components/ChatPanel';
 import PageHero from '../../components/site/PageHero';
 import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
-import { TeamSection, WhyUs } from './Home';
+import { TeamSection, Testimonials, WhyUs } from './Home';
 import { FIRM } from '../../data/content';
 
 const VALUE_ICONS = ['shield', 'award', 'users', 'target', 'handshake', 'book'];
@@ -61,6 +61,7 @@ export function About() {
       </section>
       <WhyUs />
       <TeamSection />
+      <Testimonials />
       <CtaBand />
     </>
   );
