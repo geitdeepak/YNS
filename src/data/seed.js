@@ -1,5 +1,5 @@
 // Demo data loaded on first run (and by "Reset demo data" in Admin → Settings).
-import { TEAM } from './content';
+import { TEAM } from './content.js';
 
 const now = Date.now();
 const day = 86400000;

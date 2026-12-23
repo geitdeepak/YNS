@@ -5,7 +5,7 @@ import { Brand } from './Header';
 import { useData } from '../../state/DataContext';
 import { useUI } from '../../state/UIContext';
 import { isEmail, telHref, waHref } from '../../lib/utils';
-import { FIRM, PRACTICE_AREAS } from '../../data/content';
+import { FIRM } from '../../data/content';
 
 export function SubscribeForm({ from = 'Website footer', dark = true }) {
   const { subscribe } = useData();
@@ -74,11 +74,17 @@ export default function Footer() {
             </div>
           </div>
           <div className="stack gap-10" style={{ fontSize: 14 }}>
-            <h3>Practice areas</h3>
-            {PRACTICE_AREAS.map((a) => <Link key={a.id} to={`/practice-areas#${a.id}`}>{a.title}</Link>)}
+            <h3>Services</h3>
+            <Link to="/practice-areas/trademark-registration">Trademark registration in India</Link>
+            <Link to="/practice-areas/patent">Patent filing &amp; PCT in India</Link>
+            <Link to="/practice-areas/company-registration">Company incorporation in India</Link>
+            <Link to="/practice-areas/copyright-registration">Copyright registration</Link>
+            <Link to="/practice-areas/contracts">Contracts</Link>
+            <Link to="/practice-areas/disputes">Litigation &amp; disputes</Link>
           </div>
           <div className="stack gap-10" style={{ fontSize: 14 }}>
             <h3>Firm</h3>
+            <Link to="/international-clients">For US &amp; international clients</Link>
             <Link to="/about">About us</Link>
             <Link to="/about#team">Our team</Link>
             <Link to="/publications">Publications</Link>

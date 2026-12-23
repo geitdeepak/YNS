@@ -5,7 +5,7 @@ import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
-import { FIRM, HOME_PRACTICE_CARDS, PRACTICE_AREAS, TEAM, TESTIMONIALS } from '../../data/content';
+import { FIRM, HOME_FAQ, HOME_PRACTICE_CARDS, PRACTICE_AREAS, TEAM, TESTIMONIALS } from '../../data/content';
 import { coverFor, formatDate, readingTime } from '../../lib/utils';
 
 export function TrustRow() {
@@ -27,13 +27,6 @@ export function Accent({ text, lang }) {
   return <>{text.slice(0, i + 1)}<em className="serif">{text.slice(i + 1)}</em></>;
 }
 
-const HOME_FAQ = [
-  ['Is the first call really free?', 'Yes. The first 15-minute call with an advocate is free and without obligation. We listen, explain your options and tell you what the work would cost before you decide.'],
-  ['Do you only work with clients in Delhi NCR?', 'No. Our office is in Ghaziabad, but trademark, patent, company and most advisory work is done online for clients across India and abroad. For court matters we tell you upfront where we can appear.'],
-  ['Can I get advice in Hindi?', 'Yes. Our lawyers advise in English and हिन्दी, and the website can be read in many Indian languages.'],
-  ['How fast will someone reply?', 'A lawyer replies within one working day. For urgent matters, call or WhatsApp us directly.'],
-  ['Is what I share kept confidential?', 'Yes. Everything you tell us is treated as confidential under the professional rules that bind advocates in India.'],
-];
 
 export function FaqList({ items }) {
   return (
@@ -175,6 +168,16 @@ export default function Home() {
       <WhyUs />
       <TeamSection />
       <Testimonials />
+      <section className="container" style={{ paddingBottom: 24 }}>
+        <Link to="/international-clients" className="us-band reveal">
+          <span className="stack gap-8">
+            <span className="eyebrow light lined">For US &amp; international clients</span>
+            <b className="display" style={{ fontSize: 'clamp(22px, 3vw, 30px)', lineHeight: 1.2 }}>Selling, manufacturing or hiring in India? <em className="serif">Protect your brand there too.</em></b>
+            <span style={{ color: 'rgba(255,255,255,.78)', fontSize: 15 }}>Trademark & patent filing in India, PCT national phase, Indian subsidiaries and contracts — handled remotely.</span>
+          </span>
+          <span className="btn btn-sky">How we help US companies <Icon name="arrow" size={16} /></span>
+        </Link>
+      </section>
 
       <section className="section section-soft">
         <div className="container">

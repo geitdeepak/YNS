@@ -4,6 +4,30 @@ import Footer from './Footer';
 import { TopBar } from './Header';
 import { CookieBanner, CookieModal, DisclaimerModal, EnquiryPopup, FloatingActions, Toast } from './Overlays';
 import { useUI } from '../../state/UIContext';
+import { HOME_FAQ, INTL_FAQ } from '../../data/content';
+import { SERVICE_DETAILS } from '../../data/services';
+import { breadcrumbSchema, faqSchema, seoFor, serviceSchema } from '../../data/seo';
+import { useSeo } from '../../lib/seo';
+
+/* Title, description, canonical and structured data for every route listed in data/seo.js.
+   Pages with their own data (publication detail, 404) call useSeo themselves. */
+function RouteSeo() {
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const seo = seoFor(path);
+  const slug = path.match(/^\/practice-areas\/([^/]+)$/)?.[1];
+  let jsonLd = null;
+  if (path === '/') jsonLd = faqSchema(HOME_FAQ);
+  else if (path === '/international-clients') jsonLd = [faqSchema(INTL_FAQ), breadcrumbSchema([['Home', '/'], ['International clients', path]])];
+  else if (slug && SERVICE_DETAILS[slug]) {
+    jsonLd = [serviceSchema(slug), faqSchema(SERVICE_DETAILS[slug].faq), breadcrumbSchema([['Home', '/'], ['Practice areas', '/practice-areas'], [SERVICE_DETAILS[slug].short, path]])];
+  } else if (seo) jsonLd = breadcrumbSchema([['Home', '/'], [seo.h1, path]]);
+  return seo ? <SeoTags seo={seo} path={path} jsonLd={jsonLd} /> : null;
+}
+function SeoTags({ seo, path, jsonLd }) {
+  useSeo({ title: seo.title, description: seo.description, path, jsonLd, noindex: seo.noindex });
+  return null;
+}
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -42,6 +66,7 @@ export default function PublicLayout() {
   const { native } = useUI();
   return (
     <div lang={native}>
+      <RouteSeo />
       <ScrollManager />
       <RevealManager />
       <TopBar />

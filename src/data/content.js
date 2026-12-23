@@ -1,4 +1,4 @@
-import { SERVICE_SLUGS } from './services';
+import { SERVICE_SLUGS } from './services.js';
 
 // Site content, taken from the firm's current website (yandslegal.com) where it exists.
 // Bracketed values are placeholders the firm still has to supply.
@@ -106,4 +106,31 @@ export const LANGUAGES = [
   { code: 'id', label: 'Bahasa Indonesia' },
   { code: 'vi', label: 'Tiếng Việt (Vietnamese)' },
   { code: 'tr', label: 'Türkçe (Turkish)' },
+];
+
+// Home page FAQ (also published as FAQPage structured data). Written for the redesign — the firm should confirm.
+export const HOME_FAQ = [
+  ['Is the first call really free?', 'Yes. The first 15-minute call with an advocate is free and without obligation. We listen, explain your options and tell you what the work would cost before you decide.'],
+  ['Do you work with clients outside India, including the US?', 'Yes. Trademark, patent, company and contract work in India is done for clients in the US and other countries by email and video call. Our office is in Delhi NCR.'],
+  ['Can I get advice in Hindi?', 'Yes. Our lawyers advise in English and हिन्दी, and the website can be read in many languages.'],
+  ['How fast will someone reply?', 'A lawyer replies within one working day. For urgent matters, call or WhatsApp us directly.'],
+  ['Is what I share kept confidential?', 'Yes. Everything you tell us is treated as confidential under the professional rules that bind advocates in India.'],
+];
+
+// "For US & international clients" landing page. General information written for the redesign — the firm should confirm.
+export const INTL_SERVICES = [
+  { icon: 'shield', t: 'Trademark registration in India', d: 'A US registration does not protect your brand in India. We search, file directly in India or through the Madrid Protocol, answer examination reports and handle oppositions.', to: '/practice-areas/trademark-registration' },
+  { icon: 'bulb', t: 'Patent filing & PCT national phase in India', d: 'Enter the Indian national phase of your PCT application, or file a direct Indian application. We prepare filings, respond to examination and track every deadline.', to: '/practice-areas/patent' },
+  { icon: 'building', t: 'Setting up your business in India', d: 'Wholly owned subsidiary, LLP or other structures — we explain the options, incorporate the entity and keep it compliant.', to: '/practice-areas/company-registration' },
+  { icon: 'sign', t: 'Contracts with Indian partners', d: 'Manufacturing, distribution, supplier, NDA and licensing agreements that work under Indian law and protect your IP.', to: '/practice-areas/contracts' },
+  { icon: 'sparkle', t: 'Copyright & design protection', d: 'Register software, creative works and product designs in India before copies appear in the market.', to: '/practice-areas/copyright-registration' },
+  { icon: 'gavel', t: 'Enforcement & disputes in India', d: 'Act against counterfeits, infringers and defaulting partners — from legal notices to proceedings in Indian courts.', to: '/practice-areas/disputes' },
+];
+
+export const INTL_FAQ = [
+  ['Is my US trademark valid in India?', 'No. Trademark rights are territorial, so a US registration does not protect your brand in India. You need an Indian registration, filed directly in India or by designating India through the Madrid Protocol.'],
+  ['What is the deadline for PCT national phase entry in India?', 'India allows national phase entry within 31 months from the priority date of the international application. Plan ahead — the deadline is strict.'],
+  ['Do I need to travel to India?', 'Usually not. Most trademark, patent and company filings can be completed with documents signed and sent from the US. We tell you early if any document must be notarised or apostilled.'],
+  ['Can a US company own 100% of an Indian company?', 'In most sectors, yes, under India’s automatic route for foreign direct investment. Some sectors have limits or need government approval, so we check your sector first. Indian law also requires at least one resident director.'],
+  ['How do we work together across time zones?', 'By email, video call and WhatsApp. We agree the scope and fees in writing before we start and send updates at every stage.'],
 ];

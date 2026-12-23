@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
@@ -67,11 +67,6 @@ export default function ServiceDetail({ slug: fixedSlug }) {
   const slug = fixedSlug || params.slug;
   const page = SERVICE_DETAILS[slug];
   const { openChat } = useUI();
-
-  useEffect(() => {
-    if (page) document.title = `${page.title} — Y&S Legal`;
-    return () => { document.title = 'Y&S Legal — Advocates · IP Attorneys'; };
-  }, [page]);
 
   if (!page) return <NotFoundPage />;
   const area = PRACTICE_AREAS.find((a) => a.id === page.area);

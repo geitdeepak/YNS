@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
+import { useSeo } from '../../lib/seo';
+import { articleSchema, breadcrumbSchema, isPlaceholder, PAGE_SEO } from '../../data/seo';
 import { CtaBand, SubscribeForm } from '../../components/site/Footer';
 import { useData } from '../../state/DataContext';
 import { useUI } from '../../state/UIContext';
@@ -85,12 +87,15 @@ export function PublicationDetail() {
   const { publications } = useData();
   const { native } = useUI();
   const p = publications.find((x) => x.id === id);
-  useEffect(() => {
-    if (!p) return undefined;
-    const prev = document.title;
-    document.title = `${p.seoTitle || p.title} — Y&S Legal`;
-    return () => { document.title = prev; };
-  }, [p]);
+  useSeo(p && isLive(p) ? {
+    title: `${p.seoTitle || p.title} | Y&S Legal`,
+    description: p.seoDescription || p.summary || PAGE_SEO['/publications'].description,
+    path: `/publications/${p.id}`,
+    type: 'article',
+    noindex: isPlaceholder(p.body),
+    image: p.cover || undefined,
+    jsonLd: [articleSchema(p), breadcrumbSchema([['Home', '/'], ['Publications', '/publications'], [p.title, `/publications/${p.id}`]])],
+  } : {});
   if (!p || !isLive(p)) return <NotFound />;
 
   const useHindi = native === 'hi' && p.hiReviewed && p.bodyHi;

@@ -49,6 +49,7 @@ export function TopBar() {
       <div className="container">
         <span>{t.disclaimerBar}</span>
         <span className="row gap-20 wrap">
+          <Link to="/international-clients">For US &amp; international clients</Link>
           <a href={telHref(settings.phone)}>{settings.phone}</a>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>
           <Link to="/admin/login" className="row gap-6" style={{ opacity: 0.85 }}><Icon name="lock" size={13} />Staff login</Link>
@@ -112,7 +113,7 @@ function MobileMenu({ onClose }) {
                   )}
                 </div>
               ))}
-              {[['/about', t.navAbout], ['/publications', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]].map(([to, label]) => (
+              {[['/international-clients', 'For US clients'], ['/about', t.navAbout], ['/publications', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]].map(([to, label]) => (
                 <div className="mm-item" key={to}><Link to={to} onClick={onClose}>{label}</Link></div>
               ))}
             </>

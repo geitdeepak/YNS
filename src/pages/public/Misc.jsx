@@ -6,6 +6,7 @@ import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
 import { TeamSection, Testimonials, WhyUs } from './Home';
 import { FIRM } from '../../data/content';
+import { useSeo } from '../../lib/seo';
 
 const VALUE_ICONS = ['shield', 'award', 'users', 'target', 'handshake', 'book'];
 
@@ -147,6 +148,7 @@ export function Assistant() {
 }
 
 export function NotFoundPage() {
+  useSeo({ title: 'Page not found | Y&S Legal', description: 'The page you are looking for has moved or does not exist.', path: '/404', noindex: true });
   return (
     <>
       <PageHero title={<>This page has <em className="serif">moved</em></>} eyebrow="404 · Page not found" art="/img/art-justice.svg" crumbs={[['404']]} lead="The page you are looking for has moved or does not exist." />

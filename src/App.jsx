@@ -9,6 +9,7 @@ import PracticeAreas from './pages/public/PracticeAreas';
 import ServiceDetail from './pages/public/ServiceDetail';
 import Publications, { PublicationDetail } from './pages/public/Publications';
 import Contact from './pages/public/Contact';
+import International from './pages/public/International';
 import Legal from './pages/public/Legal';
 import { About, Assistant, Careers, NotFoundPage } from './pages/public/Misc';
 
@@ -51,6 +52,7 @@ export function AppRoutes() {
                 <Route path="publications" element={<Publications />} />
                 <Route path="publications/:id" element={<PublicationDetail />} />
                 <Route path="contact" element={<Contact />} />
+                <Route path="international-clients" element={<International />} />
                 <Route path="legal" element={<Legal />} />
                 <Route path="legal/:tab" element={<Legal />} />
                 <Route path="assistant" element={<Assistant />} />
