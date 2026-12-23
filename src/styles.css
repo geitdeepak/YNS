@@ -979,3 +979,9 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .pub-row-foot .badge { white-space: normal; text-align: left; }
   .insight > .btn { margin-left: 50px; }
 }
+
+/* Newsletter admin */
+.add-sub { flex: 0 1 340px; min-width: 0; }
+.add-sub .input { flex: 1 1 auto; min-width: 0; }
+.pub-row-foot .badge { display: inline-flex; gap: 4px; align-items: center; }
+@media (max-width: 700px) { .add-sub { flex-basis: 100%; } }

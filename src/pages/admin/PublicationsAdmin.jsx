@@ -11,10 +11,10 @@ import { coverFor, formatDate, readingTime } from '../../lib/utils';
 const DAY = 86400000;
 const text = (html = '') => html.replace(/<[^>]+>/g, ' ').trim();
 const placeholderBody = (html) => !text(html) || isPlaceholder(html) || /^\[[^\]]*\]$/.test(text(html).split(/\s{2,}/)[0]);
-const isLive = (p) => p.status === 'Published' || (p.status === 'Scheduled' && p.date && new Date(p.date) <= new Date());
+export const isLive = (p) => p.status === 'Published' || (p.status === 'Scheduled' && p.date && new Date(p.date) <= new Date());
 
 /* What still stops a publication from looking finished on the website. */
-function problems(p) {
+export function problems(p) {
   const out = [];
   if (!p.title?.trim() || /^\[.*\]$/.test(p.title.trim())) out.push('Title');
   if (placeholderBody(p.body)) out.push('Placeholder text');
