@@ -134,3 +134,21 @@ export const INTL_FAQ = [
   ['Can a US company own 100% of an Indian company?', 'In most sectors, yes, under India’s automatic route for foreign direct investment. Some sectors have limits or need government approval, so we check your sector first. Indian law also requires at least one resident director.'],
   ['How do we work together across time zones?', 'By email, video call and WhatsApp. We agree the scope and fees in writing before we start and send updates at every stage.'],
 ];
+
+// About and Contact page FAQs (also published as FAQPage structured data). Written for the redesign — the firm should confirm.
+export const ABOUT_FAQ = [
+  ['Who leads Y&S Legal?', 'The firm is led by Advocate Mohammad Yunus, who has 15+ years of experience in intellectual property and techno-legal work, with Ms. Shabnam Perween advising on commercial law, real estate and consumer matters.'],
+  ['What kind of work does the firm do?', 'Intellectual property (trademarks, patents, designs, copyright and plant varieties), company registration and certifications, commercial contracts and e-commerce, real estate, and litigation including civil, criminal, consumer and family matters.'],
+  ['Where is the firm based?', 'Our office is in Delhi NCR, at Prateek Grand City, Siddharth Vihar, Ghaziabad. We work with clients across India and abroad, including in the US.'],
+  ['Who are your clients?', 'Individuals, start-ups and established businesses — from founders registering their first trademark to companies filing patents and setting up in India.'],
+  ['Which professional rules does the firm follow?', 'As advocates, we follow the rules of the Bar Council of India, and our IP work is carried out before the Intellectual Property Office, Government of India.'],
+];
+
+export const CONTACT_FAQ = [
+  ['What happens after I send a query?', 'A lawyer reads it and replies within one working day with a clear next step. There is no obligation to go ahead.'],
+  ['How does the free call work?', 'Pick “Book a free call” in the form. An advocate calls you for up to 15 minutes to understand the matter and explain your options.'],
+  ['What should I keep ready?', 'Any documents you already have — for example your logo or brand name, an earlier application, a notice you received or the agreement in question. A short summary of what happened and the key dates helps too.'],
+  ['Can I contact you on WhatsApp?', 'Yes. Use the WhatsApp button on this page to message us directly. Please do not send confidential documents until a lawyer has replied.'],
+  ['How are fees decided?', 'Fees depend on the work involved. We explain the cost before any work starts, so you can decide with no surprises.'],
+  ['Can I visit the office?', 'Yes. Please call or message first so a lawyer is available to meet you.'],
+];

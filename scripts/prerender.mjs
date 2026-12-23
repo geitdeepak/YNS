@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OG_IMAGE, PAGE_SEO, isPlaceholder, SITE_URL, abs, articleSchema, breadcrumbSchema, faqSchema, orgSchema, serviceSchema, serviceSeo } from '../src/data/seo.js';
 import { SERVICE_DETAILS } from '../src/data/services.js';
-import { HOME_FAQ, INTL_FAQ, INTL_SERVICES, PRACTICE_AREAS } from '../src/data/content.js';
+import { ABOUT_FAQ, CONTACT_FAQ, HOME_FAQ, INTL_FAQ, INTL_SERVICES, PRACTICE_AREAS } from '../src/data/content.js';
 import { SEED } from '../src/data/seed.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,7 +47,9 @@ for (const [slug, s] of Object.entries(SERVICE_DETAILS)) {
     body: `<h2>${esc(s.whyTitle)}</h2><p>${esc(s.whyText)}</p><h2>${esc(s.stepsTitle || 'How it works')}</h2><ol>${(s.steps || []).map((st) => `<li>${esc(Array.isArray(st) ? st.join(' — ') : st)}</li>`).join('')}</ol>${faqHtml(s.faq)}`,
   });
 }
-for (const path of ['/about', '/publications', '/contact', '/careers', '/legal/privacy', '/legal/cookies', '/legal/terms', '/legal/disclaimer', '/legal/rights', '/assistant']) {
+add('/about', PAGE_SEO['/about'], { priority: 0.7, jsonLd: [faqSchema(ABOUT_FAQ), crumbs(['About', '/about'])], body: faqHtml(ABOUT_FAQ) });
+add('/contact', PAGE_SEO['/contact'], { priority: 0.8, jsonLd: [faqSchema(CONTACT_FAQ), crumbs(['Contact', '/contact'])], body: faqHtml(CONTACT_FAQ) });
+for (const path of ['/publications', '/careers', '/legal/privacy', '/legal/cookies', '/legal/terms', '/legal/disclaimer', '/legal/rights', '/assistant']) {
   const seo = PAGE_SEO[path];
   add(path, seo, { priority: path.startsWith('/legal') ? 0.3 : 0.7, jsonLd: [crumbs([seo.h1, path])] });
 }

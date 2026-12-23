@@ -4,8 +4,8 @@ import ChatPanel from '../../components/ChatPanel';
 import PageHero from '../../components/site/PageHero';
 import { Header } from '../../components/site/Header';
 import { CtaBand } from '../../components/site/Footer';
-import { TeamSection, Testimonials, WhyUs } from './Home';
-import { FIRM } from '../../data/content';
+import { FaqList, TeamSection, Testimonials, WhyUs } from './Home';
+import { ABOUT_FAQ, FIRM } from '../../data/content';
 import { useSeo } from '../../lib/seo';
 
 const VALUE_ICONS = ['shield', 'award', 'users', 'target', 'handshake', 'book'];
@@ -63,8 +63,26 @@ export function About() {
       <WhyUs />
       <TeamSection />
       <Testimonials />
+      <FaqSection eyebrow="About the firm" title={<>Questions about <em className="serif">Y&amp;S Legal</em></>} text="Want to know more? Ask us — the first conversation is free." items={ABOUT_FAQ} />
       <CtaBand />
     </>
+  );
+}
+
+/* Two-column FAQ block used on About and Contact. */
+export function FaqSection({ eyebrow, title, text, items, soft = false, cta = true }) {
+  return (
+    <section className={`section${soft ? ' section-soft' : ''}`} style={soft ? undefined : { paddingTop: 0 }}>
+      <div className="container split">
+        <div className="stack gap-16 reveal">
+          <p className="eyebrow lined">{eyebrow}</p>
+          <h2 className="h2">{title}</h2>
+          {text && <p className="muted" style={{ fontSize: 17, lineHeight: 1.7 }}>{text}</p>}
+          {cta && <Link to="/contact" className="btn btn-navy" style={{ alignSelf: 'flex-start' }}>Contact us <Icon name="arrow" size={16} /></Link>}
+        </div>
+        <div className="reveal d1"><FaqList items={items} /></div>
+      </div>
+    </section>
   );
 }
 

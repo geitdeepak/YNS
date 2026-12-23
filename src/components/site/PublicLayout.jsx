@@ -4,7 +4,7 @@ import Footer from './Footer';
 import { TopBar } from './Header';
 import { CookieBanner, CookieModal, DisclaimerModal, EnquiryPopup, FloatingActions, Toast } from './Overlays';
 import { useUI } from '../../state/UIContext';
-import { HOME_FAQ, INTL_FAQ } from '../../data/content';
+import { ABOUT_FAQ, CONTACT_FAQ, HOME_FAQ, INTL_FAQ } from '../../data/content';
 import { SERVICE_DETAILS } from '../../data/services';
 import { breadcrumbSchema, faqSchema, seoFor, serviceSchema } from '../../data/seo';
 import { useSeo } from '../../lib/seo';
@@ -18,6 +18,8 @@ function RouteSeo() {
   const slug = path.match(/^\/practice-areas\/([^/]+)$/)?.[1];
   let jsonLd = null;
   if (path === '/') jsonLd = faqSchema(HOME_FAQ);
+  else if (path === '/about') jsonLd = [faqSchema(ABOUT_FAQ), breadcrumbSchema([['Home', '/'], ['About', path]])];
+  else if (path === '/contact') jsonLd = [faqSchema(CONTACT_FAQ), breadcrumbSchema([['Home', '/'], ['Contact', path]])];
   else if (path === '/international-clients') jsonLd = [faqSchema(INTL_FAQ), breadcrumbSchema([['Home', '/'], ['International clients', path]])];
   else if (slug && SERVICE_DETAILS[slug]) {
     jsonLd = [serviceSchema(slug), faqSchema(SERVICE_DETAILS[slug].faq), breadcrumbSchema([['Home', '/'], ['Practice areas', '/practice-areas'], [SERVICE_DETAILS[slug].short, path]])];

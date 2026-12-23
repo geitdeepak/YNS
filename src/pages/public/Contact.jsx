@@ -4,7 +4,8 @@ import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
 import { ConsentChecks } from '../../components/site/PublicLayout';
 import { useData } from '../../state/DataContext';
-import { SERVICE_OPTIONS } from '../../data/content';
+import { CONTACT_FAQ, SERVICE_OPTIONS } from '../../data/content';
+import { FaqSection } from './Misc';
 import { isEmail, isPhone, telHref, waHref } from '../../lib/utils';
 
 const SLOTS = ['10:00', '12:00', '15:00', '17:00'];
@@ -179,6 +180,7 @@ export default function Contact() {
           </div>
         </div>
       </section>
+      <FaqSection soft cta={false} eyebrow="Before you write" title={<>Good to <em className="serif">know</em></>} text="Quick answers about how we handle your query, the free call and fees." items={CONTACT_FAQ} />
     </>
   );
 }
