@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from '../Icon';
 import { useUI } from '../../state/UIContext';
@@ -136,9 +136,26 @@ export function Header() {
   const { pathname } = useLocation();
   useEffect(() => setMenu(false), [pathname]);
 
+  // Pin a compact version of the menu bar to the top once the visitor scrolls past the hero.
+  // The slot keeps the original height so the page does not jump.
+  const slot = useRef(null);
+  const [stuck, setStuck] = useState(false);
+  const [slotH, setSlotH] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 220;
+      if (next && slot.current) setSlotH(slot.current.offsetHeight);
+      setStuck(next);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const links = [['/about', t.navAbout], ['/practice-areas', t.navPractice], ['/publications', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]];
   return (
-    <header className="site-header">
+    <div ref={slot} className="header-slot" style={stuck ? { height: slotH } : undefined}>
+    <header className={`site-header${stuck ? ' stuck' : ''}`}>
       <div className="container">
         <div translate={noTr.translate} className={`nav-pill ${noTr.className || ''}`}>
           <Brand />
@@ -155,5 +172,6 @@ export function Header() {
       </div>
       {menu && <MobileMenu onClose={() => setMenu(false)} />}
     </header>
+    </div>
   );
 }

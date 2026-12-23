@@ -124,7 +124,7 @@ export default function Legal() {
 
   return (
     <>
-      <PageHero title="Privacy, cookies & legal" crumbs={[['Legal']]} lead="How we handle your personal data under the DPDP Act, 2023, how we use cookies, and the terms of using this website." />
+      <PageHero title={<>Privacy, cookies &amp; <em className="serif">legal</em></>} eyebrow="Your data, your rights" art="/img/art-copyright.svg" crumbs={[['Legal']]} lead="How we handle your personal data under the DPDP Act, 2023, how we use cookies, and the terms of using this website." />
       <section className="container" style={{ paddingTop: 56, paddingBottom: 96 }}>
         <div className="row wrap" style={{ gap: 40, alignItems: 'flex-start' }}>
           <nav aria-label="Legal pages" className="side-nav" style={{ flex: '1 1 240px', maxWidth: 280 }}>

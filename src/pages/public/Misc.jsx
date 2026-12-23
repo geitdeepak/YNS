@@ -7,17 +7,49 @@ import { CtaBand } from '../../components/site/Footer';
 import { TeamSection, WhyUs } from './Home';
 import { FIRM } from '../../data/content';
 
+const VALUE_ICONS = ['shield', 'award', 'users', 'target', 'handshake', 'book'];
+
 export function About() {
   return (
     <>
-      <PageHero title="About Y&S Legal" crumbs={[['About']]} lead="Your partner for expert legal solutions in Delhi NCR — for individuals, start-ups and businesses across India." />
-      <WhyUs />
+      <PageHero title={<>A firm built on <em className="serif">clarity &amp; trust</em></>} eyebrow="About Y&S Legal" art="/img/art-justice.svg" crumbs={[['About']]}
+        lead="Your partner for expert legal solutions in Delhi NCR — for individuals, start-ups and businesses across India." />
+
+      <section className="section" style={{ paddingTop: 72 }}>
+        <div className="container story-grid">
+          <div className="stack gap-16 reveal">
+            <p className="eyebrow lined">Our story</p>
+            <h2 className="h2">Big-firm expertise, with the care of a <em className="serif">personal</em> lawyer</h2>
+            <p className="muted" style={{ fontSize: 17, lineHeight: 1.75 }}>{FIRM.about}</p>
+            <div className="row wrap gap-24" style={{ marginTop: 8 }}>
+              {FIRM.stats.slice(0, 3).map(([n, l]) => (
+                <span key={l} className="stack"><b className="serif blue" style={{ fontSize: 40, lineHeight: 1 }}>{n}</b><span className="muted" style={{ fontSize: 13 }}>{l}</span></span>
+              ))}
+            </div>
+          </div>
+          <div className="stack gap-20 reveal d1">
+            <p className="big-quote">“Good legal advice should leave you calmer than you were before — knowing exactly where you stand and what happens next.”</p>
+            <div className="row gap-12">
+              <span className="ic-badge"><Icon name="quote" size={22} /></span>
+              <span className="stack"><b className="display">The Y&amp;S Legal promise</b><span className="muted" style={{ fontSize: 14 }}>Advocates · Patent &amp; Trademark Attorneys</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="section section-soft">
         <div className="container stack gap-24">
-          <div className="stack gap-12"><p className="eyebrow">Vision &amp; values</p><h2 className="h2">What guides our work</h2></div>
+          <div className="section-head reveal" style={{ marginBottom: 0 }}>
+            <div className="stack gap-12"><p className="eyebrow lined">Vision &amp; values</p><h2>What <em className="serif">guides</em> our work</h2></div>
+          </div>
           <div className="g4">
-            {FIRM.values.map(([h, d]) => (
-              <div key={h} className="feature-tile" style={{ background: '#fff' }}><b className="display" style={{ fontSize: 18 }}>{h}</b><span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{d}</span></div>
+            {FIRM.values.map(([h, d], i) => (
+              <div key={h} className={`value-card reveal d${i % 4}`}>
+                <span className="vnum" aria-hidden="true">0{i + 1}</span>
+                <span className="ic-badge"><Icon name={VALUE_ICONS[i % VALUE_ICONS.length]} size={22} /></span>
+                <b className="display" style={{ fontSize: 18 }}>{h}</b>
+                <span className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>{d}</span>
+              </div>
             ))}
           </div>
           <p className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>
@@ -27,6 +59,7 @@ export function About() {
           </p>
         </div>
       </section>
+      <WhyUs />
       <TeamSection />
       <CtaBand />
     </>
@@ -34,16 +67,53 @@ export function About() {
 }
 
 export function Careers() {
+  const perks = [
+    ['book', 'Learn by doing', 'Work on real trademark, patent, corporate and court matters from your first week.'],
+    ['users', 'Small team, real mentors', 'Sit with senior advocates, draft with them and get feedback that helps you grow.'],
+    ['target', 'Clear, honest work', 'We value plain language, careful research and doing right by every client.'],
+  ];
+  const roles = [
+    ['Associate Advocate — IP', 'Full time · Ghaziabad / Delhi NCR', 'Trademark & patent prosecution'],
+    ['Legal Intern', '1–3 months · On-site or hybrid', 'Law students in 3rd year and above'],
+    ['Office & Client Coordinator', 'Full time · Ghaziabad', 'Client communication and filings'],
+  ];
   return (
     <>
-      <PageHero title="Careers" crumbs={[['Careers']]} lead="We are always glad to hear from advocates, IP attorneys, law students and support staff who care about clear, honest legal work." />
-      <section className="container stack gap-16" style={{ paddingTop: 56, paddingBottom: 64, maxWidth: 860 }}>
-        <h2 style={{ fontSize: 28 }}>Open roles</h2>
-        <p className="muted">[List of current openings, to be supplied by the firm.]</p>
-        <h2 style={{ fontSize: 28 }}>Internships</h2>
-        <p className="muted">[Internship details and application window.]</p>
-        <Link to="/contact?service=Something%20else" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Send your CV <Icon name="arrow" size={16} /></Link>
+      <PageHero title={<>Build your career in <em className="serif">law</em> with us</>} eyebrow="Careers" art="/img/art-company.svg" crumbs={[['Careers']]}
+        lead="We are always glad to hear from advocates, IP attorneys, law students and support staff who care about clear, honest legal work." />
+      <section className="section" style={{ paddingTop: 72 }}>
+        <div className="container stack gap-24">
+          <div className="section-head reveal" style={{ marginBottom: 0 }}>
+            <div className="stack gap-12"><p className="eyebrow lined">Why join us</p><h2>A place to <em className="serif">grow</em></h2></div>
+          </div>
+          <div className="g3">
+            {perks.map(([ic, h, d], i) => (
+              <div key={h} className={`perk reveal d${i}`}>
+                <span className="ic-badge" style={{ background: '#fff' }}><Icon name={ic} size={22} /></span>
+                <b className="display" style={{ fontSize: 19 }}>{h}</b>
+                <span className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>{d}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
+      <section className="section section-soft">
+        <div className="container stack gap-20" style={{ maxWidth: 960 }}>
+          <div className="stack gap-12 reveal"><p className="eyebrow lined">Openings</p><h2 className="h2">Roles we hire for</h2>
+            <p className="muted">[Current openings to be confirmed by the firm.] Don’t see your role? Send your CV anyway — we keep every application on file.</p></div>
+          {roles.map(([h, m, d]) => (
+            <div key={h} className="role-row reveal">
+              <span className="stack gap-6">
+                <b className="display" style={{ fontSize: 18 }}>{h}</b>
+                <span className="muted" style={{ fontSize: 14 }}>{m} · {d}</span>
+              </span>
+              <Link to={`/contact?service=${encodeURIComponent('Something else')}`} className="btn btn-outline btn-sm">Apply <Icon name="arrow" size={16} /></Link>
+            </div>
+          ))}
+          <Link to="/contact?service=Something%20else" className="btn btn-primary" style={{ alignSelf: 'flex-start', marginTop: 8 }}>Send your CV <Icon name="arrow" size={16} /></Link>
+        </div>
+      </section>
+      <div style={{ height: 96 }} />
       <CtaBand />
     </>
   );
@@ -78,7 +148,7 @@ export function Assistant() {
 export function NotFoundPage() {
   return (
     <>
-      <PageHero title="Page not found" crumbs={[['404']]} lead="The page you are looking for has moved or does not exist." />
+      <PageHero title={<>This page has <em className="serif">moved</em></>} eyebrow="404 · Page not found" art="/img/art-justice.svg" crumbs={[['404']]} lead="The page you are looking for has moved or does not exist." />
       <section className="container row wrap gap-10" style={{ paddingTop: 48, paddingBottom: 96 }}>
         <Link to="/" className="btn btn-navy">Go to home</Link>
         <Link to="/practice-areas" className="btn btn-outline">Browse services</Link>

@@ -46,8 +46,8 @@ export default function Publications() {
 
   return (
     <>
-      <PageHero title="Publications" crumbs={[['Publications']]} lead="Articles, monthly newsletters, legal news and IP alerts from our lawyers." />
-      <section className="overlap" style={{ marginTop: -30 }}>
+      <PageHero title={<>Insights &amp; <em className="serif">publications</em></>} eyebrow="Knowledge centre" art="/img/art-newsletter.svg" crumbs={[['Publications']]} lead="Articles, monthly newsletters, legal news and IP alerts from our lawyers." />
+      <section className="overlap" style={{ marginTop: -56 }}>
         <div className="container">
           <div className="float-panel row wrap gap-10" style={{ padding: 12, justifyContent: 'space-between' }}>
             <div role="tablist" aria-label="Type" className="row wrap gap-6" style={{ gap: 4 }}>
@@ -68,7 +68,7 @@ export default function Publications() {
       <section className="container stack" style={{ paddingTop: 48, paddingBottom: 40, gap: 28 }}>
         <p className="muted" style={{ fontSize: 15 }}>Showing <b style={{ color: 'var(--ink)' }}>{label}</b> · {shown.length} item{shown.length === 1 ? '' : 's'}</p>
         {shown.length === 0 ? <p className="muted">Nothing here yet. Try another filter.</p> : (
-          <div className="g3">{shown.slice(0, limit).map((p) => <PubCard key={p.id} p={p} />)}</div>
+          <div className="g3">{shown.slice(0, limit).map((p, i) => <div key={p.id} className={`reveal d${i % 3}`} style={{ display: 'flex' }}><PubCard p={p} /></div>)}</div>
         )}
         {shown.length > limit && (
           <div className="row" style={{ justifyContent: 'center' }}><button type="button" className="btn btn-outline" onClick={() => setLimit(limit + PAGE)}>Load more</button></div>

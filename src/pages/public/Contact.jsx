@@ -127,8 +127,8 @@ export default function Contact() {
 
   return (
     <>
-      <PageHero title="Contact us" crumbs={[['Contact us']]} lead="Send a query or book a free 15-minute call. A lawyer replies within one working day." />
-      <section className="overlap" style={{ marginTop: -30 }}>
+      <PageHero title={<>Let’s talk about <em className="serif">your matter</em></>} eyebrow="Contact us" art="/img/art-contract.svg" crumbs={[['Contact us']]} lead="Send a query or book a free 15-minute call. A lawyer replies within one working day." />
+      <section className="overlap" style={{ marginTop: -56 }}>
         <div className="container g4" style={{ gap: 16 }}>
           {cards.map((c) => {
             const inner = (
@@ -140,8 +140,8 @@ export default function Contact() {
             );
             const style = { padding: 22, textDecoration: 'none', color: 'var(--ink)', display: 'flex', flexDirection: 'column', gap: 10 };
             return c.to
-              ? <Link key={c.title} to={c.to} className="float-panel" style={style}>{inner}</Link>
-              : <a key={c.title} href={c.href} className="float-panel" style={style} {...(c.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>;
+              ? <Link key={c.title} to={c.to} className="float-panel contact-card" style={style}>{inner}</Link>
+              : <a key={c.title} href={c.href} className="float-panel contact-card" style={style} {...(c.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>;
           })}
         </div>
       </section>

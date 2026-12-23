@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 -40 800 710" aria-hidden="true">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#061a4d"/><stop offset="0.55" stop-color="#0b2a7a"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+  <pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff" fill-opacity=".14"/></pattern>
+<radialGradient id="glw" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".30"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient></defs>
+<circle cx="600" cy="315" r="330" fill="url(#glw)"/>
+<circle cx="600" cy="315" r="255" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+<circle cx="600" cy="315" r="300" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2" stroke-dasharray="4 12"/>
+<g transform="translate(600 330)">
+  <rect x="-170" y="-250" width="300" height="260" rx="14" fill="#fff" fill-opacity=".12" stroke="#ffffff" stroke-width="8" transform="rotate(-6)"/>
+  <path d="M-120 -200 H70 M-120 -160 H40 M-120 -120 H70" stroke="#ffffff" stroke-opacity=".7" stroke-width="9" stroke-linecap="round" transform="rotate(-6)"/>
+  <rect x="-230" y="-110" width="460" height="290" rx="24" fill="#0b2a7a" stroke="#ffffff" stroke-width="10"/>
+  <path d="M-218 -96 L0 60 L218 -96" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="225" cy="-110" r="44" fill="#7dd3fc"/>
+  <text x="225" y="-91" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="52" fill="#061a4d" text-anchor="middle">1</text>
+</g>
+</svg>

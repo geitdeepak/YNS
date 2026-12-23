@@ -80,7 +80,7 @@ export default function ServiceDetail({ slug: fixedSlug }) {
 
   return (
     <>
-      <PageHero title={page.title} crumbs={[['Services', '/practice-areas'], [area.title, `/practice-areas#${area.id}`], [page.short]]} lead={page.lead} pad={0} />
+      <PageHero title={page.title} crumbs={[['Services', '/practice-areas'], [area.title, `/practice-areas#${area.id}`], [page.short]]} lead={page.lead} pad={0} curve={false} />
       <section className="dots" style={{ marginTop: -1 }}>
         <div className="container service-facts">
           {page.facts.map(([k, v]) => (

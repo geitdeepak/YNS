@@ -21,20 +21,20 @@ export const FIRM = {
 
 export const PRACTICE_AREAS = [
   {
-    id: 'ip', num: '01 / Global IPR', title: 'Intellectual Property', intro: 'Protect the ideas, brands, inventions and designs your business depends on — in India and abroad.',
+    id: 'ip', icon: 'bulb', num: '01 / Global IPR', title: 'Intellectual Property', intro: 'Protect the ideas, brands, inventions and designs your business depends on — in India and abroad.',
     services: ['Trademark registration', 'Patent filing', 'International patent filing (PCT)', 'Design registration', 'Copyright registration', 'Plant variety protection', 'Trade secrets'],
   },
   {
-    id: 'corp', num: '02 / Corporate', title: 'Corporate Registration & Certification', intro: 'Start your business in the right structure and get the certifications it needs.',
+    id: 'corp', icon: 'building', num: '02 / Corporate', title: 'Corporate Registration & Certification', intro: 'Start your business in the right structure and get the certifications it needs.',
     services: ['Sole Proprietorship', 'One Person Company (OPC)', 'Partnership Firm', 'Limited Liability Partnership (LLP)', 'Private Limited Company', 'Public Limited Company',
       'Section 8 Company', 'ISO Certification', 'Hallmark Certification', 'FSSAI Certification', 'ISI Certification', 'MSME Registration'],
   },
   {
-    id: 'biz', num: '03 / Business', title: 'Business & Commercial', intro: 'Contracts, licences and compliance for businesses that are growing.',
+    id: 'biz', icon: 'briefcase', num: '03 / Business', title: 'Business & Commercial', intro: 'Contracts, licences and compliance for businesses that are growing.',
     services: ['Commercial contracts and business licensing', 'E-commerce solutions', 'Competition law & policy', 'Real estate'],
   },
   {
-    id: 'lit', num: '04 / Disputes', title: 'Litigation & Disputes', intro: 'Represented with care in civil, criminal, consumer and family matters.',
+    id: 'lit', icon: 'scale', num: '04 / Disputes', title: 'Litigation & Disputes', intro: 'Represented with care in civil, criminal, consumer and family matters.',
     services: ['Civil litigation', 'Criminal matters', 'Consumer matters', 'Family matters and property disputes', 'Alternative dispute resolution'],
   },
 ];
@@ -43,12 +43,12 @@ export const PRACTICE_AREAS = [
 export const SERVICE_PAGES = Object.fromEntries(Object.entries(SERVICE_SLUGS).map(([name, slug]) => [name, `/practice-areas/${slug}`]));
 
 export const HOME_PRACTICE_CARDS = [
-  { n: '02', t: 'Patents', d: 'Search, drafting, filing and prosecution in India, plus PCT international filing.', to: '/practice-areas/patent' },
-  { n: '03', t: 'Design & copyright', d: 'Protect product designs, software and creative work.', to: '/practice-areas/copyright-registration' },
-  { n: '04', t: 'Company registration', d: 'Proprietorship, OPC, LLP, private and public limited, Section 8.', to: '/practice-areas/company-registration' },
-  { n: '05', t: 'Certifications', d: 'ISO, FSSAI, ISI, Hallmark and MSME registration.', to: '/practice-areas/certifications' },
-  { n: '06', t: 'Contracts & e-commerce', d: 'Commercial contracts, business licensing and e-commerce compliance.', to: '/practice-areas/contracts' },
-  { n: '07', t: 'Disputes', d: 'Civil, criminal, consumer, family and property matters.', to: '/practice-areas/disputes' },
+  { n: '02', icon: 'bulb', t: 'Patents', d: 'Search, drafting, filing and prosecution in India, plus PCT international filing.', to: '/practice-areas/patent' },
+  { n: '03', icon: 'sparkle', t: 'Design & copyright', d: 'Protect product designs, software and creative work.', to: '/practice-areas/copyright-registration' },
+  { n: '04', icon: 'building', t: 'Company registration', d: 'Proprietorship, OPC, LLP, private and public limited, Section 8.', to: '/practice-areas/company-registration' },
+  { n: '05', icon: 'award', t: 'Certifications', d: 'ISO, FSSAI, ISI, Hallmark and MSME registration.', to: '/practice-areas/certifications' },
+  { n: '06', icon: 'sign', t: 'Contracts & e-commerce', d: 'Commercial contracts, business licensing and e-commerce compliance.', to: '/practice-areas/contracts' },
+  { n: '07', icon: 'gavel', t: 'Disputes', d: 'Civil, criminal, consumer, family and property matters.', to: '/practice-areas/disputes' },
 ];
 
 // Service options used in forms, chatbot and admin.
