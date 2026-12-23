@@ -98,7 +98,7 @@ function CountryDetailPanel({ r, c, code, cities, prev, onClose }) {
     if (window.innerWidth < 900) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [code]);
   return (
-    <section ref={ref} className="panel country-detail" style={{ scrollMarginTop: 80 }}>
+    <section ref={ref} className="panel country-detail" style={{ scrollMarginTop: 128 }}>
       <div className="panel-head">
         <span className="row gap-10"><Flag code={code} /><h2>{countryName(code)}</h2></span>
         <button type="button" className="icon-btn" style={{ width: 34, height: 34, flexBasis: 34 }} onClick={onClose} aria-label="Close country details"><Icon name="close" size={16} /></button>
@@ -176,7 +176,33 @@ function KeyForm({ onSaved }) {
   );
 }
 
+/* True on phone-width screens, kept in sync with resizes/rotation. */
+function useNarrow(q = '(max-width: 700px)') {
+  const [m, setM] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [q]);
+  return m;
+}
+
+function MoreButton({ open, total, shown, onClick, noun }) {
+  if (total <= shown && !open) return null;
+  return (
+    <button type="button" className="more-btn" onClick={onClick} aria-expanded={open}>
+      {open ? 'Show fewer' : `Show all ${total} ${noun}`}<span style={{ display: 'inline-flex', transform: `rotate(${open ? 90 : -90}deg)` }}><Icon name="back" size={14} /></span>
+    </button>
+  );
+}
+
+const JUMPS = [['vis-countries', 'Countries'], ['vis-regions', 'Regions'], ['vis-daily', 'Per day'], ['vis-cities', 'Cities'], ['vis-pages', 'Pages']];
+
 export default function Visitors() {
+  const narrow = useNarrow();
+  const [more, setMore] = useState({});
+  const toggle = (k) => setMore((m) => ({ ...m, [k]: !m[k] }));
   const [days, setDays] = useState(30);
   const [state, setState] = useState({ loading: true });
   const [reload, setReload] = useState(0);
@@ -215,11 +241,14 @@ export default function Visitors() {
         <div className="seg" role="group" aria-label="Date range">
           {RANGES.map(([n, l]) => <button key={n} type="button" className={days === n ? 'on' : ''} aria-pressed={days === n} onClick={() => { setDays(n); setCountry(null); }}>{l}</button>)}
         </div>
-        <span className="muted" style={{ fontSize: 13 }}>{r ? rangeLabel(r) : ''}</span>
-        <span className="grow" />
-        {state.at && <span className="muted" style={{ fontSize: 13 }}>Updated {state.at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>}
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => setReload((x) => x + 1)} disabled={state.loading}><Icon name="clock" size={15} />Refresh</button>
-        <button type="button" className="btn btn-navy btn-sm" onClick={exportCsv} disabled={!r}><Icon name="upload" size={15} />Export CSV</button>
+        <span className="vis-meta">
+          <span>{r ? rangeLabel(r) : ''}</span>
+          {state.at && <span>Updated {state.at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>}
+        </span>
+        <span className="vis-actions">
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setReload((x) => x + 1)} disabled={state.loading} aria-label="Refresh" title="Refresh"><Icon name="clock" size={15} /><span className="btn-label">Refresh</span></button>
+          <button type="button" className="btn btn-navy btn-sm" onClick={exportCsv} disabled={!r} aria-label="Export CSV" title="Export CSV"><Icon name="upload" size={15} /><span className="btn-label">Export CSV</span></button>
+        </span>
       </div>
 
       {state.needsKey && <KeyForm onSaved={() => setReload((x) => x + 1)} />}
@@ -236,6 +265,11 @@ export default function Visitors() {
       {r && (
         <div className="stack gap-20" style={{ opacity: state.loading ? 0.55 : 1, transition: 'opacity .2s' }}>
           <Summary r={r} />
+          {narrow && (
+            <nav className="vis-jump" aria-label="Jump to section">
+              {JUMPS.map(([id, label]) => <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{label}</button>)}
+            </nav>
+          )}
 
           <div className="g4 kpis" style={{ gap: 16 }}>
             <Stat label="Visits" icon="users" value={fmt(total)} delta={<Delta cur={total} prev={prev?.totals.visits} />} hint={vsPrev ? vsPrev.trim() : `${fmt(r.totals.pageviews)} page views`} />
@@ -247,25 +281,26 @@ export default function Visitors() {
           </div>
 
           <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
-            <section className="panel" style={{ flex: '999 1 520px', minWidth: 0 }}>
+            <section className="panel vis-sec" id="vis-countries" style={{ flex: '999 1 520px', minWidth: 0 }}>
               <div className="panel-head">
                 <span className="stack gap-6"><h2>Visits by country</h2><span className="muted" style={{ fontSize: 13 }}>Select a country to see its cities{prev ? ' · change vs previous period' : ''}</span></span>
-                {r.countries.length > 10 && <button type="button" className="chip chip-sm" onClick={() => setAllCountries(!allCountries)}>{allCountries ? 'Top 10' : `All ${r.countries.length}`}</button>}
+                {!narrow && r.countries.length > 10 && <button type="button" className="chip chip-sm" onClick={() => setAllCountries(!allCountries)}>{allCountries ? 'Top 10' : `All ${r.countries.length}`}</button>}
               </div>
               <div className="panel-pad">
                 {r.countries.length === 0 ? <p className="muted">No visits in this period yet. They appear here within a minute of someone opening the site.</p> : (
                   <RankedBars label="Country" total={total} selected={country} onSelect={(c) => setCountry(country === c ? null : c)}
-                    rows={(allCountries ? r.countries : r.countries.slice(0, 10)).map((c) => ({
+                    rows={(narrow ? (more.countries ? r.countries : r.countries.slice(0, 5)) : allCountries ? r.countries : r.countries.slice(0, 10)).map((c) => ({
                       key: c.code, flag: c.code, name: countryName(c.code), visits: c.visits,
                       delta: prev ? <Delta cur={c.visits} prev={prev.countries[c.code] || 0} /> : null,
                       title: `${countryName(c.code)}: ${fmt(c.visits)} visits, ${fmt(c.newVisitors)} new visitors`,
                     }))} />
                 )}
+                {narrow && <MoreButton open={!!more.countries} total={r.countries.length} shown={5} noun="countries" onClick={() => toggle('countries')} />}
               </div>
             </section>
             <div className="stack gap-20" style={{ flex: '1 1 320px', minWidth: 0 }}>
               {country && <CountryDetail r={r} code={country} onClose={() => setCountry(null)} />}
-              <section className="panel">
+              <section className="panel vis-sec" id="vis-regions">
                 <div className="panel-head"><h2>By world region</h2></div>
                 <div className="panel-pad">
                   {regions.length === 0 ? <p className="muted">No visits yet.</p>
@@ -275,35 +310,36 @@ export default function Visitors() {
             </div>
           </div>
 
-          <DailyChart daily={r.daily} />
+          <div id="vis-daily" className="vis-sec"><DailyChart daily={r.daily} /></div>
 
           <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
-            <section className="panel" style={{ flex: '1 1 380px', minWidth: 0, overflow: 'hidden' }}>
+            <section className="panel vis-sec" id="vis-cities" style={{ flex: '1 1 380px', minWidth: 0, overflow: 'hidden' }}>
               <div className="panel-head"><h2>Top cities</h2></div>
               <div className="table-wrap">
                 <table className="table">
-                  <thead><tr><th>City</th><th>Country</th><th style={{ textAlign: 'right' }}>Visits</th></tr></thead>
+                  <thead><tr><th>City</th><th className="hide-sm">Country</th><th style={{ textAlign: 'right' }}>Visits</th></tr></thead>
                   <tbody>
                     {r.cities.length === 0 && <tr><td colSpan={3} className="muted">No visits yet.</td></tr>}
-                    {r.cities.slice(0, 12).map((c) => (
+                    {r.cities.slice(0, narrow && !more.cities ? 6 : 12).map((c) => (
                       <tr key={`${c.code}-${c.city}`}>
-                        <td><b>{c.city}</b></td>
-                        <td><span className="row gap-8"><Flag code={c.code} />{countryName(c.code)}</span></td>
+                        <td><span className="row gap-8">{narrow && <Flag code={c.code} />}<span className="stack" style={{ gap: 0 }}><b>{c.city}</b>{narrow && <span className="muted" style={{ fontSize: 12 }}>{countryName(c.code)}</span>}</span></span></td>
+                        <td className="hide-sm"><span className="row gap-8"><Flag code={c.code} />{countryName(c.code)}</span></td>
                         <td style={{ textAlign: 'right' }} className="tnum">{fmt(c.visits)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              {narrow && <MoreButton open={!!more.cities} total={Math.min(12, r.cities.length)} shown={6} noun="cities" onClick={() => toggle('cities')} />}
             </section>
-            <section className="panel" style={{ flex: '1 1 380px', minWidth: 0, overflow: 'hidden' }}>
+            <section className="panel vis-sec" id="vis-pages" style={{ flex: '1 1 380px', minWidth: 0, overflow: 'hidden' }}>
               <div className="panel-head"><h2>Most visited pages</h2></div>
               <div className="table-wrap">
                 <table className="table">
                   <thead><tr><th>Page</th><th style={{ textAlign: 'right' }}>Views</th></tr></thead>
                   <tbody>
                     {r.pages.length === 0 && <tr><td colSpan={2} className="muted">No page views yet.</td></tr>}
-                    {r.pages.map((p) => (
+                    {r.pages.slice(0, narrow && !more.pages ? 5 : undefined).map((p) => (
                       <tr key={p.path}>
                         <td><a href={p.path} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>{p.path}</a></td>
                         <td style={{ textAlign: 'right' }} className="tnum">{fmt(p.visits)}</td>
@@ -312,6 +348,7 @@ export default function Visitors() {
                   </tbody>
                 </table>
               </div>
+              {narrow && <MoreButton open={!!more.pages} total={r.pages.length} shown={5} noun="pages" onClick={() => toggle('pages')} />}
             </section>
           </div>
           <p className="muted" style={{ fontSize: 13 }}>
