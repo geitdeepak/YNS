@@ -121,3 +121,20 @@ export function buildReport(days, results) {
     daily,
   };
 }
+
+/**
+ * Report for the last `n` of `days`, with totals and per-country visits for the `n` days before
+ * it under `previous` (when prevN > 0). `results` are the HGETALL replies for all `days`.
+ */
+export function buildComparedReport(days, results, prevN) {
+  if (!prevN) return { ...buildReport(days, results), previous: null };
+  const cur = buildReport(days.slice(prevN), results.slice(prevN * 4));
+  const prev = buildReport(days.slice(0, prevN), results.slice(0, prevN * 4));
+  return {
+    ...cur,
+    previous: {
+      from: prev.from, to: prev.to, totals: prev.totals,
+      countries: Object.fromEntries(prev.countries.map((c) => [c.code, c.visits])),
+    },
+  };
+}

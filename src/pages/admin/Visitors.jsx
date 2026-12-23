@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
-import { Kpi } from './common';
-import { formatDate } from '../../lib/utils';
-import { STATS_KEY_STORAGE, byRegion, countryName, fetchVisitorStats, flagUrl } from '../../lib/visitorStats';
+import { downloadCsv, formatDate } from '../../lib/utils';
+import { STATS_KEY_STORAGE, byRegion, countryName, fetchVisitorStats, flagUrl, regionOf } from '../../lib/visitorStats';
 
-const RANGES = [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [365, 'Last 12 months']];
+const RANGES = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
 const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 const pct = (n, total) => (total ? `${Math.round((n / total) * 100)}%` : '0%');
 const shortDate = (d) => formatDate(d, { day: 'numeric', month: 'short' });
+const rangeLabel = (r) => (r.days > 60 ? `${formatDate(r.from)} – ${formatDate(r.to)}` : `${shortDate(r.from)} – ${shortDate(r.to)}`);
 
 export function Flag({ code }) {
   const src = flagUrl(code);
@@ -17,22 +17,106 @@ export function Flag({ code }) {
     : <span className="flag flag-empty" aria-hidden="true" />;
 }
 
+/* Change vs the previous period: arrow + text, so it never relies on colour alone. */
+function Delta({ cur, prev, suffix = '' }) {
+  if (prev === undefined || prev === null) return null;
+  if (!prev) return cur ? <span className="delta up">New{suffix}</span> : null;
+  const change = Math.round(((cur - prev) / prev) * 100);
+  if (change === 0) return <span className="delta flat">No change{suffix}</span>;
+  return <span className={`delta ${change > 0 ? 'up' : 'down'}`}>{change > 0 ? '▲' : '▼'} {Math.abs(change)}%{suffix}</span>;
+}
+
+function Stat({ label, icon, value, delta, hint }) {
+  return (
+    <div className="panel kpi">
+      <span className="kpi-head">{label}<span className="kpi-ic"><Icon name={icon} size={16} /></span></span>
+      <b className="kpi-value">{value}</b>
+      <span className="row wrap gap-8" style={{ fontSize: 12 }}>{delta}<span className="muted">{hint}</span></span>
+    </div>
+  );
+}
+
 /* Ranked horizontal bars: one series, one colour, value and share as text (doubles as the table view). */
-export function RankedBars({ rows, total, label, compact = false }) {
+export function RankedBars({ rows, total, label, compact = false, selected, onSelect }) {
   const max = Math.max(1, ...rows.map((r) => r.visits));
   return (
-    <table className={`rank-table${compact ? ' compact' : ''}`}>
+    <table className={`rank-table${compact ? ' compact' : ''}${onSelect ? ' selectable' : ''}`}>
       <thead><tr><th>{label}</th><th className="sr">Share of visits</th><th style={{ textAlign: 'right' }}>Visits</th></tr></thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r.key} title={r.title}>
+          <tr key={r.key} title={r.title} className={selected === r.key ? 'selected' : undefined}
+            {...(onSelect ? { tabIndex: 0, role: 'button', 'aria-pressed': selected === r.key, onClick: () => onSelect(r.key), onKeyDown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(r.key)) } : {})}>
             <td className="rank-name">{r.flag !== undefined && <Flag code={r.flag} />}<span>{r.name}</span></td>
             <td className="rank-bar-cell"><span className="rank-track"><span className="rank-bar" style={{ width: `${Math.max(2, (r.visits / max) * 100)}%` }} /></span></td>
-            <td className="rank-val"><b>{fmt(r.visits)}</b><span>{pct(r.visits, total)}</span></td>
+            <td className="rank-val"><b>{fmt(r.visits)}</b><span>{pct(r.visits, total)}</span>{r.delta}</td>
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+// Country names that read with "the" in a sentence ("from the United States").
+const WITH_THE = new Set(['US', 'GB', 'AE', 'NL', 'PH', 'CZ', 'BS', 'GM', 'MV', 'DO', 'CF']);
+const inSentence = (code) => `${WITH_THE.has(code) ? 'the ' : ''}${countryName(code)}`;
+
+/* One-paragraph plain-English summary of the period. */
+function Summary({ r }) {
+  const known = r.countries.filter((c) => c.code !== 'XX');
+  if (!known.length) return null;
+  const total = r.totals.visits;
+  const [first, second, third] = known;
+  const abroad = known.filter((c) => c.code !== 'IN').reduce((a, c) => a + c.visits, 0);
+  const fastest = r.previous && known.filter((c) => c.visits >= total * 0.03 && r.previous.countries[c.code])
+    .map((c) => ({ ...c, g: (c.visits - r.previous.countries[c.code]) / r.previous.countries[c.code] }))
+    .sort((a, b) => b.g - a.g)[0];
+  return (
+    <div className="insight">
+      <span className="insight-ic"><Icon name="sparkle" size={20} /></span>
+      <p>
+        Most visits came from <b>{inSentence(first.code)}</b> ({pct(first.visits, total)})
+        {second && <>, followed by <b>{inSentence(second.code)}</b>{third && <> and <b>{inSentence(third.code)}</b></>}</>}.{' '}
+        <b>{pct(abroad, total)}</b> of visits were from outside India.
+        {fastest && fastest.g > 0.05 && <> Fastest growing: <b>{inSentence(fastest.code)}</b>, up {Math.round(fastest.g * 100)}% on the previous period.</>}
+      </p>
+    </div>
+  );
+}
+
+function CountryDetail({ r, code, onClose }) {
+  const c = r.countries.find((x) => x.code === code);
+  if (!c) return null;
+  const cities = r.cities.filter((x) => x.code === code);
+  const prev = r.previous?.countries[code];
+  return <CountryDetailPanel r={r} c={c} code={code} cities={cities} prev={prev} onClose={onClose} />;
+}
+
+function CountryDetailPanel({ r, c, code, cities, prev, onClose }) {
+  // On narrow screens the panel sits below the long country list, so bring it into view.
+  const ref = useRef(null);
+  useEffect(() => {
+    if (window.innerWidth < 900) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [code]);
+  return (
+    <section ref={ref} className="panel country-detail" style={{ scrollMarginTop: 80 }}>
+      <div className="panel-head">
+        <span className="row gap-10"><Flag code={code} /><h2>{countryName(code)}</h2></span>
+        <button type="button" className="icon-btn" style={{ width: 34, height: 34, flexBasis: 34 }} onClick={onClose} aria-label="Close country details"><Icon name="close" size={16} /></button>
+      </div>
+      <div className="panel-pad stack gap-16">
+        <div className="detail-stats">
+          <span><b>{fmt(c.visits)}</b>Visits</span>
+          <span><b>{pct(c.visits, r.totals.visits)}</b>Share</span>
+          <span><b>{fmt(c.newVisitors)}</b>New visitors</span>
+        </div>
+        <span className="row wrap gap-8" style={{ fontSize: 13 }}><Delta cur={c.visits} prev={prev ?? (r.previous ? 0 : null)} /><span className="muted">{r.previous ? 'vs previous period' : regionOf(code)}</span></span>
+        <div className="stack gap-6">
+          <b style={{ fontSize: 14 }}>Top cities</b>
+          {cities.length === 0 ? <span className="muted" style={{ fontSize: 14 }}>No city data.</span>
+            : <RankedBars compact label="City" total={c.visits} rows={cities.slice(0, 8).map((x) => ({ key: x.city, name: x.city, visits: x.visits }))} />}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -45,7 +129,7 @@ function DailyChart({ daily }) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Visits per day</h2>
+        <span className="stack gap-6"><h2>Visits per day</h2><span className="muted" style={{ fontSize: 13 }}>Average {fmt(Math.round(daily.reduce((a, d) => a + d.visits, 0) / Math.max(1, daily.length)))} a day</span></span>
         <button type="button" className="chip chip-sm" onClick={() => setAsTable(!asTable)}>{asTable ? 'Show chart' : 'Show table'}</button>
       </div>
       {asTable ? (
@@ -97,69 +181,98 @@ export default function Visitors() {
   const [state, setState] = useState({ loading: true });
   const [reload, setReload] = useState(0);
   const [allCountries, setAllCountries] = useState(false);
+  const [country, setCountry] = useState(null);
 
   useEffect(() => {
     let alive = true;
     setState((s) => ({ ...s, loading: true }));
-    fetchVisitorStats(days).then((r) => alive && setState({ loading: false, ...r }));
+    fetchVisitorStats(days).then((x) => alive && setState({ loading: false, at: new Date(), ...x }));
     return () => { alive = false; };
   }, [days, reload]);
 
   const r = state.report;
   const total = r?.totals.visits || 0;
-  const topCountry = r?.countries.find((c) => c.code !== 'XX');
+  const prev = r?.previous;
+  const known = r ? r.countries.filter((c) => c.code !== 'XX') : [];
+  const topCountry = known[0];
+  const abroad = known.filter((c) => c.code !== 'IN').reduce((a, c) => a + c.visits, 0);
   const regions = r ? byRegion(r.countries) : [];
+  const vsPrev = prev ? ` vs previous ${RANGES.find(([n]) => n === days)?.[1] || 'period'}` : '';
+
+  const exportCsv = () => downloadCsv(`visitors-${r.from}-to-${r.to}.csv`, [
+    ['Country', 'Code', 'Region', 'Visits', 'Share', 'New visitors', 'Previous period visits'],
+    ...r.countries.map((c) => [countryName(c.code), c.code, regionOf(c.code), c.visits, pct(c.visits, total), c.newVisitors, prev?.countries[c.code] ?? '']),
+    [],
+    ['City', 'Country', 'Visits'],
+    ...r.cities.map((c) => [c.city, countryName(c.code), c.visits]),
+  ]);
 
   return (
     <>
       <AdminHeader title="Visitors" subtitle="Where people visit the website from — by country, region and city" />
 
-      <div className="filter-bar"><div className="chips" role="group" aria-label="Date range">
-        {RANGES.map(([n, l]) => <button key={n} type="button" className={`chip${days === n ? ' active' : ''}`} aria-pressed={days === n} onClick={() => setDays(n)}>{l}</button>)}
-      </div></div>
+      <div className="vis-toolbar">
+        <div className="seg" role="group" aria-label="Date range">
+          {RANGES.map(([n, l]) => <button key={n} type="button" className={days === n ? 'on' : ''} aria-pressed={days === n} onClick={() => { setDays(n); setCountry(null); }}>{l}</button>)}
+        </div>
+        <span className="muted" style={{ fontSize: 13 }}>{r ? rangeLabel(r) : ''}</span>
+        <span className="grow" />
+        {state.at && <span className="muted" style={{ fontSize: 13 }}>Updated {state.at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>}
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => setReload((x) => x + 1)} disabled={state.loading}><Icon name="clock" size={15} />Refresh</button>
+        <button type="button" className="btn btn-navy btn-sm" onClick={exportCsv} disabled={!r}><Icon name="upload" size={15} />Export CSV</button>
+      </div>
 
       {state.needsKey && <KeyForm onSaved={() => setReload((x) => x + 1)} />}
       {r?.demo && (
         <div className="note row gap-10" style={{ alignItems: 'flex-start', background: 'var(--warn-bg)', color: 'var(--warn)' }}>
           <Icon name="settings" size={18} />
           <span><b>Demo data.</b> {state.reason === 'not-configured'
-            ? 'Live tracking is deployed but storage is not connected yet: in Vercel, add Upstash Redis (Storage) and set a STATS_KEY environment variable, then redeploy.'
-            : 'Live numbers appear once the site is deployed on Vercel with Upstash Redis connected (see README → Visitor statistics).'}</span>
+            ? 'Tracking is live but storage is not connected yet: in Vercel, add Upstash Redis (Storage) and a STATS_KEY environment variable, then redeploy.'
+            : 'Real numbers appear once the site is deployed on Vercel with Upstash Redis connected (README → Visitor statistics).'}</span>
         </div>
       )}
       {state.error && <div className="note" style={{ color: 'var(--danger)' }}>Could not load live numbers ({state.error}). Showing demo data.</div>}
 
       {r && (
         <div className="stack gap-20" style={{ opacity: state.loading ? 0.55 : 1, transition: 'opacity .2s' }}>
+          <Summary r={r} />
+
           <div className="g4 kpis" style={{ gap: 16 }}>
-            <Kpi label="Visits" value={fmt(total)} hint={`${shortDate(r.from)} – ${shortDate(r.to)}`} icon="users" />
-            <Kpi label="New visitors" value={fmt(r.totals.newVisitors)} hint="Visitors who accepted analytics cookies" icon="user" />
-            <Kpi label="Countries" value={fmt(r.totals.countries)} hint={`${fmt(r.totals.pageviews)} page views`} icon="globe" />
-            <Kpi label="Top country" value={topCountry ? <span className="row gap-10" style={{ fontSize: 22, lineHeight: 1.25 }}><Flag code={topCountry.code} />{countryName(topCountry.code)}</span> : '—'} hint={topCountry ? `${pct(topCountry.visits, total)} of visits` : 'No visits yet'} icon="target" />
+            <Stat label="Visits" icon="users" value={fmt(total)} delta={<Delta cur={total} prev={prev?.totals.visits} />} hint={vsPrev ? vsPrev.trim() : `${fmt(r.totals.pageviews)} page views`} />
+            <Stat label="New visitors" icon="user" value={fmt(r.totals.newVisitors)} delta={<Delta cur={r.totals.newVisitors} prev={prev?.totals.newVisitors} />} hint="who accepted analytics cookies" />
+            <Stat label="From outside India" icon="globe" value={pct(abroad, total)} hint={`${fmt(abroad)} visits · ${fmt(r.totals.countries)} countries`} />
+            <Stat label="Top country" icon="target"
+              value={topCountry ? <span className="kpi-country"><Flag code={topCountry.code} /><span>{countryName(topCountry.code)}</span></span> : '—'}
+              hint={topCountry ? `${pct(topCountry.visits, total)} of visits` : 'No visits yet'} />
           </div>
 
           <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
             <section className="panel" style={{ flex: '999 1 520px', minWidth: 0 }}>
               <div className="panel-head">
-                <h2>Visits by country</h2>
+                <span className="stack gap-6"><h2>Visits by country</h2><span className="muted" style={{ fontSize: 13 }}>Select a country to see its cities{prev ? ' · change vs previous period' : ''}</span></span>
                 {r.countries.length > 10 && <button type="button" className="chip chip-sm" onClick={() => setAllCountries(!allCountries)}>{allCountries ? 'Top 10' : `All ${r.countries.length}`}</button>}
               </div>
               <div className="panel-pad">
-                {r.countries.length === 0 ? <p className="muted">No visits in this period yet.</p> : (
-                  <RankedBars label="Country" total={total}
+                {r.countries.length === 0 ? <p className="muted">No visits in this period yet. They appear here within a minute of someone opening the site.</p> : (
+                  <RankedBars label="Country" total={total} selected={country} onSelect={(c) => setCountry(country === c ? null : c)}
                     rows={(allCountries ? r.countries : r.countries.slice(0, 10)).map((c) => ({
-                      key: c.code, flag: c.code, name: countryName(c.code), visits: c.visits, title: `${countryName(c.code)}: ${fmt(c.visits)} visits, ${fmt(c.newVisitors)} new visitors`,
+                      key: c.code, flag: c.code, name: countryName(c.code), visits: c.visits,
+                      delta: prev ? <Delta cur={c.visits} prev={prev.countries[c.code] || 0} /> : null,
+                      title: `${countryName(c.code)}: ${fmt(c.visits)} visits, ${fmt(c.newVisitors)} new visitors`,
                     }))} />
                 )}
               </div>
             </section>
-            <section className="panel" style={{ flex: '1 1 300px', minWidth: 0 }}>
-              <div className="panel-head"><h2>By world region</h2></div>
-              <div className="panel-pad">
-                {regions.length === 0 ? <p className="muted">No visits yet.</p>
-                  : <RankedBars compact label="Region" total={total} rows={regions.map((g) => ({ key: g.region, name: g.region, visits: g.visits }))} />}
-              </div>
-            </section>
+            <div className="stack gap-20" style={{ flex: '1 1 320px', minWidth: 0 }}>
+              {country && <CountryDetail r={r} code={country} onClose={() => setCountry(null)} />}
+              <section className="panel">
+                <div className="panel-head"><h2>By world region</h2></div>
+                <div className="panel-pad">
+                  {regions.length === 0 ? <p className="muted">No visits yet.</p>
+                    : <RankedBars compact label="Region" total={total} rows={regions.map((g) => ({ key: g.region, name: g.region, visits: g.visits }))} />}
+                </div>
+              </section>
+            </div>
           </div>
 
           <DailyChart daily={r.daily} />

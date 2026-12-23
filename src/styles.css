@@ -854,3 +854,38 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .rank-name { min-width: 110px; }
   .rank-name .flag { margin-right: 8px; }
 }
+
+/* Visitors report: toolbar, deltas, summary, drill-down */
+.vis-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: #fff; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px; gap: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.seg button.on { background: var(--navy); color: #fff; }
+.delta { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.delta.up { color: var(--ok); background: var(--ok-bg); }
+.delta.down { color: var(--danger); background: var(--danger-bg); }
+.delta.flat { color: var(--grey); background: var(--grey-bg); }
+.rank-val .delta { margin-left: 10px; min-width: 0; display: inline-block; }
+.kpi .kpi-value { font-size: 30px; line-height: 1.15; }
+.kpi-country { display: flex; align-items: center; gap: 10px; font-size: 20px; min-width: 0; }
+.kpi-country > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insight { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: var(--r-lg); background: linear-gradient(120deg, var(--navy-deep), #163a9a); color: rgba(255, 255, 255, 0.88); }
+.insight b { color: #fff; }
+.insight p { font-size: 15px; line-height: 1.6; }
+.insight-ic { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: var(--sky); display: flex; align-items: center; justify-content: center; }
+.rank-table.selectable tbody tr { cursor: pointer; }
+.rank-table:not(.compact) .rank-name { min-width: 180px; }
+.rank-table.selectable tbody tr:hover td, .rank-table.selectable tbody tr:focus-visible td { background: var(--soft); }
+.rank-table.selectable tbody tr.selected td { background: var(--tint); }
+.rank-table.selectable td:first-child { border-radius: 10px 0 0 10px; padding-left: 8px; }
+.rank-table.selectable td:last-child { border-radius: 0 10px 10px 0; padding-right: 8px; }
+.rank-table tr:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.detail-stats span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+.detail-stats b { font-family: var(--display); font-size: 20px; color: var(--ink); }
+.country-detail { animation: pop-in 0.2s ease; }
+@media (max-width: 700px) {
+  .rank-val .delta { display: none; }
+  .kpi .kpi-value { font-size: 24px; }
+  .kpi-country { font-size: 16px; }
+  .seg button { padding: 7px 10px; font-size: 13px; }
+}

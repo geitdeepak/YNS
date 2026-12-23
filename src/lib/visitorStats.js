@@ -63,8 +63,17 @@ function demoReport(n) {
     .sort((a, b) => b.visits - a.visits);
   const pageviews = Math.round(visits * 2.6);
   const pages = DEMO_PAGES.map((path, i) => ({ path, visits: Math.round(pageviews / (i + 2.2)) }));
+  // Previous period: a little lower overall, with the US and UAE growing fastest.
+  const growth = { US: 1.32, AE: 1.45, GB: 1.12, IN: 0.96, CA: 1.2 };
+  const prevCountries = Object.fromEntries(countries.map((c) => [c.code, Math.round(c.visits / (growth[c.code] || 1.05))]));
+  const prevVisits = Object.values(prevCountries).reduce((a, b) => a + b, 0);
+  const prevDays = lastDaysLocal(n * 2).slice(0, n);
+  const previous = n <= 183 ? {
+    from: prevDays[0], to: prevDays[n - 1], countries: prevCountries,
+    totals: { visits: prevVisits, newVisitors: Math.round(prevVisits * 0.6), pageviews: Math.round(prevVisits * 2.4), countries: countries.length - 1 },
+  } : null;
   return {
-    demo: true, days: n, from: days[0], to: days[days.length - 1], daily, countries, cities, pages,
+    demo: true, days: n, from: days[0], to: days[days.length - 1], daily, countries, cities, pages, previous,
     totals: { visits, newVisitors: countries.reduce((s, c) => s + c.newVisitors, 0), pageviews, countries: countries.length },
   };
 }
