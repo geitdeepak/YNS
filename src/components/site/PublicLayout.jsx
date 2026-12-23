@@ -57,7 +57,16 @@ function RevealManager() {
     scan();
     const mo = new MutationObserver(scan);
     mo.observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); };
+    // Safety net: anything already on or above the screen is shown even if the observer missed it
+    // (fast jumps, hot reloads, translated pages), so content can never stay invisible.
+    const sweep = () => document.querySelectorAll('.reveal:not(.in)').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in');
+    });
+    let tick = 0;
+    const onScroll = () => { clearTimeout(tick); tick = setTimeout(sweep, 150); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const first = setTimeout(sweep, 1200);
+    return () => { io.disconnect(); mo.disconnect(); window.removeEventListener('scroll', onScroll); clearTimeout(tick); clearTimeout(first); };
   }, [pathname]);
   return null;
 }
