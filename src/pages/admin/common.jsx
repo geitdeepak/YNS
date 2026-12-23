@@ -28,3 +28,37 @@ export function useFlash() {
   }, [msg]);
   return [msg ? <div className="toast" role="status">{msg}</div> : null, setMsg];
 }
+
+/* Settings row with an on/off switch. */
+export function Toggle({ checked, onChange, label, hint, children }) {
+  return (
+    <div className="setting-row">
+      <span className="stack grow" style={{ gap: 2 }}>
+        <b>{label}</b>
+        {hint && <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>{hint}</span>}
+        {children}
+      </span>
+      <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />
+    </div>
+  );
+}
+
+/* Sticky "unsaved changes" bar, plus a browser warning when leaving with unsaved edits. */
+export function SaveBar({ dirty, onSave, onDiscard }) {
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const h = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [dirty]);
+  if (!dirty) return null;
+  return (
+    <div className="save-bar" role="status">
+      <span>You have unsaved changes</span>
+      <span className="row gap-8">
+        <button type="button" className="btn btn-outline btn-sm" onClick={onDiscard}>Discard</button>
+        <button type="button" className="btn btn-navy btn-sm" onClick={onSave}>Save changes</button>
+      </span>
+    </div>
+  );
+}

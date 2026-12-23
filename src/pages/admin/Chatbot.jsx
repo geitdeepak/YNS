@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import ChatPanel from '../../components/ChatPanel';
 import { AdminHeader } from './AdminLayout';
-import { StatusBadge, useFlash } from './common';
+import { SaveBar, StatusBadge, Toggle, useFlash } from './common';
 import { RankedBars } from './Visitors';
 import { useDraft } from './SettingsPages';
 import { useData } from '../../state/DataContext';
@@ -25,19 +25,6 @@ const waProblem = (d = '') => {
   if (d.length === 10) return 'Add the country code in front (91 for India).';
   return '';
 };
-
-function Toggle({ checked, onChange, label, hint, children }) {
-  return (
-    <div className="setting-row">
-      <span className="stack grow" style={{ gap: 2 }}>
-        <b>{label}</b>
-        {hint && <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>{hint}</span>}
-        {children}
-      </span>
-      <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />
-    </div>
-  );
-}
 
 function Performance({ leads }) {
   const now = Date.now();
@@ -78,14 +65,6 @@ export function ChatbotSettings() {
   const waErr = waProblem(draft.whatsapp);
   const link = waHref(draft.whatsapp, draft.waMessage);
   const delay = draft.enquiryPopupDelay ?? 4;
-
-  // Warn before leaving the page with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const h = (e) => { e.preventDefault(); e.returnValue = ''; };
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, [dirty]);
 
   const doSave = () => {
     if (waErr) return setFlash('Fix the WhatsApp number before saving');
@@ -213,15 +192,7 @@ export function ChatbotSettings() {
         </aside>
       </div>
 
-      {dirty && (
-        <div className="save-bar" role="status">
-          <span>You have unsaved changes</span>
-          <span className="row gap-8">
-            <button type="button" className="btn btn-outline btn-sm" onClick={reset}>Discard</button>
-            <button type="button" className="btn btn-navy btn-sm" onClick={doSave}>Save changes</button>
-          </span>
-        </div>
-      )}
+      <SaveBar dirty={dirty} onSave={doSave} onDiscard={reset} />
       {flash}
     </>
   );

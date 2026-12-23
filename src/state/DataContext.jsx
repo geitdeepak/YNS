@@ -91,9 +91,16 @@ export function DataProvider({ children }) {
 
   const resetDemo = useCallback(() => setData(structuredClone(SEED)), []);
 
+  // Restore a backup made with "Download backup". Returns false if the file isn't one.
+  const restoreData = useCallback((obj) => {
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.leads) || !Array.isArray(obj.publications) || !Array.isArray(obj.subscribers) || typeof obj.settings !== 'object') return false;
+    setData({ ...SEED, ...obj, settings: { ...SEED.settings, ...obj.settings } });
+    return true;
+  }, []);
+
   const value = useMemo(() => ({
-    ...data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo,
-  }), [data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo]);
+    ...data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData,
+  }), [data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
