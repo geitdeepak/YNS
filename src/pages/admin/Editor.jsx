@@ -187,7 +187,7 @@ export default function Editor() {
             </label>
             <label className="check" style={{ background: 'var(--soft)', borderRadius: 16, padding: 12, fontSize: 14, color: 'var(--ink)' }}>
               <input type="checkbox" checked={doc.email} onChange={(e) => set({ email: e.target.checked })} />
-              <span><b>Also email to subscribers</b><br /><span className="muted" style={{ fontSize: 13 }}>Sends it as the newsletter on the publish date.</span></span>
+              <span><b>Send to newsletter subscribers</b><br /><span className="muted" style={{ fontSize: 13 }}>Adds it to Newsletter → Campaigns. Emails are not sent automatically: send it from your own email account (use Copy emails there).</span></span>
             </label>
             <label className="check" style={{ background: 'var(--soft)', borderRadius: 16, padding: 12, fontSize: 14, color: 'var(--ink)' }}>
               <input type="checkbox" checked={doc.hiReviewed} onChange={(e) => set({ hiReviewed: e.target.checked })} disabled={!doc.bodyHi.replace(/<[^>]+>/g, '').trim()} />

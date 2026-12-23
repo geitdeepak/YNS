@@ -148,7 +148,7 @@ export default function PublicationsAdmin() {
                     <span className="row wrap gap-6 pub-row-meta">
                       <span className="badge badge-tint">{p.type}</span>
                       {(p.topics || []).slice(0, 2).map((t) => <span key={t} className="muted">{t}</span>)}
-                      {p.email && <span className="badge badge-blue"><Icon name="mail" size={12} />Emailed to subscribers</span>}
+                      {p.email && <span className="badge badge-blue"><Icon name="mail" size={12} />For newsletter</span>}
                     </span>
                     <b className="pub-row-title">{p.title || '(Untitled)'}</b>
                     {p.summary && !/^\[.*\]$/.test(p.summary.trim()) && <span className="muted pub-row-sum">{p.summary}</span>}

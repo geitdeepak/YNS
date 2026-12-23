@@ -64,7 +64,7 @@ export default function Newsletter() {
   const new30 = since(30).length;
   const activeMonthAgo = subscribers.filter((s) => s.status === 'Active' && Date.now() - new Date(s.at).getTime() > 30 * DAY).length;
 
-  // Every newsletter, and every publication marked "Also email to subscribers", is a campaign.
+  // Every newsletter, and every publication marked "Send to newsletter subscribers", is a campaign.
   const campaigns = publications.filter((p) => p.email || p.type === 'Newsletter').map((p) => ({
     ...p, state: isLive(p) ? 'Sent' : p.status === 'Scheduled' ? 'Upcoming' : 'Draft',
   }));
