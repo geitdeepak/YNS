@@ -7,6 +7,14 @@ import { PRACTICE_AREAS, SERVICE_PAGES } from '../../data/content';
 
 const SHORT = { ip: 'IP', corp: 'Corporate', biz: 'Business', lit: 'Disputes' };
 
+// Infographic for each area: an illustration, the usual path a matter takes, and quick highlights.
+const AREA_INFO = {
+  ip: { art: '/img/art-patent.svg', steps: ['Search', 'File', 'Examination', 'Registered'], tags: [['globe', 'India + international (PCT)'], ['shield', 'Oppositions & renewals tracked']] },
+  corp: { art: '/img/art-company.svg', steps: ['Pick structure', 'Documents', 'File with MCA', 'Certificate'], tags: [['building', 'OPC, LLP, Pvt Ltd & more'], ['award', 'ISO, FSSAI, MSME, ISI']] },
+  biz: { art: '/img/art-contract.svg', steps: ['Review', 'Draft', 'Negotiate', 'Sign'], tags: [['sign', 'Contracts in plain language'], ['briefcase', 'Licences & compliance']] },
+  lit: { art: '/img/art-justice.svg', steps: ['Assess', 'Notice', 'Hearings', 'Resolution'], tags: [['scale', 'Civil, criminal & consumer'], ['handshake', 'Mediation & ADR first']] },
+};
+
 export default function PracticeAreas() {
   const [q, setQ] = useState('');
   const [tab, setTab] = useState('all');
@@ -64,12 +72,25 @@ export default function PracticeAreas() {
         )}
         {areas.map((a) => (
           <section key={a.id} id={a.id} className="area-card reveal">
-            <div className="stack gap-12">
-              <span className="area-num" aria-hidden="true">{a.num.split(' /')[0]}</span>
-              <span className="ic-badge"><Icon name={a.icon} size={24} /></span>
+            <div className="stack gap-16">
+              <div className="area-visual" aria-hidden="true">
+                <img src={AREA_INFO[a.id]?.art} alt="" width="800" height="710" loading="lazy" />
+                <span className="area-num">{a.num.split(' /')[0]}</span>
+                <span className="area-count"><b>{a.services.length}</b> services</span>
+                <span className="ic-badge dark area-ic"><Icon name={a.icon} size={22} /></span>
+              </div>
               <h2 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>{a.title}</h2>
               <p className="muted" style={{ fontSize: 15, lineHeight: 1.65 }}>{a.intro}</p>
-              <span className="muted" style={{ fontSize: 13 }}>{a.services.length} service{a.services.length === 1 ? '' : 's'}</span>
+              {AREA_INFO[a.id] && (
+                <>
+                  <ol className="flow" aria-label="How a matter usually goes">
+                    {AREA_INFO[a.id].steps.map((st, i) => <li key={st}><span className="flow-dot">{i + 1}</span><span className="flow-label">{st}</span></li>)}
+                  </ol>
+                  <div className="row wrap gap-8">
+                    {AREA_INFO[a.id].tags.map(([ic, l]) => <span key={l} className="info-tag"><Icon name={ic} size={15} />{l}</span>)}
+                  </div>
+                </>
+              )}
             </div>
             <div className="svc-grid">
               {a.services.map((s) => (
