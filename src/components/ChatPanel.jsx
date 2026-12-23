@@ -10,8 +10,11 @@ import { isPhone, waHref } from '../lib/utils';
  * The assistant. Used inline on the home page, as a floating popover, and full screen at /assistant.
  * Stages: start → (ask follow-up) → offer → form → done
  */
-export default function ChatPanel({ seed = null, onClose, compact = false }) {
-  const { settings, addLead } = useData();
+export default function ChatPanel({ seed = null, onClose, compact = false, override = null, demo = false }) {
+  const data = useData();
+  // Admin preview: show unsaved settings and never create real leads.
+  const settings = override ? { ...data.settings, ...override } : data.settings;
+  const addLead = demo ? () => {} : data.addLead;
   const { t, native, noTr } = useUI();
   const B = BOT_TEXT[native];
   const greeting = native === 'hi' ? settings.chatGreetingHi : settings.chatGreeting;

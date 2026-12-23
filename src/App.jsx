@@ -21,7 +21,8 @@ import PublicationsAdmin from './pages/admin/PublicationsAdmin';
 import Editor from './pages/admin/Editor';
 import Newsletter from './pages/admin/Newsletter';
 import Visitors from './pages/admin/Visitors';
-import { ChatbotSettings, Settings } from './pages/admin/SettingsPages';
+import { Settings } from './pages/admin/SettingsPages';
+import { ChatbotSettings } from './pages/admin/Chatbot';
 
 // Remount the editor when switching between publications so its form state resets.
 function EditorRoute() {
