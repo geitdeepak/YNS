@@ -183,7 +183,7 @@ export default function Leads() {
 
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase();
-    const test = VIEWS.find(([k]) => k === view)?.[2] || (() => true);
+    const test = view === 'follow' ? followDue : VIEWS.find(([k]) => k === view)?.[2] || (() => true);
     const out = leads
       .filter(test)
       .filter((l) => src === 'All' || l.src === src)
@@ -254,7 +254,7 @@ export default function Leads() {
         {[
           ['all', 'New this week', thisWeek, `${leads.length} in total`, 'plus'],
           ['New', 'Waiting for reply', count((l) => l.st === 'New'), `${count(overdueReply)} past 1 working day`, 'clock', count(overdueReply) > 0],
-          ['attention', 'Follow-ups due', count(followDue), 'Today or earlier', 'calendar', count(followDue) > 0],
+          ['follow', 'Follow-ups due', count(followDue), 'Today or earlier', 'calendar', count(followDue) > 0],
           ['Converted', 'Converted to clients', count((l) => l.st === 'Converted'), `${leads.length ? Math.round((count((l) => l.st === 'Converted') / leads.length) * 100) : 0}% of all leads`, 'check'],
         ].map(([v, label, value, hint, icon, warn]) => (
           <button key={label} type="button" className={`panel kpi kpi-link kpi-btn${warn ? ' tone-warn' : ''}${view === v && v !== 'all' ? ' active' : ''}`} onClick={() => setView(view === v ? 'all' : v)}>
