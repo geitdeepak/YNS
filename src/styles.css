@@ -614,7 +614,7 @@ details.faq p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(
 @keyframes slide-down { from { transform: translateY(-110%); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Hero glow + curve, shared by home & inner pages */
-.dots { position: relative; }
+.hero-section, .page-hero { position: relative; }
 .hero-glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .hero-glow::before, .hero-glow::after { content: ''; position: absolute; border-radius: 999px; filter: blur(70px); }
 .hero-glow::before { width: 520px; height: 520px; right: -120px; top: 40px; background: rgba(125, 211, 252, 0.22); }
