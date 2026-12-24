@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SEED } from '../data/seed';
 import { uid } from '../lib/utils';
+import { DEFAULT_ROLES, OWNER_ROLE } from '../lib/access';
 
 /*
  * Front-end data store. Everything is kept in localStorage so the public site and the
@@ -11,13 +12,19 @@ import { uid } from '../lib/utils';
 const KEY = 'yns-data-v3';
 const DataContext = createContext(null);
 
+// Older saved data has no people or roles; the Owner role always comes from the code.
+function normalize(obj) {
+  const roles = Array.isArray(obj.roles) && obj.roles.length ? obj.roles : SEED.roles;
+  const users = Array.isArray(obj.users) && obj.users.length ? obj.users : SEED.users;
+  return { ...SEED, ...obj, users, roles: [DEFAULT_ROLES[0], ...roles.filter((r) => r.id !== OWNER_ROLE)], settings: { ...SEED.settings, ...obj.settings } };
+}
+
 function load() {
   localStorage.removeItem('yns-data-v2'); // superseded demo data
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...SEED, ...parsed, settings: { ...SEED.settings, ...parsed.settings } };
+      return normalize(JSON.parse(raw));
     }
   } catch { /* fall through to seed */ }
   return structuredClone(SEED);
@@ -94,13 +101,37 @@ export function DataProvider({ children }) {
   // Restore a backup made with "Download backup". Returns false if the file isn't one.
   const restoreData = useCallback((obj) => {
     if (!obj || typeof obj !== 'object' || !Array.isArray(obj.leads) || !Array.isArray(obj.publications) || !Array.isArray(obj.subscribers) || typeof obj.settings !== 'object') return false;
-    setData({ ...SEED, ...obj, settings: { ...SEED.settings, ...obj.settings } });
+    setData(normalize(obj));
     return true;
   }, []);
 
+  // People who can sign in to the admin, and their roles.
+  const saveUser = useCallback((user) => {
+    const id = user.id || uid('user');
+    setData((d) => {
+      const exists = d.users.some((u) => u.id === id);
+      const next = { ...user, id };
+      return { ...d, users: exists ? d.users.map((u) => (u.id === id ? { ...u, ...next } : u)) : [...d.users, next] };
+    });
+    return id;
+  }, []);
+  const deleteUser = useCallback((id) => setData((d) => ({ ...d, users: d.users.filter((u) => u.id !== id || u.roleId === OWNER_ROLE) })), []);
+  const saveRole = useCallback((role) => {
+    if (role.id === OWNER_ROLE) return role.id;
+    const id = role.id || uid('role');
+    setData((d) => {
+      const exists = d.roles.some((r) => r.id === id);
+      const next = { ...role, id };
+      return { ...d, roles: exists ? d.roles.map((r) => (r.id === id ? next : r)) : [...d.roles, next] };
+    });
+    return id;
+  }, []);
+  // Only roles nobody has can be deleted.
+  const deleteRole = useCallback((id) => setData((d) => (id === OWNER_ROLE || d.users.some((u) => u.roleId === id) ? d : { ...d, roles: d.roles.filter((r) => r.id !== id) })), []);
+
   const value = useMemo(() => ({
-    ...data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData,
-  }), [data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData]);
+    ...data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData, saveUser, deleteUser, saveRole, deleteRole,
+  }), [saveUser, deleteUser, saveRole, deleteRole, data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

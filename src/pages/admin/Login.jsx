@@ -17,8 +17,9 @@ export default function Login() {
     e.preventDefault();
     setBusy(true); setErr('');
     try {
-      await login(email, password);
-      navigate(location.state?.from || '/admin', { replace: true });
+      const acc = await login(email, password);
+      // Anyone on a temporary password goes straight to choosing their own.
+      navigate(acc.mustChange ? '/admin/account' : location.state?.from || '/admin', { replace: true });
     } catch (ex) {
       setErr(ex.message);
     } finally {
@@ -39,8 +40,8 @@ export default function Login() {
         {err && <p className="error-text" role="alert">{err}</p>}
         <button type="submit" className="btn btn-navy" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="note">
-          Demo account: <b>{DEMO_ACCOUNTS[0].email}</b> / <b>{DEMO_ACCOUNTS[0].password}</b>.
-          Replace with real server-side sign-in before launch.
+          Owner account: <b>{DEMO_ACCOUNTS[0].email}</b> / <b>{DEMO_ACCOUNTS[0].password}</b> (change it under My account).
+          Team members sign in with the details the admin sends them.
         </p>
         <Link to="/" style={{ fontSize: 14, textAlign: 'center' }}>← Back to website</Link>
       </form>

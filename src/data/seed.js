@@ -1,5 +1,6 @@
 // Demo data loaded on first run (and by "Reset demo data" in Admin → Settings).
 import { TEAM } from './content.js';
+import { DEFAULT_ROLES, DEFAULT_USERS } from '../lib/access.js';
 
 const now = Date.now();
 const day = 86400000;
@@ -7,6 +8,8 @@ const iso = (offsetDays) => new Date(now - offsetDays * day).toISOString();
 const ymd = (offsetDays) => new Date(now - offsetDays * day).toISOString().slice(0, 10);
 
 export const SEED = {
+  users: DEFAULT_USERS,
+  roles: DEFAULT_ROLES,
   settings: {
     firmName: 'Y&S Legal',
     phone: '+91 11 4513 2135',

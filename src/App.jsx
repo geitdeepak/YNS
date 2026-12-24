@@ -13,7 +13,7 @@ import International from './pages/public/International';
 import Legal from './pages/public/Legal';
 import { About, Assistant, Careers, NotFoundPage } from './pages/public/Misc';
 
-import AdminLayout from './pages/admin/AdminLayout';
+import AdminLayout, { Gate } from './pages/admin/AdminLayout';
 import Login from './pages/admin/Login';
 import Dashboard from './pages/admin/Dashboard';
 import Leads from './pages/admin/Leads';
@@ -23,6 +23,8 @@ import Newsletter from './pages/admin/Newsletter';
 import Visitors from './pages/admin/Visitors';
 import { Settings } from './pages/admin/Settings';
 import { ChatbotSettings } from './pages/admin/Chatbot';
+import Users from './pages/admin/Users';
+import Account from './pages/admin/Account';
 
 // /publications/:id (old address) → /blogs/:id
 function OldBlogLink({ admin = false }) {
@@ -70,19 +72,22 @@ export function AppRoutes() {
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
 
-              {/* Admin role: signed-in firm staff only */}
+              {/* Admin: signed-in firm staff only; what each person sees depends on their role */}
               <Route path="admin/login" element={<Login />} />
               <Route path="admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
                 <Route index element={<Dashboard />} />
-                <Route path="leads" element={<Leads />} />
-                <Route path="blogs" element={<PublicationsAdmin />} />
-                <Route path="blogs/:id" element={<EditorRoute />} />
+                {/* Each page needs its area in the person's role (Admin → Users & roles). */}
+                <Route path="leads" element={<Gate area="leads"><Leads /></Gate>} />
+                <Route path="blogs" element={<Gate area="blogs"><PublicationsAdmin /></Gate>} />
+                <Route path="blogs/:id" element={<Gate area="blogs"><EditorRoute /></Gate>} />
                 <Route path="publications" element={<Navigate to="/admin/blogs" replace />} />
                 <Route path="publications/:id" element={<OldBlogLink admin />} />
-                <Route path="newsletter" element={<Newsletter />} />
-                <Route path="visitors" element={<Visitors />} />
-                <Route path="chatbot" element={<ChatbotSettings />} />
-                <Route path="settings" element={<Settings />} />
+                <Route path="newsletter" element={<Gate area="newsletter"><Newsletter /></Gate>} />
+                <Route path="visitors" element={<Gate area="visitors"><Visitors /></Gate>} />
+                <Route path="chatbot" element={<Gate area="chatbot"><ChatbotSettings /></Gate>} />
+                <Route path="users" element={<Gate area="users"><Users /></Gate>} />
+                <Route path="settings" element={<Gate area="settings"><Settings /></Gate>} />
+                <Route path="account" element={<Account />} />
               </Route>
             </Routes>
           </UIProvider>

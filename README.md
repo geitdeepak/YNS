@@ -10,16 +10,23 @@ npm run dev        # http://localhost:5173
 npm run build      # production build in dist/
 ```
 
-Admin sign-in: `/admin/login` — demo account `admin@yandslegal.com` / `admin123`.
+Admin sign-in: `/admin/login` — owner account `admin@yandslegal.com` / `admin123` (change it under My account).
 
 ## Two roles
 
 | Role   | Who                     | Routes |
 |--------|-------------------------|--------|
 | public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/:slug` (trademark-registration, patent, copyright-registration, design-registration, company-registration, certifications, contracts, disputes), `/blogs`, `/blogs/:id` (old `/publications` links redirect), `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
-| admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/blogs`, `/admin/blogs/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/settings` |
+| admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/visitors`, `/admin/blogs`, `/admin/blogs/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/users`, `/admin/settings`, `/admin/account` |
 
-Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state/AuthContext.jsx)); anyone without the admin role is sent to the login page.
+Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state/AuthContext.jsx)); anyone not signed in is sent to the login page.
+
+### Users, roles and permissions (Admin → Users & roles)
+
+- **People:** the owner (or anyone whose role includes *Users & roles*) adds people with a name, email, role and a temporary password, then sends them the sign-in details. They choose their own password after signing in. People can be edited, suspended, given a new temporary password, or removed.
+- **Roles:** each role is a set of areas — Leads, Blogs, Newsletter, Visitors, Chatbot & WhatsApp, Settings, Users & roles. Leads can be *all leads* or *only those assigned to them* (matched to their name in Settings → Lawyers). Built-in roles: Owner (fixed, full access), Administrator, Lawyer, Content editor and Marketing; roles can be edited, duplicated, added and deleted.
+- Each page is wrapped in `Gate` ([src/pages/admin/AdminLayout.jsx](src/pages/admin/AdminLayout.jsx)); the menu and dashboard only show what the role allows. Definitions are in [src/lib/access.js](src/lib/access.js).
+- Accounts are stored with the rest of the admin data in the browser (passwords as SHA-256 hashes). For people to sign in from their own devices, accounts and data have to move to a server, which must then check permissions on every request.
 
 ## How the pieces connect
 

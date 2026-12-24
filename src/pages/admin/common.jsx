@@ -30,7 +30,7 @@ export function useFlash() {
 }
 
 /* Settings row with an on/off switch. */
-export function Toggle({ checked, onChange, label, hint, children }) {
+export function Toggle({ checked, onChange, label, hint, children, disabled = false }) {
   return (
     <div className="setting-row">
       <span className="stack grow" style={{ gap: 2 }}>
@@ -38,7 +38,7 @@ export function Toggle({ checked, onChange, label, hint, children }) {
         {hint && <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>{hint}</span>}
         {children}
       </span>
-      <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />
+      <button type="button" role="switch" aria-checked={checked} aria-label={label} className="switch" disabled={disabled} onClick={() => onChange(!checked)} />
     </div>
   );
 }

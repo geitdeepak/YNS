@@ -7,6 +7,7 @@ import { SaveBar, StatusBadge, Toggle, useFlash } from './common';
 import { RankedBars } from './Visitors';
 import { useDraft } from './SettingsPages';
 import { useData } from '../../state/DataContext';
+import { useAuth } from '../../state/AuthContext';
 import { initials, timeAgo, waHref } from '../../lib/utils';
 
 const DAY = 86400000;
@@ -56,6 +57,8 @@ function Performance({ leads }) {
 
 export function ChatbotSettings() {
   const { leads } = useData();
+  const { can, scopeLeads } = useAuth();
+  const myLeads = can('leads') ? scopeLeads(leads) : [];
   const { draft, setDraft, dirty, save, reset } = useDraft(['chatEnabled', 'whatsapp', 'waMessage', 'chatGreeting', 'chatGreetingHi', 'enquiryPopup', 'enquiryPopupDelay']);
   const [flash, setFlash] = useFlash();
   const [greetLang, setGreetLang] = useState('en');
@@ -76,6 +79,8 @@ export function ChatbotSettings() {
   };
 
   const chatLeads = leads.filter((l) => CHAT_SOURCES.includes(l.src)).sort((a, b) => b.at.localeCompare(a.at));
+  // Names and messages only for people who may see those leads.
+  const myChatLeads = chatLeads.filter((l) => myLeads.includes(l));
   const topics = Object.entries(chatLeads.reduce((m, l) => ({ ...m, [l.s]: (m[l.s] || 0) + 1 }), {}))
     .sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s, n]) => ({ key: s, name: s, visits: n }));
   const greetKey = greetLang === 'en' ? 'chatGreeting' : 'chatGreetingHi';
@@ -172,11 +177,11 @@ export function ChatbotSettings() {
                 {topics.length ? <RankedBars compact label="Service" total={chatLeads.length} rows={topics} /> : <p className="muted">No chat leads yet.</p>}
               </div>
             </section>
-            <section className="panel" style={{ flex: '1 1 300px', minWidth: 0 }}>
+            {can('leads') && <section className="panel" style={{ flex: '1 1 300px', minWidth: 0 }}>
               <div className="panel-head"><h2>Latest chat leads</h2><Link to="/admin/leads" className="link-arrow" style={{ fontSize: 14 }}>All leads <Icon name="arrow" size={15} /></Link></div>
               <ul className="follow-list">
-                {chatLeads.length === 0 && <li className="muted" style={{ padding: '0 20px 16px' }}>None yet.</li>}
-                {chatLeads.slice(0, 5).map((l) => (
+                {myChatLeads.length === 0 && <li className="muted" style={{ padding: '0 20px 16px' }}>None yet.</li>}
+                {myChatLeads.slice(0, 5).map((l) => (
                   <li key={l.id}>
                     <Link to={`/admin/leads?id=${l.id}`} className="row gap-10 follow-row">
                       <span className="avatar avatar-sm">{initials(l.n)}</span>
@@ -186,7 +191,7 @@ export function ChatbotSettings() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
           </div>
         </div>
 

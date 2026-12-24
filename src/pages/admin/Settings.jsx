@@ -331,7 +331,7 @@ export function Settings() {
               <input ref={backupRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files[0])} />
             </div>
             <div className="danger-zone">
-              <span className="stack grow" style={{ gap: 2 }}><b>Reset to sample data</b><span className="muted" style={{ fontSize: 13 }}>Deletes all leads, blogs, subscribers and settings in this browser.</span></span>
+              <span className="stack grow" style={{ gap: 2 }}><b>Reset to sample data</b><span className="muted" style={{ fontSize: 13 }}>Deletes all leads, blogs, subscribers, settings and added people in this browser.</span></span>
               <button type="button" className="btn btn-danger btn-sm"
                 onClick={() => { if (window.confirm('Reset everything to the sample data? Download a backup first — this cannot be undone.')) { resetDemo(); window.location.reload(); } }}>Reset</button>
             </div>

@@ -5,6 +5,7 @@ import useNarrow from '../../lib/useNarrow';
 import { AdminHeader } from './AdminLayout';
 import { LEAD_STATUSES, StatusBadge, useFlash } from './common';
 import { useData } from '../../state/DataContext';
+import { useAuth } from '../../state/AuthContext';
 import { SERVICE_OPTIONS } from '../../data/content';
 import { downloadCsv, formatDate, initials, isPhone, telHref, timeAgo, waHref } from '../../lib/utils';
 
@@ -168,7 +169,10 @@ function AddLeadForm({ lawyers, onAdd, onCancel }) {
 }
 
 export default function Leads() {
-  const { leads, settings, addLead, updateLead, deleteLead } = useData();
+  const { leads: allLeads, settings, addLead, updateLead, deleteLead } = useData();
+  const { scopeLeads, leadScope } = useAuth();
+  // Lawyers with "only their leads" see just the enquiries assigned to them.
+  const leads = useMemo(() => scopeLeads(allLeads), [allLeads, scopeLeads]);
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState(() => params.get('view') || 'all');
   const [src, setSrc] = useState('All');
@@ -247,7 +251,7 @@ export default function Leads() {
 
   return (
     <>
-      <AdminHeader title="Leads" subtitle="Every enquiry from forms, chatbot, WhatsApp and phone">
+      <AdminHeader title="Leads" subtitle={leadScope === 'own' ? 'The enquiries assigned to you' : 'Every enquiry from forms, chatbot, WhatsApp and phone'}>
         <button type="button" className="btn btn-outline btn-sm export-btn" onClick={exportCsv} aria-label="Export CSV" title="Export CSV"><Icon name="upload" size={15} /><span className="btn-label">Export {filtersOn ? `${rows.length} ` : ''}CSV</span></button>
         <button type="button" className="btn btn-navy btn-sm" onClick={() => setAdding(true)}><Icon name="plus" size={15} />Add lead</button>
       </AdminHeader>

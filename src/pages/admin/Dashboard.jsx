@@ -4,6 +4,7 @@ import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
 import { LEAD_STATUSES, StatusBadge } from './common';
 import useNarrow from '../../lib/useNarrow';
+import { AREAS } from '../../lib/access';
 import { useAuth } from '../../state/AuthContext';
 import { useData } from '../../state/DataContext';
 import { formatDate, initials, timeAgo } from '../../lib/utils';
@@ -132,9 +133,32 @@ function VisitorsCard() {
   );
 }
 
+/* For people without Leads: shortcuts to the areas their role includes. */
+function QuickLinks({ can }) {
+  const mine = AREAS.filter(([k]) => can(k));
+  return (
+    <section className="panel panel-pad stack gap-12">
+      <h2 style={{ fontSize: 17 }}>Your areas</h2>
+      {mine.length === 0
+        ? <p className="muted" style={{ fontSize: 14 }}>Your role doesn’t include any areas yet. Ask the firm’s admin to set it up in Users &amp; roles.</p>
+        : <div className="quick-links">
+          {mine.map(([k, label, text, icon]) => (
+            <Link key={k} to={`/admin/${k}`} className="quick-link">
+              <span className="kpi-ic"><Icon name={icon} size={16} /></span>
+              <span className="stack" style={{ gap: 2, minWidth: 0 }}><b>{label}</b><span className="muted">{text}</span></span>
+            </Link>
+          ))}
+        </div>}
+    </section>
+  );
+}
+
 export default function Dashboard() {
-  const { leads, publications, subscribers } = useData();
-  const { user } = useAuth();
+  const { leads: allLeads, publications, subscribers } = useData();
+  const { user, can, scopeLeads } = useAuth();
+  // Each part shows only if the person's role includes that area.
+  const L = can('leads');
+  const leads = L ? scopeLeads(allLeads) : [];
   const narrow = useNarrow();
   const [mix, setMix] = useState('sources');
   const now = Date.now();
@@ -163,12 +187,14 @@ export default function Dashboard() {
     <>
       <AdminHeader title={`${greeting()}${firstName && firstName !== 'Admin' ? `, ${firstName}` : ''}`}
         subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}>
-        <Link to="/admin/leads" className="btn btn-outline btn-sm"><Icon name="list" size={16} />Leads</Link>
-        <Link to="/admin/blogs/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New blog</Link>
+        {L && <Link to="/admin/leads" className="btn btn-outline btn-sm"><Icon name="list" size={16} />Leads</Link>}
+        {can('blogs') && <Link to="/admin/blogs/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New blog</Link>}
       </AdminHeader>
 
+      {!L && <QuickLinks can={can} />}
+
       {/* What needs doing first */}
-      <div className={`insight${waitingLeads.length || dueFollowUps.length ? '' : ' calm'}`}>
+      {L && <div className={`insight${waitingLeads.length || dueFollowUps.length ? '' : ' calm'}`}>
         <span className="insight-ic"><Icon name={waitingLeads.length ? 'clock' : 'check'} size={20} /></span>
         <p className="grow">
           {waitingLeads.length
@@ -177,9 +203,10 @@ export default function Dashboard() {
           {dueFollowUps.length > 0 && <> {dueFollowUps.length} follow-up{dueFollowUps.length === 1 ? ' is' : 's are'} due.</>}
         </p>
         {oldest && <Link to={`/admin/leads?id=${oldest.id}`} className="btn btn-sky btn-sm">Reply now <Icon name="arrow" size={15} /></Link>}
-      </div>
+      </div>}
 
       <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
+        {L && <>
         <Tile to="/admin/leads" label="New leads this week" icon="plus" value={thisWeek}>
           <Change cur={thisWeek} prev={lastWeek} label="vs last week" />
         </Tile>
@@ -190,20 +217,22 @@ export default function Dashboard() {
         <Tile to="/admin/leads" label="Converted to clients" icon="check" value={converted}>
           <span className="muted">{leads.length ? Math.round((converted / leads.length) * 100) : 0}% of all leads</span>
         </Tile>
-        <Tile to="/admin/newsletter" label="Active subscribers" icon="user" value={activeSubs}>
+        </>}
+        {can('newsletter') && <Tile to="/admin/newsletter" label="Active subscribers" icon="user" value={activeSubs}>
           <Change cur={subsMonth} prev={subsPrevMonth} label={`${subsMonth} new this month`} />
-        </Tile>
+        </Tile>}
       </div>
 
       {/* On phones the columns below dissolve and .dash-flow reorders the cards: to-dos first, charts after. */}
       <div className="dash-flow">
-      <div className="row wrap gap-20 dash-charts" style={{ alignItems: 'stretch' }}>
+      {L && <div className="row wrap gap-20 dash-charts" style={{ alignItems: 'stretch' }}>
         <WeeklyLeads leads={leads} />
         <Pipeline leads={leads} />
-      </div>
+      </div>}
 
       <div className="row wrap gap-20 dash-main" style={{ alignItems: 'flex-start' }}>
         <div className="stack gap-20 dash-col" style={{ flex: '999 1 520px', minWidth: 0 }}>
+        {L && <>
         <section className="panel d-latest" style={{ minWidth: 0, overflow: 'hidden' }}>
           <div className="panel-head"><h2>Latest leads</h2><Link to="/admin/leads" className="link-arrow" style={{ fontSize: 14 }}>All leads <Icon name="arrow" size={15} /></Link></div>
           <div className="table-wrap">
@@ -245,10 +274,11 @@ export default function Dashboard() {
           </section>
         </div>
         )}
+        </>}
         </div>
 
         <div className="stack gap-20 dash-col" style={{ flex: '1 1 320px', minWidth: 0 }}>
-          <section className={`panel panel-pad stack gap-10 d-follow${dueFollowUps.length ? '' : ' is-empty'}`}>
+          {L && <section className={`panel panel-pad stack gap-10 d-follow${dueFollowUps.length ? '' : ' is-empty'}`}>
             <h2 style={{ fontSize: 17 }}>Follow-ups due</h2>
             {dueFollowUps.length === 0
               ? <span className="muted" style={{ fontSize: 14 }}>Nothing due. Set a “Follow up on” date on a lead to see it here.</span>
@@ -259,14 +289,14 @@ export default function Dashboard() {
                   <span className={`badge ${l.followUp < today ? 'badge-warn' : 'badge-blue'}`}>{l.followUp < today ? 'Overdue' : 'Today'}</span>
                 </Link>
               ))}
-          </section>
-          <div className="d-visitors"><VisitorsCard /></div>
-          <section className="panel panel-pad stack gap-8 d-news">
+          </section>}
+          {can('visitors') && <div className="d-visitors"><VisitorsCard /></div>}
+          {(can('blogs') || can('newsletter')) && <section className="panel panel-pad stack gap-8 d-news">
             <h2 style={{ fontSize: 17 }}>Next newsletter</h2>
             {nextSend
-              ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span><Link to={`/admin/blogs/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link></>
-              : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled. <Link to="/admin/blogs/new?type=Newsletter">Write one</Link></span>}
-          </section>
+              ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span>{can('blogs') && <Link to={`/admin/blogs/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link>}</>
+              : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled.{can('blogs') && <> <Link to="/admin/blogs/new?type=Newsletter">Write one</Link></>}</span>}
+          </section>}
         </div>
       </div>
       </div>

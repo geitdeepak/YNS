@@ -1277,3 +1277,67 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .pipe-legend li { white-space: nowrap; }
   .pipe-legend li:nth-child(3) { grid-column: 1 / -1; }
 }
+
+/* Users & roles, My account */
+.side-me { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--r-md); text-decoration: none; color: #fff; background: rgba(255, 255, 255, 0.08); }
+.side-me:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.side-me.active { background: #fff; color: var(--navy); }
+.side-me b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-me span span { font-size: 12px; opacity: 0.75; }
+.no-access { max-width: 560px; }
+.quick-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.quick-link { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); }
+.quick-link:hover { border-color: var(--blue); color: var(--ink); background: var(--soft); }
+.quick-link .muted { font-size: 13px; line-height: 1.45; }
+.users-tools { align-items: center; margin-bottom: 16px; }
+.users-tools .seg button { display: inline-flex; gap: 8px; align-items: center; }
+.share-box { padding: 16px 18px; border: 1px solid #bfd4ff; background: #f3f7ff; border-radius: 16px; margin-bottom: 16px; }
+.share-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 14px; }
+.share-dl dt { color: var(--muted); }
+.share-dl dd { margin: 0; overflow-wrap: anywhere; }
+.people { list-style: none; margin: 0; padding: 0; }
+.person { border-top: 1px solid var(--line); position: relative; }
+.person:first-child { border-top: 0; }
+.person.menu-open { z-index: 5; }
+.person.suspended .person-row > .avatar { background: var(--grey-bg); color: var(--grey); }
+.person-row { display: flex; gap: 14px; align-items: center; padding: 16px 20px; }
+.person-main { gap: 3px; min-width: 0; }
+.person-email { font-size: 13px; overflow-wrap: anywhere; }
+.person-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; margin-top: 2px; }
+.person-acts { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.person-acts .pub-menu > .icon-btn { font-size: 20px; line-height: 1; }
+.person .person-form { padding: 4px 20px 20px; }
+.person-new { padding: 18px 20px 20px; border-bottom: 1px solid var(--line); background: var(--soft); border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.role-card.editing { grid-column: 1 / -1; }
+.role-editor .role-areas { border: 1px solid var(--line); border-radius: 14px; }
+.area-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.area-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 600; color: var(--navy); }
+.access-matrix th, .access-matrix td { text-align: center; white-space: nowrap; }
+.access-matrix th:first-child, .access-matrix td:first-child { text-align: left; }
+.access-matrix th span { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--muted); }
+.access-matrix td.on { color: var(--ok); }
+.access-matrix td.off { color: var(--line-2); }
+.access-matrix .scope { display: block; font-size: 11px; color: var(--muted); }
+.account-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.my-areas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.my-areas li { display: flex; gap: 8px; align-items: center; }
+.my-areas svg { color: var(--ok); flex: 0 0 auto; }
+@media (max-width: 900px) {
+  .account-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .person-row { padding: 14px 16px; gap: 12px; align-items: flex-start; }
+  .person .person-form { padding: 0 16px 16px; }
+  .person-new { padding: 16px; }
+  .person-acts .btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .person-acts .btn-label { display: none; }
+  .role-grid { grid-template-columns: minmax(0, 1fr); }
+  .users-tools .seg { display: flex; width: 100%; }
+  .users-tools .seg button { flex: 1 1 0; justify-content: center; }
+  .share-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .share-dl dd { margin-bottom: 6px; }
+  .quick-links { grid-template-columns: minmax(0, 1fr); }
+}
+.role-del { margin-left: auto; color: var(--danger); }
+.role-del:disabled { color: var(--line-2); cursor: not-allowed; }
