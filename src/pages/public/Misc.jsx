@@ -61,7 +61,7 @@ export function About() {
         </div>
       </section>
       <WhyUs onAbout />
-      <TeamSection />
+      <TeamSection onAbout />
       <Testimonials />
       <FaqSection eyebrow="About the firm" title={<>Questions about <em className="serif">Y&amp;S Legal</em></>} text="Want to know more? Ask us — the first conversation is free." items={ABOUT_FAQ} />
       <CtaBand />

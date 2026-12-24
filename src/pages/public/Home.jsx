@@ -262,7 +262,7 @@ export function WhyUs({ onAbout = false }) {
   );
 }
 
-export function TeamSection() {
+export function TeamSection({ onAbout = false }) {
   const { settings } = useData();
   const team = (settings.team?.length ? settings.team : TEAM).filter((m) => m.name?.trim());
   return (
@@ -270,7 +270,7 @@ export function TeamSection() {
       <div className="container">
         <div className="section-head">
           <div className="stack gap-12"><p className="eyebrow lined">Our people</p><h2>Meet our legal <em className="serif">team</em></h2></div>
-          <Link to="/about#team" className="link-arrow">About our team <Icon name="arrow" size={16} /></Link>
+          {!onAbout && <Link to="/about#team" className="link-arrow">About our team <Icon name="arrow" size={16} /></Link>}
         </div>
         <div className="team-grid">
           {team.map((m, i) => (
