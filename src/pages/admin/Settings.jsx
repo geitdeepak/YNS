@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useNarrow from '../../lib/useNarrow';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
@@ -80,7 +80,7 @@ function MemberCard({ m, i, count, onChange, onMove, onRemove, onFlash }) {
     : <span className="avatar">{initials(m.name) || '?'}</span>;
   if (narrow && !open) {
     return (
-      <button type="button" className="member-sum" aria-expanded="false" onClick={() => setOpen(true)}>
+      <button type="button" className="member-sum" data-member={i} aria-expanded="false" onClick={() => setOpen(true)}>
         <span className="member-face">{face}</span>
         <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
           <b>{m.name || 'Unnamed member'}</b>
@@ -91,7 +91,7 @@ function MemberCard({ m, i, count, onChange, onMove, onRemove, onFlash }) {
     );
   }
   return (
-    <div className="member-card">
+    <div className="member-card" data-member={i}>
       {narrow && (
         <button type="button" className="member-sum open" aria-expanded="true" onClick={() => setOpen(false)}>
           <span className="stack grow" style={{ gap: 2, minWidth: 0 }}><b>{m.name || 'Unnamed member'}</b></span>
@@ -160,13 +160,36 @@ export function Settings() {
   ];
   const done = checks.filter((c) => c[1]).length;
 
+  // Add a blank member, then bring it into view with the cursor in "Name".
+  const [newMember, setNewMember] = useState(-1);
+  const addMember = () => {
+    put({ team: [...team, { name: '', role: '', bio: '', photo: '' }] });
+    setNewMember(team.length);
+  };
+  useEffect(() => {
+    if (newMember < 0) return;
+    const card = document.querySelector(`#set-team [data-member="${newMember}"]`);
+    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card?.querySelector('.field input')?.focus({ preventScroll: true });
+    setNewMember(-1);
+  }, [newMember]);
+
   const onSave = () => {
     if (hasErrors) { setFlash('Please fix the highlighted fields'); return; }
+    // A member with details but no name would vanish on save: ask for the name instead.
+    const unnamed = team.findIndex((m) => !m.name.trim() && (m.role?.trim() || m.bio?.trim() || m.photo));
+    if (unnamed >= 0) {
+      setFlash('Add a name for the new team member before saving');
+      setOpenSec('team');
+      setNewMember(unnamed);
+      return;
+    }
+    const blank = team.some((m) => !m.name.trim());
     const cleanTeam = team.filter((m) => m.name.trim()).map((m) => ({ ...m, name: m.name.trim(), role: m.role.trim(), bio: m.bio.trim() }));
     const cleanLawyers = lawyers.map((x) => x.trim()).filter(Boolean);
     save({ team: cleanTeam, lawyers: cleanLawyers, phone: draft.phone.trim(), email: draft.email.trim() });
     setDraft({ ...draft, team: cleanTeam, lawyers: cleanLawyers, phone: draft.phone.trim(), email: draft.email.trim() });
-    setFlash('Settings saved — live on the website');
+    setFlash(blank ? 'Saved — the empty team member was left out' : 'Settings saved — live on the website');
   };
 
   const workload = (name) => leads.filter((l) => l.assignee === name && l.st !== 'Closed' && l.st !== 'Converted').length;
@@ -280,7 +303,7 @@ export function Settings() {
           </Section>
 
           <Section acc={acc} id="team" title="Team on the website" text="Shown on the Home and About pages, in this order"
-            action={<button type="button" className="btn btn-outline btn-sm" onClick={() => put({ team: [...team, { name: '', role: '', bio: '', photo: '' }] })}><Icon name="plus" size={15} />Add member</button>}>
+            action={<button type="button" className="btn btn-outline btn-sm" onClick={addMember}><Icon name="plus" size={15} />Add member</button>}>
             {team.length === 0 && <p className="muted" style={{ fontSize: 14 }}>No team members yet. The website shows the default team until you add one.</p>}
             {team.map((m, i) => (
               <MemberCard key={i} m={m} i={i} count={team.length} onFlash={setFlash}
