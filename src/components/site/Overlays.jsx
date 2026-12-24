@@ -137,7 +137,7 @@ export function EnquiryPopup() {
   const [sent, setSent] = useState(false);
 
   const disclaimerDone = settings.disclaimerEnabled === false || disclaimerOk;
-  const eligible = settings.enquiryPopup !== false && disclaimerDone && pathname !== '/assistant' && !pathname.startsWith('/legal') && !pathname.startsWith('/contact');
+  const eligible = settings.enquiryPopup !== false && disclaimerDone && pathname !== '/assistant' && !pathname.startsWith('/legal') && !pathname.startsWith('/contact') && !pathname.startsWith('/careers');
 
   useEffect(() => {
     if (!eligible || open || chat.open || cookieModal || enquiryDone()) return undefined;
@@ -223,6 +223,8 @@ export function FloatingActions() {
   const { settings } = useData();
   const { pathname } = useLocation();
   const onAssistantPage = pathname === '/assistant';
+  // Job pages show their own sticky "Apply" bar on phones instead of the contact bar.
+  const jobPage = /^\/careers\/(?!apply\b)[^/]+$/.test(pathname);
 
   useEffect(() => { closeChat(); }, [pathname, closeChat]);
   useEffect(() => {
@@ -244,11 +246,11 @@ export function FloatingActions() {
         <>
           <button type="button" translate={noTr.translate} className={`fab-chat ${noTr.className || ''}`} onClick={() => openChat()}><Icon name="chat" size={20} />{t.askUs}</button>
           <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fab-wa"><Icon name="whatsapp" size={26} /></a>
-          <nav translate={noTr.translate} className={`quick-bar ${noTr.className || ''}`} aria-label="Quick contact">
+          {!jobPage && <nav translate={noTr.translate} className={`quick-bar ${noTr.className || ''}`} aria-label="Quick contact">
             <a href={telHref(settings.phone)} style={{ background: 'var(--tint)', color: 'var(--navy)' }}><Icon name="phone" size={17} />{t.call}</a>
             <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" style={{ background: 'var(--wa)', color: 'var(--wa-ink)' }}><Icon name="whatsapp" size={17} />WhatsApp</a>
             <button type="button" onClick={() => openChat()} style={{ background: 'var(--navy)', color: '#fff' }}><Icon name="chat" size={17} />{t.askUs}</button>
-          </nav>
+          </nav>}
         </>
       )}
       {chat.open && (

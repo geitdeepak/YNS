@@ -1,12 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
-import { CtaBand } from '../../components/site/Footer';
 import { useData } from '../../state/DataContext';
 import { useSeo } from '../../lib/seo';
 import { SITE_NAME, abs, breadcrumbSchema } from '../../data/seo';
-import { formatDate, isEmail, isPhone, timeAgo } from '../../lib/utils';
+import { formatDate, isEmail, isPhone, timeAgo, waHref } from '../../lib/utils';
 import { CV_ACCEPT, CV_TYPES, EXPERIENCE, MAX_CV_BYTES, appRef, fileSize, isOpen, jobMeta, jobState, lines } from '../../lib/careers';
 import { NotFoundPage } from './Misc';
 
@@ -82,6 +81,27 @@ function NoOpenings() {
   );
 }
 
+/* Careers questions go to the firm directly (not the client enquiry flow). */
+function CareersBand({ job }) {
+  const { settings } = useData();
+  const subject = job ? `Question about: ${job.title}` : 'Careers question';
+  const wa = job ? `Hello, I have a question about the ${job.title} role at Y&S Legal.` : 'Hello, I have a question about working at Y&S Legal.';
+  return (
+    <section className="container" style={{ paddingBottom: 96 }}>
+      <div className="cta-band dots careers-band">
+        <div className="stack gap-12">
+          <h2>Questions about working with us?</h2>
+          <p style={{ fontSize: 17, lineHeight: 1.6, color: 'rgba(255,255,255,.82)' }}>Ask about a role, the hiring process or internships. We usually reply within two working days.</p>
+        </div>
+        <div className="stack gap-10">
+          <a href={`mailto:${settings.email}?subject=${encodeURIComponent(subject)}`} className="btn btn-white"><Icon name="mail" size={17} />Email us</a>
+          <a href={waHref(settings.whatsapp, wa)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><Icon name="whatsapp" />WhatsApp us</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function HiringSteps() {
   return (
     <ol className="hire-steps">
@@ -138,7 +158,7 @@ export default function Careers() {
           <div className="section-head reveal" style={{ marginBottom: 0 }}>
             <div className="stack gap-12"><p className="eyebrow lined">Why join us</p><h2>A place to <em className="serif">grow</em></h2></div>
           </div>
-          <div className="g3">
+          <div className="g3 perks">
             {PERKS.map(([ic, h, d], i) => (
               <div key={h} className={`perk reveal d${i}`}>
                 <span className="ic-badge" style={{ background: '#fff' }}><Icon name={ic} size={22} /></span>
@@ -151,7 +171,7 @@ export default function Careers() {
           <HiringSteps />
         </div>
       </section>
-      <CtaBand />
+      <CareersBand />
     </>
   );
 }
@@ -184,6 +204,7 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
   const [cvMode, setCvMode] = useState('file');
   const [cvFile, setCvFile] = useState(null);
   const [errors, setErrors] = useState({});
+  const [pickJob, setPickJob] = useState(!presetJobId);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const fileRef = useRef(null);
@@ -254,16 +275,24 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
   const err = (k) => errors[k] && <span className="error-text">{errors[k]}</span>;
   return (
     <form className="apply-form stack gap-16" onSubmit={submit} noValidate ref={topRef}>
-      <label className="field"><span>Position</span>
-        <select className="input" value={f.jobId} onChange={set('jobId')}>
-          {open.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
-          <option value="">General application (no specific role)</option>
-        </select>
-      </label>
+      {pickJob ? (
+        <label className="field"><span>Position</span>
+          <select className="input" value={f.jobId} onChange={set('jobId')}>
+            {open.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
+            <option value="">General application (no specific role)</option>
+          </select>
+        </label>
+      ) : (
+        <div className="apply-for">
+          <span className="cv-ic"><Icon name="briefcase" size={18} /></span>
+          <span className="stack grow" style={{ gap: 2, minWidth: 0 }}><span className="muted" style={{ fontSize: 12 }}>Applying for</span><b>{job?.title || 'General application'}</b></span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setPickJob(true)}>Change</button>
+        </div>
+      )}
       <div className="grid-form-2">
         <label className="field"><span>Full name</span><input className="input" autoComplete="name" value={f.name} onChange={set('name')} aria-invalid={!!errors.name} />{err('name')}</label>
-        <label className="field"><span>Email</span><input className="input" type="email" autoComplete="email" value={f.email} onChange={set('email')} aria-invalid={!!errors.email} />{err('email')}</label>
-        <label className="field"><span>Phone / WhatsApp</span><input className="input" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={set('phone')} aria-invalid={!!errors.phone} />{err('phone')}</label>
+        <label className="field"><span>Email</span><input className="input" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="email" value={f.email} onChange={set('email')} aria-invalid={!!errors.email} />{err('email')}</label>
+        <label className="field"><span>Phone / WhatsApp</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={set('phone')} aria-invalid={!!errors.phone} />{err('phone')}</label>
         <label className="field"><span>Current city (optional)</span><input className="input" autoComplete="address-level2" value={f.city} onChange={set('city')} /></label>
       </div>
       <label className="field"><span>Experience</span>
@@ -291,7 +320,7 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
             <button type="button" className={`cv-drop${errors.cv ? ' bad' : ''}`} onClick={() => fileRef.current?.click()}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pickFile(e.dataTransfer.files[0]); }}>
               <Icon name="upload" size={20} />
-              <span><b>Choose your CV</b> or drop it here</span>
+              <span><b className="hide-sm">Choose your CV</b><span className="hide-sm"> or drop it here</span><b className="show-sm">Tap to choose your CV</b></span>
               <span className="muted">PDF or Word, up to 1 MB</span>
             </button>
           )
@@ -315,7 +344,7 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
       </label>
       {err('consent')}
       {errors.form && <p className="note" role="alert" style={{ background: 'var(--warn-bg)', color: 'var(--warn)' }}>{errors.form}</p>}
-      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy}>Submit application <Icon name="arrow" size={16} /></button>
+      <button type="submit" className="btn btn-primary apply-submit" disabled={busy}>Submit application <Icon name="arrow" size={16} /></button>
     </form>
   );
 }
@@ -334,6 +363,21 @@ export function JobDetail() {
     jsonLd: [st === 'Open' ? jobSchema(job, settings) : null, breadcrumbSchema([['Home', '/'], ['Careers', '/careers'], [job.title, `/careers/${job.id}`]])],
   } : {});
   const others = useMemo(() => openJobs(jobs).filter((j) => j.id !== id).slice(0, 2), [jobs, id]);
+  const [applyInView, setApplyInView] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > 420);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
+    const el = document.getElementById('apply');
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => setApplyInView(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -30% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [id, live]);
   if (!live) return <NotFoundPage />;
 
   const facts = [
@@ -371,7 +415,7 @@ export function JobDetail() {
           <div className="card job-facts">
             <b className="display" style={{ fontSize: 17 }}>Role at a glance</b>
             <dl>{facts.map(([k, v, ic]) => <div key={k}><dt><Icon name={ic} size={15} />{k}</dt><dd>{v}</dd></div>)}</dl>
-            {st === 'Open' && <a href="#apply" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Apply for this role</a>}
+            {st === 'Open' && <a href="#apply" className="btn btn-primary hide-sm" style={{ width: '100%', justifyContent: 'center' }}>Apply for this role</a>}
             <span className="muted" style={{ fontSize: 13 }}>Questions? <a href={`mailto:${settings.email}?subject=${encodeURIComponent(`Question about: ${job.title}`)}`}>Email us</a></span>
           </div>
         </aside>
@@ -383,8 +427,8 @@ export function JobDetail() {
             <div className="card apply-card">
               <div className="stack gap-8" style={{ marginBottom: 20 }}>
                 <p className="eyebrow lined">Apply</p>
-                <h2 className="h2" style={{ fontSize: 30 }}>Apply for {job.title}</h2>
-                <p className="muted">Takes about two minutes. Please don’t include confidential client information in your CV or note.</p>
+                <h2 className="h2 apply-h">Apply for this role</h2>
+                <p className="muted apply-sub">Takes about two minutes. Please don’t include confidential client information in your CV or note.</p>
               </div>
               <ApplicationForm jobs={jobs} presetJobId={job.id} />
             </div>
@@ -398,7 +442,13 @@ export function JobDetail() {
           <div className="jobs-grid">{others.map((j) => <JobCard key={j.id} job={j} />)}</div>
         </section>
       )}
-      <CtaBand />
+      <CareersBand job={job} />
+      {st === 'Open' && (
+        <div className={`job-apply-bar${applyInView || !pastHero ? ' away' : ''}`} aria-hidden={applyInView || !pastHero}>
+          <span className="stack" style={{ gap: 0, minWidth: 0 }}><b>{job.title}</b><span>{[job.type, job.workMode].filter(Boolean).join(' · ')}</span></span>
+          <a href="#apply" className="btn btn-primary btn-sm" tabIndex={applyInView || !pastHero ? -1 : 0}>Apply <Icon name="arrow" size={15} /></a>
+        </div>
+      )}
     </>
   );
 }
@@ -417,7 +467,7 @@ export function CareersApply() {
           <div className="card apply-card"><ApplicationForm jobs={jobs} /></div>
         </div>
       </section>
-      <CtaBand />
+      <CareersBand />
     </>
   );
 }

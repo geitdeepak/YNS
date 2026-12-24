@@ -1471,6 +1471,64 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .cv-picked { flex-wrap: wrap; }
 }
 
+/* Careers on phones */
+.apply-h { font-size: 30px; }
+.apply-for { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.apply-for b { font-size: 15px; line-height: 1.35; }
+.apply-submit { align-self: flex-start; }
+.job-apply-bar { display: none; }
+@media (max-width: 768px) {
+  .job-apply-bar {
+    display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 8px 8px 18px; background: var(--navy); color: #fff; border-radius: 999px; box-shadow: 0 14px 34px rgba(3, 10, 40, 0.3);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .job-apply-bar b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .job-apply-bar span span { font-size: 12px; color: rgba(255, 255, 255, 0.7); }
+  .job-apply-bar .btn { flex: 0 0 auto; padding: 10px 18px; }
+  .job-apply-bar.away { transform: translateY(140%); opacity: 0; pointer-events: none; }
+}
+@media (max-width: 700px) {
+  .apply-h { font-size: 24px; }
+  .apply-sub { font-size: 14px; }
+  .apply-for { padding: 12px; gap: 10px; align-items: flex-start; }
+  .apply-for .cv-ic { display: none; }
+  .apply-for .btn { padding: 6px 12px; }
+  .apply-submit { align-self: stretch; justify-content: center; padding-top: 15px; padding-bottom: 15px; }
+  .cv-field .seg { align-self: stretch; display: flex; }
+  .cv-field .seg button { flex: 1; }
+  .cv-drop { padding: 18px 14px; }
+  .cv-drop .show-sm { display: inline !important; }
+  .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .chip-row .chip { flex: 0 0 auto; }
+  .job-chips { gap: 4px 12px; }
+  .job-foot { padding-top: 10px; }
+  .cv-band { padding: 18px; }
+  .cv-band .btn { width: 100%; justify-content: center; }
+  /* "Role at a glance" as a compact two-column grid */
+  .job-facts { padding: 16px; gap: 10px; }
+  .job-facts dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .job-facts dl > div { flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .job-facts dl > div:nth-child(2) { border-top: 0; }
+  .job-facts dt { font-size: 12px; gap: 6px; }
+  .job-facts dd { text-align: left; font-size: 14px; }
+  .job-h { font-size: 20px; }
+  .job-p, .job-list { font-size: 15px; }
+  /* Perks and hiring steps as compact lists */
+  .perks { gap: 10px; }
+  .perks .perk { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 14px; padding: 16px; align-items: start; }
+  .perks .perk .ic-badge { grid-row: span 2; width: 44px; height: 44px; }
+  .perks .perk b { font-size: 17px !important; }
+  .perks .perk .muted { font-size: 14px !important; line-height: 1.55 !important; }
+  .hire-steps { gap: 0; }
+  .hire-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 14px; padding: 0 0 18px; background: none; border-radius: 0; font-size: 14px; }
+  .hire-steps li .hire-n { grid-row: span 2; margin: 0; position: relative; z-index: 1; }
+  .hire-steps li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line-2); }
+  .hire-steps b { font-size: 16px; padding-top: 5px; }
+  .careers-band h2 { font-size: 26px; }
+  .careers-band .btn { justify-content: center; }
+}
+
 /* ---------- Careers (admin) ---------- */
 .careers-switch { align-self: flex-start; margin: 4px 0 -4px; }
 .careers-switch .cnt { font-size: 12px; background: var(--tint); color: var(--navy); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
