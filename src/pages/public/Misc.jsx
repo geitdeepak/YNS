@@ -22,9 +22,9 @@ export function About() {
             <p className="eyebrow lined">Our story</p>
             <h2 className="h2">Big-firm expertise, with the care of a <em className="serif">personal</em> lawyer</h2>
             <p className="muted" style={{ fontSize: 17, lineHeight: 1.75 }}>{FIRM.about}</p>
-            <div className="row wrap gap-24" style={{ marginTop: 8 }}>
+            <div className="row wrap gap-24 about-stats" style={{ marginTop: 8 }}>
               {FIRM.stats.slice(0, 3).map(([n, l]) => (
-                <span key={l} className="stack"><b className="serif blue" style={{ fontSize: 40, lineHeight: 1 }}>{n}</b><span className="muted" style={{ fontSize: 13 }}>{l}</span></span>
+                <span key={l} className="stack"><b className="serif blue">{n}</b><span className="muted">{l}</span></span>
               ))}
             </div>
           </div>
@@ -43,24 +43,24 @@ export function About() {
           <div className="section-head reveal" style={{ marginBottom: 0 }}>
             <div className="stack gap-12"><p className="eyebrow lined">Vision &amp; values</p><h2>What <em className="serif">guides</em> our work</h2></div>
           </div>
-          <div className="g4">
+          <div className="g4 values-grid">
             {FIRM.values.map(([h, d], i) => (
               <div key={h} className={`value-card reveal d${i % 4}`}>
                 <span className="vnum" aria-hidden="true">0{i + 1}</span>
                 <span className="ic-badge"><Icon name={VALUE_ICONS[i % VALUE_ICONS.length]} size={22} /></span>
-                <b className="display" style={{ fontSize: 18 }}>{h}</b>
-                <span className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>{d}</span>
+                <b className="display">{h}</b>
+                <span className="muted">{d}</span>
               </div>
             ))}
           </div>
-          <p className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>
+          <p className="muted about-standards" style={{ fontSize: 15, lineHeight: 1.6 }}>
             Y&amp;S Legal follows the professional standards that apply in India, including those of the{' '}
             <a href="https://www.barcouncilofindia.org/home" target="_blank" rel="noopener noreferrer">Bar Council of India</a> and the{' '}
             <a href="https://www.ipindia.gov.in/" target="_blank" rel="noopener noreferrer">Intellectual Property Office, Government of India</a>.
           </p>
         </div>
       </section>
-      <WhyUs />
+      <WhyUs onAbout />
       <TeamSection />
       <Testimonials />
       <FaqSection eyebrow="About the firm" title={<>Questions about <em className="serif">Y&amp;S Legal</em></>} text="Want to know more? Ask us — the first conversation is free." items={ABOUT_FAQ} />

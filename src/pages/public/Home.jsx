@@ -231,7 +231,7 @@ export default function Home() {
   );
 }
 
-export function WhyUs() {
+export function WhyUs({ onAbout = false }) {
   const feats = [
     ['user', 'A lawyer, not a call centre', 'Every call is with an advocate who knows your matter.'],
     ['book', 'Plain language', 'We explain your options so you can decide with confidence.'],
@@ -239,7 +239,7 @@ export function WhyUs() {
     ['clock', 'Updates without chasing', 'You hear from us at every stage, before you have to ask.'],
   ];
   return (
-    <section className="section">
+    <section className={`section${onAbout ? ' why-on-about' : ''}`}>
       <div className="container split" style={{ alignItems: 'center' }}>
         <div className="why-art reveal" aria-hidden="true">
           <img src="/img/art-justice.svg" alt="" width="800" height="710" loading="lazy" />
@@ -249,13 +249,13 @@ export function WhyUs() {
         <div className="stack gap-16 reveal d1">
           <p className="eyebrow lined">Why Y&amp;S Legal</p>
           <h2 className="h2">Clear advice. No jargon. <em className="serif">No surprises.</em></h2>
-          <p className="muted" style={{ fontSize: 17, lineHeight: 1.7 }}>{FIRM.about}</p>
+          <p className="muted why-text" style={{ fontSize: 17, lineHeight: 1.7 }}>{FIRM.about}</p>
           <ul className="feat-list">
             {feats.map(([ic, h, d]) => (
               <li key={h}><span className="ic-badge"><Icon name={ic} size={22} /></span><span><b>{h}</b><span className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>{d}</span></span></li>
             ))}
           </ul>
-          <Link to="/about" className="btn btn-navy" style={{ alignSelf: 'flex-start' }}>About the firm <Icon name="arrow" size={16} /></Link>
+          {!onAbout && <Link to="/about" className="btn btn-navy" style={{ alignSelf: 'flex-start' }}>About the firm <Icon name="arrow" size={16} /></Link>}
         </div>
       </div>
     </section>

@@ -1847,3 +1847,41 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .share-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .share-btns .btn { justify-content: center; padding-top: 11px; padding-bottom: 11px; }
 }
+
+/* About page — base (same look as before on desktop) */
+.why-art img { height: auto; }
+.about-stats b { font-size: 40px; line-height: 1; }
+.about-stats .muted { font-size: 13px; }
+.values-grid .value-card b { font-size: 18px; }
+.values-grid .value-card .muted { font-size: 14px; line-height: 1.6; }
+
+/* About page on phones */
+@media (max-width: 640px) {
+  /* Numbers in one row of three */
+  .about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .about-stats b { font-size: 32px; }
+  .about-stats .muted { font-size: 12.5px; line-height: 1.35; margin-top: 4px; }
+  /* Values as a 2 x 2 grid of small cards */
+  .values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .values-grid .value-card { padding: 16px 14px; gap: 8px; }
+  .values-grid .value-card .vnum { font-size: 36px; right: 10px; top: 6px; }
+  .values-grid .value-card .ic-badge { width: 38px; height: 38px; }
+  .values-grid .value-card b { font-size: 15.5px; line-height: 1.25; }
+  .values-grid .value-card .muted { font-size: 13px; line-height: 1.5; }
+  .about-standards { font-size: 14px !important; }
+  /* Decorative scales: a short banner with the two promises under it */
+  .why-art { padding: 18px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .why-art img { max-height: 150px; width: auto; max-width: 100%; }
+  .why-art .float-chip { display: flex; position: static; font-size: 13px; padding: 8px 12px; border-radius: 999px; box-shadow: none; }
+  /* On the About page the story paragraph is already shown above */
+  .why-on-about .why-text { display: none; }
+  .feat-list li { padding: 10px 4px; }
+  /* Team: photo beside the name instead of a full-width photo */
+  .team-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; }
+  .team-photo { width: 84px; height: 100px; flex-basis: auto; border-radius: 14px; font-size: 30px; }
+  .team-card b.display { font-size: 17px !important; line-height: 1.25; }
+}
+@media (max-width: 340px) {
+  .values-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-stats b { font-size: 27px; }
+}
