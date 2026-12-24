@@ -39,7 +39,7 @@ Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state
 - **Bar Council disclaimer**: visitors confirm "I agree" once before using the site (can be switched off in Admin → Settings).
 - **Assistant**: recognises services and links to the matching service page, answers office/hours/contact/fees questions from Settings, and hands off to a lawyer by call-back or WhatsApp.
 - **Lead follow-ups**: set a "Follow up on" date on a lead; due and overdue follow-ups show on the dashboard.
-- **Languages**: English and Hindi are built in ([src/data/i18n.js](src/data/i18n.js)); 23 more (including Bengali, Tamil, Telugu, Marathi, Gujarati, Punjabi, Kannada, Malayalam and Urdu) use Google Translate.
+- **Languages**: English and Hindi are built in ([src/data/i18n.js](src/data/i18n.js)); 14 international languages (Spanish, French, Chinese, Korean, Italian, Japanese, German, Russian, Portuguese, Arabic, Dutch, Indonesian, Vietnamese and Turkish) use Google Translate.
 - **Deploying**: `npm run build` and serve `dist/`. `vercel.json` (Vercel) and `public/_redirects` (Netlify) send every URL to the app so deep links like `/about` work.
 - **Cookies**: consent banner + preferences modal; the language choice is only remembered when preference cookies are allowed.
 

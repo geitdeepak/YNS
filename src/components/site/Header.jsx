@@ -29,11 +29,8 @@ export function LanguageSelect({ variant = 'pill' }) {
         <optgroup label="Fully translated">
           {LANGUAGES.filter((l) => l.full).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </optgroup>
-        <optgroup label="Indian languages (Google Translate)">
-          {LANGUAGES.filter((l) => l.group === 'in').map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-        </optgroup>
         <optgroup label="International (Google Translate)">
-          {LANGUAGES.filter((l) => !l.full && !l.group).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          {LANGUAGES.filter((l) => !l.full).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </optgroup>
       </select>
     </label>

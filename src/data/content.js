@@ -81,16 +81,6 @@ export const PUB_TOPICS = ['Trademarks', 'Patents', 'Corporate', 'Litigation'];
 export const LANGUAGES = [
   { code: 'en', label: 'English', full: true },
   { code: 'hi', label: 'हिन्दी (Hindi)', full: true },
-  // Indian languages
-  { code: 'bn', label: 'বাংলা (Bengali)', group: 'in' },
-  { code: 'ta', label: 'தமிழ் (Tamil)', group: 'in' },
-  { code: 'te', label: 'తెలుగు (Telugu)', group: 'in' },
-  { code: 'mr', label: 'मराठी (Marathi)', group: 'in' },
-  { code: 'gu', label: 'ગુજરાતી (Gujarati)', group: 'in' },
-  { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', group: 'in' },
-  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)', group: 'in' },
-  { code: 'ml', label: 'മലയാളം (Malayalam)', group: 'in' },
-  { code: 'ur', label: 'اردو (Urdu)', group: 'in' },
   // International
   { code: 'es', label: 'Español (Spanish)' },
   { code: 'fr', label: 'Français (French)' },

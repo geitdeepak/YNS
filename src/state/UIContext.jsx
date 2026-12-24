@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { STRINGS } from '../data/i18n';
+import { LANGUAGES } from '../data/content';
 
 /* Language, cookie consent, chat widget and toast state for the public site. */
 const UIContext = createContext(null);
@@ -38,7 +39,9 @@ export function UIProvider({ children }) {
   // The googtrans cookie is the source of truth for the current language.
   const [lang] = useState(() => {
     const gt = readCookie('googtrans')?.split('/')[2];
-    if (gt) return gt;
+    // A language we no longer offer (e.g. an Indian language other than Hindi) falls back to English.
+    if (gt && LANGUAGES.some((l) => l.code === gt)) return gt;
+    if (gt) setGoogTrans(null);
     // A remembered Hindi preference (only stored with consent) re-applies on the next visit.
     if (localStorage.getItem(LANG_KEY) === 'hi') { setGoogTrans('hi'); return 'hi'; }
     return 'en';
