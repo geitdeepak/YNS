@@ -143,7 +143,7 @@ export default function ServiceDetail({ slug: fixedSlug }) {
               <p className="eyebrow">Why it matters</p>
               <h2 className="service-h2">{page.whyTitle}</h2>
               <p className="muted" style={{ fontSize: 17, lineHeight: 1.7 }}>{page.whyText}</p>
-              <div className="g3" style={{ gap: 14 }}>
+              <div className="g3 svc-benefits" style={{ gap: 14 }}>
                 {page.benefits.map(([h, d]) => (
                   <div key={h} className="feature-tile">
                     <span className="kpi-ic" style={{ width: 40, height: 40, borderRadius: 12 }}><Icon name="shield" size={20} /></span>
@@ -176,7 +176,7 @@ export default function ServiceDetail({ slug: fixedSlug }) {
             </div>
 
             <div className="stack gap-16" style={{ background: 'var(--soft)', borderRadius: 24, padding: 'clamp(20px, 4vw, 30px)' }}>
-              <h2 style={{ fontSize: 26, fontWeight: 700 }}>Documents to keep ready</h2>
+              <h2 className="svc-docs-h" style={{ fontSize: 26, fontWeight: 700 }}>Documents to keep ready</h2>
               <ul className="check-list" style={{ gap: '12px 24px' }}>
                 {page.docs.map((d) => (
                   <li key={d} style={{ fontSize: 15, alignItems: 'flex-start' }}><span style={{ color: 'var(--blue)' }}><Icon name="check" stroke={2.2} /></span>{d}</li>
@@ -210,7 +210,7 @@ export default function ServiceDetail({ slug: fixedSlug }) {
           <ServiceLeadForm page={page} />
         </div>
       </section>
-      <CtaBand />
+      <div className="svc-cta-band"><CtaBand /></div>
     </>
   );
 }

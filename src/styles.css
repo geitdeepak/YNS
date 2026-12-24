@@ -2004,3 +2004,29 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .next-steps li:last-child::before { background: var(--navy); border-color: var(--navy); color: #fff; }
 }
 #team { scroll-margin-top: 90px; }
+
+/* Service pages — FAQ in the same style as the rest of the site */
+details.faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::after { content: '+'; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 999px; background: var(--tint); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; line-height: 1; transition: transform 0.2s, background 0.2s; }
+details.faq[open] summary::after { transform: rotate(45deg); background: var(--navy); color: #fff; }
+.svc-cta-band { display: contents; }
+
+/* Service pages on phones */
+@media (max-width: 640px) {
+  .service-facts { padding-top: 26px; padding-bottom: 24px; gap: 14px 0; }
+  .service-facts > div { padding: 2px 12px; }
+  .service-facts > div > span:last-child { font-size: 15px !important; line-height: 1.3; }
+  .service-banner { display: none; }
+  .service-banner + .stack { margin-top: 0 !important; }
+  .svc-benefits { gap: 8px !important; }
+  .svc-benefits .feature-tile { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 14px; align-items: center; }
+  .svc-benefits .feature-tile .kpi-ic { grid-row: 1 / span 2; }
+  .svc-benefits .feature-tile b { font-size: 16px !important; }
+  .svc-benefits .feature-tile .muted { font-size: 13.5px !important; }
+  .svc-docs-h { font-size: 22px !important; }
+  details.faq { padding: 14px 16px; }
+  details.faq summary { font-size: 15.5px; line-height: 1.35; }
+  /* The enquiry form sits right above, so the extra "Not sure where to start?" box is dropped */
+  .svc-cta-band { display: none; }
+}
