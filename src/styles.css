@@ -1235,3 +1235,14 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .cb-note.show-sm { display: block !important; margin-top: 12px; font-size: 13px; }
   .setting-row { padding: 14px 18px; }
 }
+
+/* Settings on phones: team members fold into a one-line summary */
+.member-sum { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; font: inherit; color: var(--ink); text-align: left; }
+.member-sum b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-sum .muted { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-face img, .member-face .avatar { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; display: grid; place-items: center; font-size: 15px; }
+.member-sum.open { border: 0; padding: 0 0 10px; border-bottom: 1px solid var(--line); border-radius: 0; }
+@media (max-width: 700px) {
+  .member-card { padding: 12px; gap: 12px; }
+  .member-ctrls .btn-danger { padding: 6px 12px; }
+}

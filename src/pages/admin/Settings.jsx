@@ -72,10 +72,35 @@ function MemberCard({ m, i, count, onChange, onMove, onRemove, onFlash }) {
     try { onChange({ photo: await readPhoto(file) }); } catch { onFlash('Could not read that image'); }
     fileRef.current.value = '';
   };
+  const narrow = useNarrow();
+  const [open, setOpen] = useState(!m.name.trim());
+  const [broken, setBroken] = useState('');
+  const face = m.photo && broken !== m.photo
+    ? <img src={m.photo} alt="" onError={() => setBroken(m.photo)} />
+    : <span className="avatar">{initials(m.name) || '?'}</span>;
+  if (narrow && !open) {
+    return (
+      <button type="button" className="member-sum" aria-expanded="false" onClick={() => setOpen(true)}>
+        <span className="member-face">{face}</span>
+        <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
+          <b>{m.name || 'Unnamed member'}</b>
+          <span className="muted">{m.role || 'No role yet'}</span>
+        </span>
+        <span className="acc-chev" aria-hidden="true"><Icon name="back" size={14} /></span>
+      </button>
+    );
+  }
   return (
     <div className="member-card">
+      {narrow && (
+        <button type="button" className="member-sum open" aria-expanded="true" onClick={() => setOpen(false)}>
+          <span className="stack grow" style={{ gap: 2, minWidth: 0 }}><b>{m.name || 'Unnamed member'}</b></span>
+          <span className="muted" style={{ fontSize: 12 }}>Done</span>
+          <span className="acc-chev" aria-hidden="true" style={{ transform: 'rotate(90deg)' }}><Icon name="back" size={14} /></span>
+        </button>
+      )}
       <div className="member-photo">
-        {m.photo ? <img src={m.photo} alt="" /> : <span className="avatar">{initials(m.name) || '?'}</span>}
+        {face}
         <button type="button" className="btn btn-outline btn-sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size={14} />{m.photo ? 'Change' : 'Photo'}</button>
         {m.photo && <button type="button" className="link-btn" style={{ fontSize: 12 }} onClick={() => onChange({ photo: '' })}>Remove photo</button>}
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files[0])} />
@@ -89,8 +114,8 @@ function MemberCard({ m, i, count, onChange, onMove, onRemove, onFlash }) {
           <textarea className="input input-sm" rows={3} maxLength={280} value={m.bio} onChange={(e) => onChange({ bio: e.target.value })} />
           <span className="muted" style={{ fontSize: 12, textAlign: 'right' }}>{(m.bio || '').length}/280</span>
         </label>
-        <div className="row wrap gap-8">
-          <span className="muted" style={{ fontSize: 12 }}>Position {i + 1} of {count}</span>
+        <div className="row gap-8 member-ctrls">
+          <span className="muted" style={{ fontSize: 12 }}><span className="hide-sm">Position </span>{i + 1} of {count}</span>
           <button type="button" className="icon-btn pub-act" disabled={i === 0} onClick={() => onMove(-1)} aria-label="Move up" title="Move up"><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="back" size={15} /></span></button>
           <button type="button" className="icon-btn pub-act" disabled={i === count - 1} onClick={() => onMove(1)} aria-label="Move down" title="Move down"><span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}><Icon name="back" size={15} /></span></button>
           <button type="button" className="btn btn-danger btn-sm" style={{ marginLeft: 'auto' }} onClick={onRemove}><Icon name="trash" size={14} />Remove</button>
@@ -245,7 +270,7 @@ export function Settings() {
                 : <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(draft.address)}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13 }}>Check it on Google Maps →</a>}
             </label>
             <label className="field"><span>Opening hours</span><input className="input input-sm" value={draft.hours} onChange={(e) => put({ hours: e.target.value })} placeholder="Mon–Sat, 10:00–19:00 IST" /></label>
-            <div className="contact-preview" aria-label="Preview of the contact block">
+            <div className="contact-preview hide-sm" aria-label="Preview of the contact block">
               <span className="muted" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.04em', textTransform: 'uppercase' }}>Preview</span>
               <span className="row gap-8"><Icon name="phone" size={15} />{draft.phone || '—'}</span>
               <span className="row gap-8"><Icon name="mail" size={15} />{draft.email || '—'}</span>
