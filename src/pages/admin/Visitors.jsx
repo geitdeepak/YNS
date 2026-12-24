@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import useNarrow from '../../lib/useNarrow';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
 import { downloadCsv, formatDate } from '../../lib/utils';
@@ -174,18 +175,6 @@ function KeyForm({ onSaved }) {
       </div>
     </form>
   );
-}
-
-/* True on phone-width screens, kept in sync with resizes/rotation. */
-function useNarrow(q = '(max-width: 700px)') {
-  const [m, setM] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(q);
-    const on = () => setM(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [q]);
-  return m;
 }
 
 function MoreButton({ open, total, shown, onClick, noun }) {

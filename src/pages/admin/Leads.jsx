@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
+import useNarrow from '../../lib/useNarrow';
 import { AdminHeader } from './AdminLayout';
 import { LEAD_STATUSES, StatusBadge, useFlash } from './common';
 import { useData } from '../../state/DataContext';
@@ -118,7 +119,9 @@ function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, o
       <label className="field"><span>Internal note</span>
         <textarea className="input input-sm" rows={3} placeholder="Visible to the firm only" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
       </label>
-      <button type="button" className="btn btn-primary" disabled={!dirty} onClick={() => onSave(draft)}>Save changes</button>
+      <div className={`detail-save${dirty ? ' dirty' : ''}`}>
+        <button type="button" className="btn btn-primary" disabled={!dirty} onClick={() => onSave(draft)}>Save changes</button>
+      </div>
 
       <div className="stack gap-8">
         <span className="label">Activity</span>
@@ -173,6 +176,8 @@ export default function Leads() {
   const [sort, setSort] = useState('new');
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
+  const narrow = useNarrow();
+  const [showFilters, setShowFilters] = useState(false);
   const [flash, setFlash] = useFlash();
 
   const VIEWS = useMemo(() => [
@@ -269,7 +274,7 @@ export default function Leads() {
         <section className="panel" style={{ flex: '999 1 600px', minWidth: 0, overflow: 'hidden' }}>
           <div className="lead-tabs" role="tablist" aria-label="Lead status">
             {VIEWS.map(([k, label, test]) => (
-              <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>
+              <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={(e) => { setView(k); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}>
                 {label}<span className={`cnt${k === 'attention' && count(test) ? ' hot' : ''}`}>{count(test)}</span>
               </button>
             ))}
@@ -280,6 +285,12 @@ export default function Leads() {
               <span className="sr">Search leads</span>
               <input placeholder="Search name, phone or note" value={q} onChange={(e) => setQ(e.target.value)} style={{ fontSize: 14, padding: '10px 0' }} />
             </label>
+            {narrow && (
+              <button type="button" className={`btn btn-outline btn-sm filter-toggle${showFilters ? ' on' : ''}`} onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
+                <Icon name="settings" size={15} />Filters{(src !== 'All' ? 1 : 0) + (who !== 'All' ? 1 : 0) + (sort !== 'new' ? 1 : 0) > 0 && <span className="cnt-dot">{(src !== 'All' ? 1 : 0) + (who !== 'All' ? 1 : 0) + (sort !== 'new' ? 1 : 0)}</span>}
+              </button>
+            )}
+            {(!narrow || showFilters) && <>
             <select className="input input-sm" value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Source">
               <option value="All">All sources</option>{usedSources.map((s) => <option key={s}>{s}</option>)}
             </select>
@@ -289,7 +300,44 @@ export default function Leads() {
             <select className="input input-sm" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
               {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
+            </>}
           </div>
+          {narrow ? (
+            <ul className="lead-items">
+              {rows.length === 0 && (
+                <li className="pub-empty">
+                  <span className="muted">{leads.length ? 'No leads match these filters.' : 'No leads yet. Enquiries from the website, chatbot and WhatsApp appear here.'}</span>
+                  {filtersOn && <button type="button" className="btn btn-outline btn-sm" onClick={reset}>Clear filters</button>}
+                </li>
+              )}
+              {rows.map((l) => (
+                <li key={l.id} className={`lead-item${l.st === 'New' ? ' unread' : ''}`}>
+                  <button type="button" className="lead-item-main" onClick={() => pick(l.id)}>
+                    <span className="avatar avatar-sm">{initials(l.n)}</span>
+                    <span className="stack grow" style={{ gap: 3, minWidth: 0 }}>
+                      <span className="row gap-8" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <b className="lead-item-name">{l.n}</b>
+                        <StatusBadge s={l.st} />
+                      </span>
+                      <span className="lead-item-sub">{l.s} · {l.src}</span>
+                      {l.m && <span className="muted lead-item-msg">{l.m}</span>}
+                      <span className="row wrap gap-6 lead-item-foot">
+                        {overdueReply(l) ? <span className="badge badge-warn">Waiting {ago(l.at)}</span> : <span className="muted">{timeAgo(l.at)}</span>}
+                        {followDue(l) && <span className="badge badge-blue">Follow up</span>}
+                        {l.assignee && <span className="muted row" style={{ gap: 3 }}><Icon name="user" size={12} />{l.assignee.replace(/^(Adv\.|Advocate)\s+/, '')}</span>}
+                      </span>
+                    </span>
+                  </button>
+                  {l.p && (
+                    <span className="lead-item-acts">
+                      <a href={telHref(l.p)} className="icon-btn" aria-label={`Call ${l.n}`}><Icon name="phone" size={16} /></a>
+                      <a href={waHref(l.p, `Hello ${l.n}, this is Y&S Legal about your ${l.s} enquiry.`)} target="_blank" rel="noopener noreferrer" className="icon-btn wa" aria-label={`WhatsApp ${l.n}`}><Icon name="whatsapp" size={16} /></a>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
           <div className="table-wrap">
             <table className="table table-compact rtable">
               <thead><tr><th>Lead</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th></tr></thead>
@@ -328,7 +376,8 @@ export default function Leads() {
               </tbody>
             </table>
           </div>
-          <p className="muted lead-foot">{rows.length} of {leads.length} leads{rows.length > 1 ? ' · use ↑ ↓ to move between leads' : ''}</p>
+          )}
+          <p className="muted lead-foot">{rows.length} of {leads.length} leads{rows.length > 1 && !narrow ? ' · use ↑ ↓ to move between leads' : ''}</p>
         </section>
         <div style={{ display: 'contents' }}>
           {sel ? (

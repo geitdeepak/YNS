@@ -1091,3 +1091,33 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .d-sources > section { flex: 0 0 auto !important; }
   .nowrap-names .rank-name { max-width: 170px; }
 }
+
+/* Leads on phones */
+.filter-toggle { position: relative; flex: 0 0 auto; }
+.filter-toggle.on { background: var(--tint); border-color: var(--navy); }
+.cnt-dot { display: inline-flex; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; align-items: center; justify-content: center; }
+.lead-items { list-style: none; margin: 0; padding: 0; }
+.lead-item { display: flex; gap: 8px; align-items: flex-start; padding: 14px 14px 14px 16px; border-top: 1px solid var(--line); }
+.lead-item:first-child { border-top: 0; }
+.lead-item.unread { box-shadow: inset 3px 0 0 var(--sky); }
+.lead-item-main { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); font: inherit; }
+.lead-item-name { font-size: 15px; overflow-wrap: anywhere; }
+.lead-item.unread .lead-item-name { color: var(--navy); }
+.lead-item-sub { font-size: 13px; color: var(--ink); }
+.lead-item-msg { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.lead-item-foot { font-size: 12px; align-items: center; margin-top: 2px; }
+.lead-item-acts { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.lead-item-acts .icon-btn { width: 36px; height: 36px; flex: 0 0 36px; color: var(--navy); }
+.lead-item-acts .icon-btn.wa { background: var(--wa); color: var(--wa-ink); border: 0; }
+@media (max-width: 960px) {
+  .lead-detail.sheet { padding-bottom: 0; }
+  .lead-detail.sheet .detail-save.dirty { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #fff 75%, rgba(255, 255, 255, 0)); }
+  .lead-detail.sheet .detail-save .btn { width: 100%; }
+  .lead-detail.sheet > :last-child { margin-bottom: 24px; }
+}
+.detail-save { display: flex; }
+.detail-save .btn { flex: 1 1 auto; }
+@media (max-width: 700px) {
+  .lead-filters .filter-toggle ~ select.input { flex: 1 1 100%; }
+  .lead-filters:has(.filter-toggle) .search-pill { flex: 1 1 0 !important; min-width: 0; }
+}
