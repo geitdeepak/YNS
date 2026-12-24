@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
@@ -24,6 +24,45 @@ export default function PracticeAreas() {
     .map((a) => ({ ...a, services: a.services.filter((s) => !query || s.toLowerCase().includes(query)) }))
     .filter((a) => a.services.length);
   const total = PRACTICE_AREAS.reduce((n, a) => n + a.services.length, 0);
+  const panelRef = useRef(null);
+  const listRef = useRef(null);
+  const [jump, setJump] = useState({ show: false, top: 0, current: '' });
+
+  // Phones: once the search box has scrolled away, a slim bar lets you jump between areas.
+  useEffect(() => {
+    const onScroll = () => {
+      const panel = panelRef.current, list = listRef.current;
+      if (!panel || !list || window.innerWidth > 700) { setJump((j) => (j.show ? { ...j, show: false } : j)); return; }
+      const head = document.querySelector('.site-header.stuck');
+      const top = head ? Math.round(head.getBoundingClientRect().bottom) : 0;
+      const show = panel.getBoundingClientRect().bottom < top && list.getBoundingClientRect().bottom > top + 160;
+      let current = '';
+      list.querySelectorAll('.area-card').forEach((el) => { if (el.getBoundingClientRect().top < top + 140) current = el.id; });
+      setJump((j) => (j.show === show && j.top === top && j.current === current ? j : { show, top, current }));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, []);
+
+  const jumpRef = useRef(null);
+  useEffect(() => {
+    const on = jumpRef.current?.querySelector('.on');
+    if (on && jump.show) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [jump.current, jump.show]);
+
+  const goTo = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - jump.top - 64, behavior: 'smooth' });
+  };
+  const backToSearch = () => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    window.scrollTo({ top: panel.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+    setTimeout(() => panel.querySelector('input')?.focus({ preventScroll: true }), 450);
+  };
 
   return (
     <>
@@ -43,7 +82,7 @@ export default function PracticeAreas() {
 
       <section className="overlap" style={{ marginTop: -56 }}>
         <div className="container">
-          <div className="float-panel stack gap-12" style={{ padding: 16 }}>
+          <div ref={panelRef} className="float-panel stack gap-12" style={{ padding: 16 }}>
             <label className="search-pill">
               <Icon name="search" />
               <span className="sr">Search services</span>
@@ -63,7 +102,23 @@ export default function PracticeAreas() {
         </div>
       </section>
 
-      <section className="container" style={{ paddingTop: 40, paddingBottom: 96 }}>
+      {areas.length > 1 && (
+        <nav ref={jumpRef} className={`pa-jump${jump.show ? ' show' : ''}`} style={{ top: jump.top }} aria-label="Jump to a practice area" aria-hidden={!jump.show}>
+          <button type="button" className="pa-jump-search" onClick={backToSearch} aria-label="Search services" tabIndex={jump.show ? 0 : -1}><Icon name="search" size={17} /></button>
+          {areas.map((a) => (
+            <button key={a.id} type="button" className={jump.current === a.id ? 'on' : ''} onClick={() => goTo(a.id)} tabIndex={jump.show ? 0 : -1}>
+              {SHORT[a.id] || a.title}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      <section ref={listRef} className="container pa-list" style={{ paddingTop: 40, paddingBottom: 96 }}>
+        {areas.length > 0 && (
+          <p className="muted row gap-8 pa-legend-top">
+            <span className="pa-dot" /> Detailed guide available · other services open a quick enquiry
+          </p>
+        )}
         {areas.length === 0 && (
           <div className="stack gap-12" style={{ padding: '40px 0' }}>
             <p className="muted">No services match “{q}”.</p>
@@ -101,7 +156,7 @@ export default function PracticeAreas() {
             </div>
           </section>
         ))}
-        <p className="muted row gap-8" style={{ fontSize: 13, marginTop: 20 }}>
+        <p className="muted row gap-8 pa-legend" style={{ fontSize: 13, marginTop: 20 }}>
           <span style={{ width: 7, height: 7, borderRadius: 999, background: 'var(--sky)', display: 'inline-block' }} /> Detailed guide available · other services open a quick enquiry
         </p>
       </section>

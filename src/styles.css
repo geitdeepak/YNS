@@ -1928,3 +1928,40 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .stats-band .stat-num { font-size: 25px; }
   .stats-band > div { padding: 4px 10px; }
 }
+
+/* Practice areas — jump bar & top legend are phone-only */
+.pa-jump, .pa-legend-top { display: none; }
+.pa-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--sky); display: inline-block; flex: 0 0 auto; }
+@media (max-width: 700px) {
+  .pa-jump { display: flex; position: fixed; left: 0; right: 0; z-index: 45; gap: 6px; padding: 8px 12px; background: rgba(255, 255, 255, 0.97); border-bottom: 1px solid var(--line);
+    box-shadow: 0 8px 18px rgba(10, 30, 80, 0.08); overflow-x: auto; scrollbar-width: none; transform: translateY(-120%); opacity: 0; pointer-events: none; transition: transform 0.2s, opacity 0.2s; }
+  .pa-jump::-webkit-scrollbar { display: none; }
+  .pa-jump.show { transform: none; opacity: 1; pointer-events: auto; }
+  .pa-jump button { flex: 0 0 auto; border: 1px solid var(--line-2); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 13px; font-weight: 600; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; }
+  .pa-jump button .cnt { font-size: 11.5px; background: var(--tint); color: var(--navy); border-radius: 999px; padding: 1px 7px; }
+  .pa-jump button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .pa-jump button.on .cnt { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .pa-jump .pa-jump-search { width: 36px; height: 36px; padding: 0; justify-content: center; color: var(--navy); }
+  .pa-list { padding-top: 28px !important; padding-bottom: 64px !important; }
+  .pa-legend-top { display: flex; font-size: 13px; margin-bottom: 12px; }
+  .pa-legend { display: none !important; }
+  /* Area cards */
+  .area-card { padding: 14px 14px 16px; gap: 14px; border-radius: var(--r-lg); scroll-margin-top: 130px; }
+  .area-card + .area-card { margin-top: 14px; }
+  .area-card > .stack { gap: 12px; }
+  .area-visual { aspect-ratio: auto; height: 104px; border-radius: 16px; }
+  .area-visual img { width: 40%; right: 2%; bottom: -14%; }
+  .area-visual .area-num { font-size: 40px; left: 16px; top: 12px; }
+  .area-visual .area-ic { display: none; }
+  .area-visual .area-count { left: 16px; right: auto; top: auto; bottom: 12px; padding: 4px 10px; font-size: 12.5px; }
+  .area-card h2 { font-size: 23px !important; }
+  .area-card > .stack > .muted { font-size: 14.5px !important; line-height: 1.55 !important; }
+  .info-tag { font-size: 12.5px; padding: 5px 10px; }
+  /* Services as one list with dividers */
+  .area-card .svc-grid { gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .svc-link { border-radius: 0; background: #fff; padding: 13px 14px; font-size: 15px; justify-content: flex-start; }
+  .svc-link + .svc-link { border-top: 1px solid var(--line); }
+  .svc-link:not(.has-page)::before { content: ''; width: 7px; height: 7px; flex: 0 0 auto; }
+  .svc-link .go { margin-left: auto; }
+  .svc-link:active { background: var(--soft); }
+}
