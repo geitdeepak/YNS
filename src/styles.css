@@ -1965,3 +1965,23 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .svc-link .go { margin-left: auto; }
   .svc-link:active { background: var(--soft); }
 }
+
+/* International clients page on phones */
+.intl-services { scroll-margin-top: 70px; }
+@media (max-width: 640px) {
+  .intl-hero-btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .intl-hero-btns .btn { justify-content: center; width: 100%; }
+  /* Numbers: four small tiles */
+  .intl-stats { gap: 10px !important; }
+  .intl-stats .value-card { padding: 14px 16px; }
+  .intl-stats .value-card b { font-size: 31px !important; }
+  .intl-stats .value-card .muted { font-size: 13px !important; line-height: 1.4; }
+  /* Services: icon + title + arrow on top, description full width below */
+  .intl-card { padding: 16px !important; grid-template-columns: 44px minmax(0, 1fr) 20px; row-gap: 10px; }
+  .intl-card .ic-badge { grid-row: 1; align-self: center; }
+  .intl-card h3 { grid-column: 2; grid-row: 1; font-size: 17px !important; line-height: 1.25; align-self: center; }
+  .intl-card .muted { grid-column: 1 / -1 !important; grid-row: 2 !important; font-size: 14px !important; line-height: 1.55 !important; }
+  .intl-card .link-arrow { grid-row: 1 !important; align-self: center; }
+  .g3:has(.intl-card) { gap: 10px; }
+}
+@media (max-width: 640px) { .intl-steps { padding-top: 48px !important; } }
