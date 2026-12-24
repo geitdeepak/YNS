@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import useNarrow from '../../lib/useNarrow';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
@@ -29,7 +30,29 @@ function readPhoto(file) {
   });
 }
 
-function Section({ id, title, text, action, children }) {
+/* A settings card. On phones it collapses to a one-line summary and opens on tap. */
+function Section({ id, title, text, action, children, acc }) {
+  if (acc?.narrow) {
+    const open = acc.open === id;
+    return (
+      <section className={`panel settings-section acc${open ? ' open' : ''}`} id={`set-${id}`}>
+        <button type="button" className="acc-head" aria-expanded={open} aria-controls={`set-${id}-body`} onClick={() => acc.toggle(id)}>
+          <span className="stack grow" style={{ gap: 3, minWidth: 0 }}>
+            <span className="row gap-8"><h2>{title}</h2>{acc.alert?.[id] && <span className="badge badge-warn">Check</span>}</span>
+            {!open && <span className="muted acc-sum">{acc.summary[id]}</span>}
+          </span>
+          <span className="acc-chev" aria-hidden="true"><Icon name="back" size={16} /></span>
+        </button>
+        {open && (
+          <div className="settings-body" id={`set-${id}-body`}>
+            {text && <span className="muted" style={{ fontSize: 13 }}>{text}</span>}
+            {action && <div>{action}</div>}
+            {children}
+          </div>
+        )}
+      </section>
+    );
+  }
   return (
     <section className="panel settings-section" id={`set-${id}`}>
       <div className="panel-head">
@@ -84,6 +107,9 @@ export function Settings() {
   const { draft, setDraft, dirty, save, reset } = useDraft(['phone', 'email', 'address', 'hours', 'lawyers', 'team', 'disclaimerEnabled']);
   const [flash, setFlash] = useFlash();
   const [newLawyer, setNewLawyer] = useState('');
+  const narrow = useNarrow();
+  const [openSec, setOpenSec] = useState(null);
+  const [showChecks, setShowChecks] = useState(false);
   const backupRef = useRef(null);
   const put = (patch) => setDraft({ ...draft, ...patch });
   const team = draft.team || [];
@@ -149,38 +175,60 @@ export function Settings() {
     if (restoreData(obj)) { setFlash('Backup restored'); setTimeout(() => window.location.reload(), 600); } else setFlash('That file is not a backup');
   };
 
-  const go = (id) => document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const go = (id) => {
+    if (narrow) setOpenSec(id);
+    setTimeout(() => document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  };
+  const acc = {
+    narrow,
+    open: openSec,
+    toggle: (id) => { setOpenSec(openSec === id ? null : id); if (openSec !== id) setTimeout(() => document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); },
+    alert: { firm: hasErrors || !draft.hours?.trim(), team: !(team.length > 0 && team.every((m) => m.role?.trim() && m.bio?.trim())), lawyers: lawyers.length === 0 },
+    summary: {
+      firm: [draft.phone, draft.email].filter(Boolean).join(' · ') || 'Phone, email, address and hours',
+      team: team.length ? `${team.length} on the website: ${team.map((m) => m.name || 'Unnamed').join(', ')}` : 'Nobody added yet',
+      lawyers: lawyers.length ? `${lawyers.length} lawyer${lawyers.length === 1 ? '' : 's'}: ${lawyers.join(', ')}` : 'No lawyers yet',
+      website: `Bar Council disclaimer ${draft.disclaimerEnabled !== false ? 'on' : 'off'}`,
+      data: `${leads.length} leads · ${publications.length} publications · ${subscribers.length} subscribers`,
+    },
+  };
 
   return (
     <>
       <AdminHeader title="Settings" subtitle="Firm details, team and lawyers shown on the website">
-        <button type="button" className="btn btn-navy btn-sm" disabled={!dirty} onClick={onSave}>Save changes</button>
+        <button type="button" className="btn btn-navy btn-sm hide-sm" disabled={!dirty} onClick={onSave}>Save changes</button>
       </AdminHeader>
 
       <div className="settings-layout">
         <aside className="settings-nav">
-          <nav aria-label="Settings sections" className="panel">
+          <nav aria-label="Settings sections" className="panel hide-sm">
             {SECTIONS.map(([id, label, icon]) => (
               <button key={id} type="button" onClick={() => go(id)}><Icon name={icon} size={16} />{label}</button>
             ))}
           </nav>
           <div className="panel settings-health">
-            <b style={{ fontSize: 14 }}>Website details</b>
+            {narrow ? (
+              <button type="button" className="health-toggle" aria-expanded={showChecks || done < checks.length} onClick={() => setShowChecks(!showChecks)}>
+                <span className={`health-ic${done === checks.length ? ' ok' : ''}`}><Icon name={done === checks.length ? 'check' : 'clock'} size={14} /></span>
+                <span className="grow"><b>Website details</b> <span className="muted">· {done} of {checks.length} complete</span></span>
+                <span className="acc-chev" aria-hidden="true" style={{ transform: `rotate(${showChecks || done < checks.length ? 90 : -90}deg)` }}><Icon name="back" size={14} /></span>
+              </button>
+            ) : <b style={{ fontSize: 14 }}>Website details</b>}
             <span className="health-meter" aria-hidden="true"><span style={{ width: `${(done / checks.length) * 100}%` }} /></span>
-            <span className="muted" style={{ fontSize: 12 }}>{done} of {checks.length} complete</span>
-            <ul>
+            {!narrow && <span className="muted" style={{ fontSize: 12 }}>{done} of {checks.length} complete</span>}
+            {(!narrow || showChecks || done < checks.length) && <ul>
               {checks.map(([label, ok, sec]) => (
                 <li key={label} className={ok ? 'ok' : 'todo'}>
                   <Icon name={ok ? 'check' : 'clock'} size={14} />
                   {ok ? <span>{label}</span> : <button type="button" className="link-btn" onClick={() => go(sec)}>{label}</button>}
                 </li>
               ))}
-            </ul>
+            </ul>}
           </div>
         </aside>
 
         <div className="stack gap-20" style={{ minWidth: 0 }}>
-          <Section id="firm" title="Firm details" text="Shown in the footer, on the Contact page and to Google">
+          <Section acc={acc} id="firm" title="Firm details" text="Shown in the footer, on the Contact page and to Google">
             <div className="grid-form-2">
               <label className="field"><span>Phone</span>
                 <input className="input input-sm" inputMode="tel" value={draft.phone} aria-invalid={!!errors.phone} onChange={(e) => put({ phone: e.target.value })} />
@@ -206,7 +254,7 @@ export function Settings() {
             </div>
           </Section>
 
-          <Section id="team" title="Team on the website" text="Shown on the Home and About pages, in this order"
+          <Section acc={acc} id="team" title="Team on the website" text="Shown on the Home and About pages, in this order"
             action={<button type="button" className="btn btn-outline btn-sm" onClick={() => put({ team: [...team, { name: '', role: '', bio: '', photo: '' }] })}><Icon name="plus" size={15} />Add member</button>}>
             {team.length === 0 && <p className="muted" style={{ fontSize: 14 }}>No team members yet. The website shows the default team until you add one.</p>}
             {team.map((m, i) => (
@@ -216,7 +264,7 @@ export function Settings() {
             ))}
           </Section>
 
-          <Section id="lawyers" title="Lawyers" text="Offered for “Assign to” on leads and as “Author” on publications">
+          <Section acc={acc} id="lawyers" title="Lawyers" text="Offered for “Assign to” on leads and as “Author” on publications">
             <ul className="lawyer-list">
               {lawyers.map((n) => (
                 <li key={n}>
@@ -238,7 +286,7 @@ export function Settings() {
             </form>
           </Section>
 
-          <Section id="website" title="Website" text="Rules that apply to every visitor">
+          <Section acc={acc} id="website" title="Website" text="Rules that apply to every visitor">
             <div className="setting-list flush">
               <Toggle checked={draft.disclaimerEnabled !== false} onChange={(v) => put({ disclaimerEnabled: v })} label="Bar Council of India disclaimer"
                 hint="Visitors confirm “I agree” once before using the website. Recommended: Bar Council rules restrict advocates from advertising." />
@@ -247,7 +295,7 @@ export function Settings() {
             <p className="muted" style={{ fontSize: 13 }}>The chatbot, WhatsApp number and enquiry pop-up are on the <Link to="/admin/chatbot">Chatbot &amp; WhatsApp</Link> page.</p>
           </Section>
 
-          <Section id="data" title="Backup & data" text="Everything in this admin is stored in this browser only">
+          <Section acc={acc} id="data" title="Backup & data" text="Everything in this admin is stored in this browser only">
             <div className="data-stats">
               <span><b>{leads.length}</b> leads</span><span><b>{publications.length}</b> publications</span><span><b>{subscribers.length}</b> subscribers</span>
             </div>
