@@ -159,7 +159,7 @@ export default function Newsletter() {
         ))}
       </div>
 
-      <div className="row wrap gap-20" style={{ alignItems: 'stretch' }}>
+      <div className="row wrap gap-20 nl-charts" style={{ alignItems: 'stretch' }}>
         <SignupChart subscribers={subscribers} />
         <section className="panel" style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div className="panel-head"><span className="stack gap-6"><h2>Where subscribers sign up</h2><span className="muted" style={{ fontSize: 13 }}>Active subscribers by source</span></span></div>
@@ -191,7 +191,7 @@ export default function Newsletter() {
                 <Link to={`/admin/publications/${c.id}`} className="pub-row-main">
                   <span className="pub-row-thumb" style={{ backgroundImage: `url(${coverFor(c)})` }} aria-hidden="true" />
                   <span className="stack grow" style={{ gap: 4, minWidth: 0 }}>
-                    <span className="row wrap gap-6 pub-row-meta"><span className="badge badge-tint">{c.type}</span></span>
+                    <span className="row wrap gap-6 pub-row-meta"><span className="badge badge-tint">{c.type}</span><span className="show-sm"><StatusBadge s={c.state === 'Sent' ? 'Sent' : c.state === 'Upcoming' ? 'Scheduled' : 'Draft'} /></span></span>
                     <b className="pub-row-title">{c.title}</b>
                     <span className="row wrap gap-6 pub-row-foot">
                       <span className="muted">
@@ -242,11 +242,13 @@ export default function Newsletter() {
           <select className="input input-sm" value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Signed up from">
             <option value="All">All sources</option>{sources.map((s) => <option key={s}>{s}</option>)}
           </select>
+          <span className="nl-tools">
           <button type="button" className="btn btn-outline btn-sm" onClick={copyEmails} title="Copy active emails to paste into Bcc"><Icon name="mail" size={15} />Copy emails</button>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadCsv('subscribers.csv', [['Email', 'Signed up from', 'Date', 'Status'], ...shown.map((s) => [s.email, s.from, formatDate(s.at), s.status])])}><Icon name="upload" size={15} />Export {shown.length}</button>
+          </span>
         </div>
         <div className="table-wrap">
-          <table className="table table-compact rtable">
+          <table className={`table table-compact rtable${subView === 'All' ? '' : ' one-status'}`}>
             <thead><tr><th>Email</th><th>Signed up from</th><th>Date</th><th>Status</th><th><span className="sr">Action</span></th></tr></thead>
             <tbody>
               {shown.length === 0 && (
@@ -258,9 +260,9 @@ export default function Newsletter() {
                 </td></tr>
               )}
               {shown.map((s) => (
-                <tr key={s.email}>
-                  <td className="c-main" style={{ overflowWrap: 'anywhere' }}><span className="row gap-10"><span className="avatar avatar-sm">{s.email[0].toUpperCase()}</span><b style={{ fontWeight: 600 }}>{s.email}</b></span></td>
-                  <td className="c-meta"><span className="badge badge-tint">{s.from}</span></td>
+                <tr key={s.email} className="nl-sub">
+                  <td className="c-main"><span className="row gap-10"><span className="avatar avatar-sm">{s.email[0].toUpperCase()}</span><b className="sub-email">{s.email.split('@')[0]}<wbr />@{s.email.split('@').slice(1).join('@')}</b></span></td>
+                  <td className="c-meta c-indent"><span className="badge badge-tint">{s.from}</span></td>
                   <td className="muted nowrap c-meta">{formatDate(s.at)}</td>
                   <td className="c-end"><StatusBadge s={s.status} /></td>
                   <td className="c-act" style={{ textAlign: 'right' }}>

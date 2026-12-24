@@ -1147,3 +1147,18 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
 }
 .pub-row { position: relative; }
 .pub-row.menu-open { z-index: 5; }
+
+/* Newsletter on phones: campaigns and subscribers first, charts after */
+.nl-tools { display: inline-flex; gap: 8px; }
+@media (max-width: 700px) {
+  .nl-charts { order: 1; }
+  .nl-tools { flex: 1 1 100%; }
+  .nl-tools .btn { flex: 1 1 0; justify-content: center; }
+  .lead-filters:has(.nl-tools) select.input { flex: 1 1 100%; }
+  .nl-sub td.c-act .btn { padding: 4px 12px !important; font-size: 12px !important; min-height: 0; }
+  .one-status .nl-sub td.c-end { display: none !important; }
+  .one-status .nl-sub td.c-act { order: 0; margin-left: 0; }
+  .pub-row-side > .row { flex-direction: column; }
+}
+.sub-email { font-weight: 600; overflow-wrap: normal; word-break: normal; min-width: 0; }
+@media (max-width: 700px) { .sub-email { font-size: 14px; } }
