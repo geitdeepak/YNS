@@ -106,11 +106,11 @@ export default function PublicLayout() {
 }
 
 /* Consent checkboxes required on every form that collects personal data (DPDP Act, 2023). */
-export function ConsentChecks({ value, onChange }) {
+export function ConsentChecks({ value, onChange, name }) {
   return (
     <>
       <label className="check">
-        <input type="checkbox" checked={value.consent} onChange={(e) => onChange({ ...value, consent: e.target.checked })} />
+        <input type="checkbox" name={name} checked={value.consent} onChange={(e) => onChange({ ...value, consent: e.target.checked })} />
         <span>I consent to Y&amp;S Legal using my details only to respond to this query, as described in the <Link to="/legal/privacy">Privacy Notice</Link> (DPDP Act, 2023). I can withdraw consent any time.</span>
       </label>
       <label className="check">
