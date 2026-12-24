@@ -1193,3 +1193,20 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .settings-health { padding: 14px 18px; }
   .settings-nav nav.hide-sm { display: none; }
 }
+
+/* Visitors: tabs on phones */
+.page-link { display: flex; flex-direction: column; gap: 1px; text-decoration: none; }
+.page-link b { color: var(--ink); font-weight: 600; }
+.page-link span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.page-link:hover b { color: var(--blue); }
+.vis-tabs { display: none; }
+@media (max-width: 700px) {
+  .vis-tabs { display: flex; width: 100%; position: sticky; top: 76px; z-index: 20; box-shadow: 0 6px 18px rgba(10, 30, 80, 0.08); }
+  .vis-tabs button { flex: 1 1 0; padding: 8px 4px; font-size: 13px; }
+  .vis-body .vrow { display: contents; }
+  .vis-body > *, .vis-body .vrow > * { flex: 0 0 auto !important; }
+  .vis-body:not(.vt-overview) .vt-overview,
+  .vis-body:not(.vt-countries) .vt-countries,
+  .vis-body:not(.vt-cities) .vt-cities,
+  .vis-body:not(.vt-pages) .vt-pages { display: none !important; }
+}
