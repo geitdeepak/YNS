@@ -1072,3 +1072,22 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .rank-table:not(.compact) .rank-name > span { white-space: normal; }
   .rank-table:not(.compact) .rank-val > span:not([class]) { display: none; }
 }
+
+/* Dashboard on phones: one column, what needs doing first */
+.dash-flow { display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 700px) {
+  .dash-charts, .dash-main, .dash-col { display: contents; }
+  .d-follow { order: 1; }
+  .d-latest { order: 2; }
+  .dash-charts > :first-child { order: 3; }
+  .dash-charts > :nth-child(2) { order: 4; }
+  .d-follow.is-empty { order: 5; }
+  .d-sources { order: 6; }
+  .d-visitors { order: 7; }
+  .d-news { order: 8; }
+  .d-latest tbody tr:nth-child(n+5) { display: none; }
+  .dash-flow > *, .dash-charts > *, .dash-col > * { flex: 0 0 auto !important; }
+  .d-sources { flex-direction: column; }
+  .d-sources > section { flex: 0 0 auto !important; }
+  .nowrap-names .rank-name { max-width: 170px; }
+}

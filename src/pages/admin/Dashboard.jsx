@@ -192,14 +192,16 @@ export default function Dashboard() {
         </Tile>
       </div>
 
-      <div className="row wrap gap-20" style={{ alignItems: 'stretch' }}>
+      {/* On phones the columns below dissolve and .dash-flow reorders the cards: to-dos first, charts after. */}
+      <div className="dash-flow">
+      <div className="row wrap gap-20 dash-charts" style={{ alignItems: 'stretch' }}>
         <WeeklyLeads leads={leads} />
         <Pipeline leads={leads} />
       </div>
 
-      <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
-        <div className="stack gap-20" style={{ flex: '999 1 520px', minWidth: 0 }}>
-        <section className="panel" style={{ minWidth: 0, overflow: 'hidden' }}>
+      <div className="row wrap gap-20 dash-main" style={{ alignItems: 'flex-start' }}>
+        <div className="stack gap-20 dash-col" style={{ flex: '999 1 520px', minWidth: 0 }}>
+        <section className="panel d-latest" style={{ minWidth: 0, overflow: 'hidden' }}>
           <div className="panel-head"><h2>Latest leads</h2><Link to="/admin/leads" className="link-arrow" style={{ fontSize: 14 }}>All leads <Icon name="arrow" size={15} /></Link></div>
           <div className="table-wrap">
             <table className="table rtable" style={{ minWidth: 520 }}>
@@ -216,7 +218,7 @@ export default function Dashboard() {
             </table>
           </div>
         </section>
-        <div className="row wrap gap-20" style={{ alignItems: 'stretch' }}>
+        <div className="row wrap gap-20 d-sources" style={{ alignItems: 'stretch' }}>
           <section className="panel panel-pad stack gap-12" style={{ flex: '1 1 260px', minWidth: 0 }}>
             <h2 style={{ fontSize: 17 }}>Where leads come from</h2>
             <RankedBars compact label="Source" total={leads.length} rows={Object.entries(bySource).sort((a, b) => b[1] - a[1]).map(([s, n]) => ({ key: s, name: s, visits: n }))} />
@@ -228,8 +230,8 @@ export default function Dashboard() {
         </div>
         </div>
 
-        <div className="stack gap-20" style={{ flex: '1 1 320px', minWidth: 0 }}>
-          <section className="panel panel-pad stack gap-10">
+        <div className="stack gap-20 dash-col" style={{ flex: '1 1 320px', minWidth: 0 }}>
+          <section className={`panel panel-pad stack gap-10 d-follow${dueFollowUps.length ? '' : ' is-empty'}`}>
             <h2 style={{ fontSize: 17 }}>Follow-ups due</h2>
             {dueFollowUps.length === 0
               ? <span className="muted" style={{ fontSize: 14 }}>Nothing due. Set a “Follow up on” date on a lead to see it here.</span>
@@ -241,14 +243,15 @@ export default function Dashboard() {
                 </Link>
               ))}
           </section>
-          <VisitorsCard />
-          <section className="panel panel-pad stack gap-8">
+          <div className="d-visitors"><VisitorsCard /></div>
+          <section className="panel panel-pad stack gap-8 d-news">
             <h2 style={{ fontSize: 17 }}>Next newsletter</h2>
             {nextSend
               ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span><Link to={`/admin/publications/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link></>
               : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled. <Link to="/admin/publications/new?type=Newsletter">Write one</Link></span>}
           </section>
         </div>
+      </div>
       </div>
     </>
   );
