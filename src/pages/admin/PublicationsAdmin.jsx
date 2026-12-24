@@ -101,7 +101,7 @@ export default function PublicationsAdmin() {
         {toFix.length > 0 && view !== 'Fix' && <button type="button" className="btn btn-white btn-sm" onClick={() => setView('Fix')}>Review {toFix.length}</button>}
       </div>
 
-      <div className="g4 kpis" style={{ gap: 16 }}>
+      <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
         {[
           ['Published', 'Live on the website', live.length, `${thisMonth} in the last 30 days`, 'check'],
           ['Scheduled', 'Scheduled', count('Scheduled'), next ? `Next ${formatDate(next.date)}` : 'Nothing queued', 'calendar'],

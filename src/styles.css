@@ -1221,3 +1221,10 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .export-btn .btn-label { display: none; }
   .admin-top .export-btn { flex: 0 0 46px !important; width: 46px; height: 46px; min-height: 46px; padding: 0 !important; justify-content: center; align-self: stretch; }
 }
+@media (max-width: 700px) {
+  .insight { padding: 14px; gap: 12px; }
+  .insight p { font-size: 14px; line-height: 1.55; }
+  .insight-ic { width: 32px; height: 32px; flex-basis: 32px; }
+  .insight > .btn { margin-left: 44px; }
+  .insight > p { flex-basis: calc(100% - 44px); }
+}
