@@ -1228,3 +1228,10 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .insight > .btn { margin-left: 44px; }
   .insight > p { flex-basis: calc(100% - 44px); }
 }
+@media (max-width: 700px) {
+  .wa-actions { flex-wrap: nowrap; }
+  .wa-actions .btn { flex: 1 1 0; justify-content: center; }
+  .wa-preview { padding: 12px; }
+  .cb-note.show-sm { display: block !important; margin-top: 12px; font-size: 13px; }
+  .setting-row { padding: 14px 18px; }
+}

@@ -136,10 +136,10 @@ export function ChatbotSettings() {
             <div className="wa-preview" aria-label="How the chat opens on the visitor's phone">
               <span className="wa-bubble">{draft.waMessage || 'Hello'}<time>now ✓✓</time></span>
             </div>
-            <div className="row wrap gap-8">
-              <a href={waErr ? undefined : link} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" aria-disabled={!!waErr} style={waErr ? { opacity: 0.5, pointerEvents: 'none' } : undefined}><Icon name="whatsapp" size={15} />Test on WhatsApp</a>
+            <div className="row wrap gap-8 wa-actions">
+              <a href={waErr ? undefined : link} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" aria-disabled={!!waErr} style={waErr ? { opacity: 0.5, pointerEvents: 'none' } : undefined}><Icon name="whatsapp" size={15} />Test<span className="hide-sm">&nbsp;on WhatsApp</span></a>
               <button type="button" className="btn btn-outline btn-sm" disabled={!!waErr} onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); })}>
-                <Icon name={copied ? 'check' : 'link'} size={15} />{copied ? 'Copied' : 'Copy chat link'}
+                <Icon name={copied ? 'check' : 'link'} size={15} />{copied ? 'Copied' : <>Copy<span className="hide-sm">&nbsp;chat</span>&nbsp;link</>}
               </button>
             </div>
             <p className="muted" style={{ fontSize: 13 }}>The chat link works anywhere — email signatures, visiting cards, Instagram bio.</p>
@@ -161,7 +161,7 @@ export function ChatbotSettings() {
               </span>
             </label>
             {!draft.chatGreetingHi?.trim() && <p className="note">The Hindi greeting is empty — Hindi visitors would see a blank first message.</p>}
-            <p className="note">The assistant recognises trademarks, patents, copyright, company set-up, contracts, property/RERA and disputes. It never gives legal advice — it hands visitors to a lawyer, and every hand-off becomes a lead.</p>
+            <p className="note hide-sm">The assistant recognises trademarks, patents, copyright, company set-up, contracts, property/RERA and disputes. It never gives legal advice — it hands visitors to a lawyer, and every hand-off becomes a lead.</p>
             <button type="button" className="btn btn-outline btn-sm show-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { setTab('preview'); window.scrollTo({ top: 0 }); }}><Icon name="chat" size={15} />Try it in the preview</button>
           </section>
 
@@ -198,6 +198,7 @@ export function ChatbotSettings() {
           <div className="chat-preview-box">
             <ChatPanel key={`${restart}-${draft.chatGreeting}-${draft.chatGreetingHi}`} compact demo override={draft} />
           </div>
+          <p className="note show-sm cb-note">It recognises trademarks, patents, copyright, company set-up, contracts, property/RERA and disputes. It never gives legal advice — every hand-off to a lawyer becomes a lead.</p>
         </aside>
       </div>
 
