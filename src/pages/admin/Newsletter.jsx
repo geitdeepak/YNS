@@ -124,7 +124,7 @@ export default function Newsletter() {
   return (
     <>
       <AdminHeader title="Newsletter" subtitle="Campaigns and subscribers">
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size={15} />Import</button>
+        <button type="button" className="btn btn-outline btn-sm export-btn" onClick={() => fileRef.current?.click()} aria-label="Import subscribers" title="Import subscribers (CSV or text file)"><Icon name="upload" size={15} /><span className="btn-label">Import</span></button>
         <input ref={fileRef} type="file" accept=".csv,.txt" hidden onChange={(e) => onImport(e.target.files[0])} />
         <Link to="/admin/publications/new?type=Newsletter" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />New newsletter</Link>
       </AdminHeader>
@@ -144,7 +144,7 @@ export default function Newsletter() {
           : <Link to="/admin/publications/new?type=Newsletter" className="btn btn-white btn-sm">Write one</Link>}
       </div>
 
-      <div className="g4 kpis" style={{ gap: 16 }}>
+      <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
         {[
           ['Active subscribers', active.length, `${active.length - activeMonthAgo >= 0 ? '+' : ''}${active.length - activeMonthAgo} vs 30 days ago`, 'users', () => setSubView('Active')],
           ['New in the last 30 days', new30, `${since(7).length} this week`, 'plus', () => setSubView('All')],
