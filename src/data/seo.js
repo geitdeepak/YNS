@@ -32,10 +32,10 @@ export const PAGE_SEO = {
     description: 'Meet Y&S Legal — advocates and patent & trademark attorneys in Delhi NCR with 15+ years of experience, 1000+ patents filed and 500+ clients.',
     h1: 'About Y&S Legal',
   },
-  '/publications': {
+  '/blogs': {
     title: 'Insights on Indian IP & Corporate Law | Y&S Legal',
     description: 'Articles, newsletters and news on trademarks, patents, company law and disputes in India, written by our lawyers.',
-    h1: 'Insights & publications',
+    h1: 'Insights & blogs',
   },
   '/contact': {
     title: 'Contact an Indian IP & Corporate Lawyer | Y&S Legal',
@@ -159,6 +159,6 @@ export function articleSchema(p) {
     datePublished: p.date || undefined,
     author: p.author ? { '@type': 'Person', name: p.author } : { '@type': 'Organization', name: SITE_NAME },
     publisher: { '@id': `${SITE_URL}/#firm` },
-    mainEntityOfPage: abs(`/publications/${p.id}`),
+    mainEntityOfPage: abs(`/blogs/${p.id}`),
   };
 }

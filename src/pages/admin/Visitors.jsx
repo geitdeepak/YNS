@@ -183,7 +183,7 @@ const VTABS = [['overview', 'Overview'], ['countries', 'Countries'], ['cities', 
 function pageLabel(path) {
   const seg = path.split('/').filter(Boolean).pop();
   if (!seg) return 'Home';
-  if (/^pub-/.test(seg)) return 'Publication';
+  if (/^pub-/.test(seg)) return 'Blog post';
   const t = decodeURIComponent(seg).replace(/-/g, ' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }

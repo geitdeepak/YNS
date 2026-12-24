@@ -113,7 +113,7 @@ function MobileMenu({ onClose }) {
                   )}
                 </div>
               ))}
-              {[['/international-clients', 'For US clients'], ['/about', t.navAbout], ['/publications', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]].map(([to, label]) => (
+              {[['/international-clients', 'For US clients'], ['/about', t.navAbout], ['/blogs', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]].map(([to, label]) => (
                 <div className="mm-item" key={to}><Link to={to} onClick={onClose}>{label}</Link></div>
               ))}
             </>
@@ -153,7 +153,7 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const links = [['/about', t.navAbout], ['/practice-areas', t.navPractice], ['/publications', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]];
+  const links = [['/about', t.navAbout], ['/practice-areas', t.navPractice], ['/blogs', t.navPublications], ['/careers', t.navCareers], ['/contact', t.navContact]];
   return (
     <div ref={slot} className="header-slot" style={stuck ? { height: slotH } : undefined}>
     <header className={`site-header${stuck ? ' stuck' : ''}`}>

@@ -96,7 +96,7 @@ export const SEED = {
     id: `pub-${i + 1}`,
     author: 'Adv. Mohammad Yunus',
     summary: '[Short summary shown on cards and in emails.]',
-    body: '<p>[Body of the publication. Written by the firm in the admin editor.]</p>',
+    body: '<p>[Body of the blog. Written by the firm in the admin editor.]</p>',
     bodyHi: '',
     titleHi: '',
     cover: '',
@@ -107,7 +107,7 @@ export const SEED = {
   subscribers: [
     { email: 'subscriber1@example.com', from: 'Website footer', at: iso(5), status: 'Active' },
     { email: 'subscriber2@example.com', from: 'Chatbot', at: iso(9), status: 'Active' },
-    { email: 'subscriber3@example.com', from: 'Publications page', at: iso(14), status: 'Active' },
+    { email: 'subscriber3@example.com', from: 'Blogs page', at: iso(14), status: 'Active' },
     { email: 'subscriber4@example.com', from: 'Imported', at: iso(30), status: 'Unsubscribed' },
   ],
 };

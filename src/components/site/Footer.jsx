@@ -87,7 +87,7 @@ export default function Footer() {
             <Link to="/international-clients">For US &amp; international clients</Link>
             <Link to="/about">About us</Link>
             <Link to="/about#team">Our team</Link>
-            <Link to="/publications">Publications</Link>
+            <Link to="/blogs">Blogs</Link>
             <Link to="/careers">Careers</Link>
           </div>
           <div className="stack gap-12" style={{ fontSize: 14, lineHeight: 1.6 }}>

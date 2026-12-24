@@ -1,3 +1,30 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/publications",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/publications/:id",
+      "destination": "/blogs/:id",
+      "permanent": true
+    },
+    {
+      "source": "/admin/publications",
+      "destination": "/admin/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/admin/publications/:id",
+      "destination": "/admin/blogs/:id",
+      "permanent": true
+    }
+  ]
 }

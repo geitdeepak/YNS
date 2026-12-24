@@ -183,11 +183,11 @@ export default function Home() {
         <div className="container">
           <div className="section-head reveal">
             <div className="stack gap-12"><p className="eyebrow lined">Insights</p><h2>Articles, newsletters and legal <em className="serif">news</em></h2></div>
-            <Link to="/publications" className="link-arrow">All publications <Icon name="arrow" size={16} /></Link>
+            <Link to="/blogs" className="link-arrow">All blogs <Icon name="arrow" size={16} /></Link>
           </div>
           {featured && (
             <div className="insights reveal">
-              <Link to={`/publications/${featured.id}`} className="pub-card">
+              <Link to={`/blogs/${featured.id}`} className="pub-card">
                 <div className="cover" style={{ height: 260, backgroundImage: `url(${coverFor(featured)})` }} />
                 <div className="stack gap-10" style={{ padding: 26 }}>
                   <span className="badge" style={{ alignSelf: 'flex-start', background: 'var(--navy)', color: '#fff' }}>{featured.type}</span>
@@ -197,7 +197,7 @@ export default function Home() {
               </Link>
               <div className="stack gap-12">
                 {rest.slice(0, 3).map((p) => (
-                  <Link key={p.id} to={`/publications/${p.id}`} className="pub-row">
+                  <Link key={p.id} to={`/blogs/${p.id}`} className="pub-row">
                     <span className="pub-thumb" style={{ backgroundImage: `url(${coverFor(p)})` }} />
                     <span className="stack gap-6">
                       <span className="eyebrow" style={{ fontSize: 12, letterSpacing: '.06em' }}>{p.type}</span>

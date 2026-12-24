@@ -16,16 +16,16 @@ Admin sign-in: `/admin/login` — demo account `admin@yandslegal.com` / `admin12
 
 | Role   | Who                     | Routes |
 |--------|-------------------------|--------|
-| public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/:slug` (trademark-registration, patent, copyright-registration, design-registration, company-registration, certifications, contracts, disputes), `/publications`, `/publications/:id`, `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
-| admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/publications`, `/admin/publications/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/settings` |
+| public | Every visitor, no login | `/`, `/about`, `/practice-areas`, `/practice-areas/:slug` (trademark-registration, patent, copyright-registration, design-registration, company-registration, certifications, contracts, disputes), `/blogs`, `/blogs/:id` (old `/publications` links redirect), `/contact` (`?tab=book`, `?service=…`), `/legal/:tab`, `/assistant`, `/careers` |
+| admin  | Signed-in firm staff    | `/admin` (dashboard), `/admin/leads`, `/admin/blogs`, `/admin/blogs/:id` (`new` for a new one), `/admin/newsletter`, `/admin/chatbot`, `/admin/settings` |
 
 Admin routes are wrapped in `RequireRole` ([src/state/AuthContext.jsx](src/state/AuthContext.jsx)); anyone without the admin role is sent to the login page.
 
 ## How the pieces connect
 
 - **Leads**: contact query, consultation booking, service-page form, chatbot call-back, WhatsApp hand-off and the DPDP data-rights form all create a lead that shows up in Admin → Leads.
-- **Publications**: written in Admin → Publications. Published (or scheduled and now due) items appear on the public Publications page and the home page. A Hindi version shows only after it is marked "reviewed by a lawyer".
-- **Newsletter**: footer / form opt-ins add subscribers. Publications with "Also email to subscribers" are listed as campaigns. CSV import and export are supported.
+- **Blogs**: written in Admin → Blogs. Published (or scheduled and now due) items appear on the public Blogs page and the home page. A Hindi version shows only after it is marked "reviewed by a lawyer".
+- **Newsletter**: footer / form opt-ins add subscribers. Blogs marked "Send to newsletter subscribers" are listed as campaigns. CSV import and export are supported.
 - **Settings**: phone, email, address, hours, WhatsApp number and pre-filled message, chatbot greetings, the team shown on the website and the Bar Council disclaimer are edited in the admin and used across the public site.
 - **"Tell us what you need" pop-up**: opens by itself for new visitors a few seconds after the disclaimer (delay and on/off in Admin → Chatbot). Visitors can close it (×, Esc or clicking outside). Closed, it returns on their next visit (new tab or browser session); once submitted, it stops appearing. Submissions become leads.
 - **Images**: all illustrations in `public/img` (article covers, service banners, hero background, `og-image.png` for link previews) were drawn for this site as SVG — no stock or third-party artwork. Replace them with the firm's own photos any time.

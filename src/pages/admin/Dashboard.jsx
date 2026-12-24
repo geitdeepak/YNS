@@ -161,7 +161,7 @@ export default function Dashboard() {
       <AdminHeader title={`${greeting()}${firstName && firstName !== 'Admin' ? `, ${firstName}` : ''}`}
         subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}>
         <Link to="/admin/leads" className="btn btn-outline btn-sm"><Icon name="list" size={16} />Leads</Link>
-        <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New publication</Link>
+        <Link to="/admin/blogs/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New blog</Link>
       </AdminHeader>
 
       {/* What needs doing first */}
@@ -247,8 +247,8 @@ export default function Dashboard() {
           <section className="panel panel-pad stack gap-8 d-news">
             <h2 style={{ fontSize: 17 }}>Next newsletter</h2>
             {nextSend
-              ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span><Link to={`/admin/publications/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link></>
-              : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled. <Link to="/admin/publications/new?type=Newsletter">Write one</Link></span>}
+              ? <><b>{nextSend.title}</b><span className="muted" style={{ fontSize: 14 }}>Scheduled for {formatDate(nextSend.date)}</span><Link to={`/admin/blogs/${nextSend.id}`} style={{ fontSize: 14 }}>Edit</Link></>
+              : <span className="muted" style={{ fontSize: 14 }}>Nothing scheduled. <Link to="/admin/blogs/new?type=Newsletter">Write one</Link></span>}
           </section>
         </div>
       </div>

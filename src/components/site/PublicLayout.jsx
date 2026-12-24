@@ -11,7 +11,7 @@ import { useSeo } from '../../lib/seo';
 import { trackPage } from '../../lib/analytics';
 
 /* Title, description, canonical and structured data for every route listed in data/seo.js.
-   Pages with their own data (publication detail, 404) call useSeo themselves. */
+   Pages with their own data (blog detail, 404) call useSeo themselves. */
 function RouteSeo() {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';

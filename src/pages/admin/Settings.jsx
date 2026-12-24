@@ -189,7 +189,7 @@ export function Settings() {
       team: team.length ? `${team.length} on the website: ${team.map((m) => m.name || 'Unnamed').join(', ')}` : 'Nobody added yet',
       lawyers: lawyers.length ? `${lawyers.length} lawyer${lawyers.length === 1 ? '' : 's'}: ${lawyers.join(', ')}` : 'No lawyers yet',
       website: `Bar Council disclaimer ${draft.disclaimerEnabled !== false ? 'on' : 'off'}`,
-      data: `${leads.length} leads · ${publications.length} publications · ${subscribers.length} subscribers`,
+      data: `${leads.length} leads · ${publications.length} blogs · ${subscribers.length} subscribers`,
     },
   };
 
@@ -264,7 +264,7 @@ export function Settings() {
             ))}
           </Section>
 
-          <Section acc={acc} id="lawyers" title="Lawyers" text="Offered for “Assign to” on leads and as “Author” on publications">
+          <Section acc={acc} id="lawyers" title="Lawyers" text="Offered for “Assign to” on leads and as “Author” on blogs">
             <ul className="lawyer-list">
               {lawyers.map((n) => (
                 <li key={n}>
@@ -272,7 +272,7 @@ export function Settings() {
                   <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
                     <b>{n}</b>
                     <span className="muted" style={{ fontSize: 12 }}>
-                      <Link to="/admin/leads">{workload(n)} open lead{workload(n) === 1 ? '' : 's'}</Link> · {publications.filter((p) => p.author === n).length} publication{publications.filter((p) => p.author === n).length === 1 ? '' : 's'}
+                      <Link to="/admin/leads">{workload(n)} open lead{workload(n) === 1 ? '' : 's'}</Link> · {publications.filter((p) => p.author === n).length} blog{publications.filter((p) => p.author === n).length === 1 ? '' : 's'}
                     </span>
                   </span>
                   <button type="button" className="icon-btn pub-act" style={{ color: 'var(--danger)' }} onClick={() => removeLawyer(n)} aria-label={`Remove ${n}`} title="Remove"><Icon name="close" size={15} /></button>
@@ -297,7 +297,7 @@ export function Settings() {
 
           <Section acc={acc} id="data" title="Backup & data" text="Everything in this admin is stored in this browser only">
             <div className="data-stats">
-              <span><b>{leads.length}</b> leads</span><span><b>{publications.length}</b> publications</span><span><b>{subscribers.length}</b> subscribers</span>
+              <span><b>{leads.length}</b> leads</span><span><b>{publications.length}</b> blogs</span><span><b>{subscribers.length}</b> subscribers</span>
             </div>
             <p className="muted" style={{ fontSize: 14 }}>Download a backup regularly. If the browser data is cleared, or you switch computers, restore it from the file.</p>
             <div className="row wrap gap-8">
@@ -306,7 +306,7 @@ export function Settings() {
               <input ref={backupRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files[0])} />
             </div>
             <div className="danger-zone">
-              <span className="stack grow" style={{ gap: 2 }}><b>Reset to sample data</b><span className="muted" style={{ fontSize: 13 }}>Deletes all leads, publications, subscribers and settings in this browser.</span></span>
+              <span className="stack grow" style={{ gap: 2 }}><b>Reset to sample data</b><span className="muted" style={{ fontSize: 13 }}>Deletes all leads, blogs, subscribers and settings in this browser.</span></span>
               <button type="button" className="btn btn-danger btn-sm"
                 onClick={() => { if (window.confirm('Reset everything to the sample data? Download a backup first — this cannot be undone.')) { resetDemo(); window.location.reload(); } }}>Reset</button>
             </div>

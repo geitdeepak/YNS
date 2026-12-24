@@ -18,7 +18,7 @@ const ld = (d, page = true) => `<script type="application/ld+json"${page ? ' dat
 
 const NAV = [['/', 'Home'], ['/international-clients', 'For US & international clients'], ['/practice-areas', 'Practice areas'],
   ...Object.entries(SERVICE_DETAILS).map(([slug, s]) => [`/practice-areas/${slug}`, s.title]),
-  ['/about', 'About'], ['/publications', 'Publications'], ['/careers', 'Careers'], ['/contact', 'Contact']];
+  ['/about', 'About'], ['/blogs', 'Blogs'], ['/careers', 'Careers'], ['/contact', 'Contact']];
 
 const pages = [];
 const add = (path, seo, { jsonLd = [], body = '', type = 'website', image = OG_IMAGE, priority = 0.6 } = {}) => pages.push({ path, seo, jsonLd, body, type, image, priority });
@@ -49,14 +49,14 @@ for (const [slug, s] of Object.entries(SERVICE_DETAILS)) {
 }
 add('/about', PAGE_SEO['/about'], { priority: 0.7, jsonLd: [faqSchema(ABOUT_FAQ), crumbs(['About', '/about'])], body: faqHtml(ABOUT_FAQ) });
 add('/contact', PAGE_SEO['/contact'], { priority: 0.8, jsonLd: [faqSchema(CONTACT_FAQ), crumbs(['Contact', '/contact'])], body: faqHtml(CONTACT_FAQ) });
-for (const path of ['/publications', '/careers', '/legal/privacy', '/legal/cookies', '/legal/terms', '/legal/disclaimer', '/legal/rights', '/assistant']) {
+for (const path of ['/blogs', '/careers', '/legal/privacy', '/legal/cookies', '/legal/terms', '/legal/disclaimer', '/legal/rights', '/assistant']) {
   const seo = PAGE_SEO[path];
   add(path, seo, { priority: path.startsWith('/legal') ? 0.3 : 0.7, jsonLd: [crumbs([seo.h1, path])] });
 }
 for (const p of SEED.publications.filter((x) => x.status === 'Published')) {
-  add(`/publications/${p.id}`, { title: `${p.seoTitle || p.title} | Y&S Legal`, description: p.seoDescription || p.summary, h1: p.title, noindex: isPlaceholder(p.body) }, {
+  add(`/blogs/${p.id}`, { title: `${p.seoTitle || p.title} | Y&S Legal`, description: p.seoDescription || p.summary, h1: p.title, noindex: isPlaceholder(p.body) }, {
     type: 'article', image: p.cover || OG_IMAGE, priority: 0.6,
-    jsonLd: [articleSchema(p), crumbs(['Publications', '/publications'], [p.title, `/publications/${p.id}`])],
+    jsonLd: [articleSchema(p), crumbs(['Blogs', '/blogs'], [p.title, `/blogs/${p.id}`])],
     body: p.body || '',
   });
 }

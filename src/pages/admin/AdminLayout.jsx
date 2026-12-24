@@ -9,7 +9,7 @@ const NAV = [
   ['/admin', 'dashboard', 'Dashboard', true],
   ['/admin/leads', 'list', 'Leads'],
   ['/admin/visitors', 'globe', 'Visitors'],
-  ['/admin/publications', 'doc', 'Publications'],
+  ['/admin/blogs', 'doc', 'Blogs'],
   ['/admin/newsletter', 'mail', 'Newsletter'],
   ['/admin/chatbot', 'chat', 'Chatbot & WhatsApp'],
   ['/admin/settings', 'settings', 'Settings'],

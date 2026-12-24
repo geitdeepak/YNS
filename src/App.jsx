@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { DataProvider } from './state/DataContext';
 import { AuthProvider, RequireRole } from './state/AuthContext';
 import { UIProvider } from './state/UIContext';
@@ -23,6 +23,12 @@ import Newsletter from './pages/admin/Newsletter';
 import Visitors from './pages/admin/Visitors';
 import { Settings } from './pages/admin/Settings';
 import { ChatbotSettings } from './pages/admin/Chatbot';
+
+// /publications/:id (old address) → /blogs/:id
+function OldBlogLink({ admin = false }) {
+  const { id } = useParams();
+  return <Navigate to={`${admin ? '/admin' : ''}/blogs/${id}`} replace />;
+}
 
 // Remount the editor when switching between publications so its form state resets.
 function EditorRoute() {
@@ -51,8 +57,11 @@ export function AppRoutes() {
                 <Route path="careers" element={<Careers />} />
                 <Route path="practice-areas" element={<PracticeAreas />} />
                 <Route path="practice-areas/:slug" element={<ServiceDetail />} />
-                <Route path="publications" element={<Publications />} />
-                <Route path="publications/:id" element={<PublicationDetail />} />
+                <Route path="blogs" element={<Publications />} />
+                <Route path="blogs/:id" element={<PublicationDetail />} />
+                {/* Old addresses keep working. */}
+                <Route path="publications" element={<Navigate to="/blogs" replace />} />
+                <Route path="publications/:id" element={<OldBlogLink />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="international-clients" element={<International />} />
                 <Route path="legal" element={<Legal />} />
@@ -66,8 +75,10 @@ export function AppRoutes() {
               <Route path="admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
                 <Route index element={<Dashboard />} />
                 <Route path="leads" element={<Leads />} />
-                <Route path="publications" element={<PublicationsAdmin />} />
-                <Route path="publications/:id" element={<EditorRoute />} />
+                <Route path="blogs" element={<PublicationsAdmin />} />
+                <Route path="blogs/:id" element={<EditorRoute />} />
+                <Route path="publications" element={<Navigate to="/admin/blogs" replace />} />
+                <Route path="publications/:id" element={<OldBlogLink admin />} />
                 <Route path="newsletter" element={<Newsletter />} />
                 <Route path="visitors" element={<Visitors />} />
                 <Route path="chatbot" element={<ChatbotSettings />} />

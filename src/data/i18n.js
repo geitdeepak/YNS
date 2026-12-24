@@ -3,7 +3,7 @@
 export const STRINGS = {
   en: {
     disclaimerBar: 'Information only, not solicitation, as per Bar Council of India rules.',
-    navAbout: 'About', navPractice: 'Practice areas', navPublications: 'Publications', navCareers: 'Careers', navContact: 'Contact',
+    navAbout: 'About', navPractice: 'Practice areas', navPublications: 'Blogs', navCareers: 'Careers', navContact: 'Contact',
     talkToLawyer: 'Talk to a lawyer', selectLanguage: 'Select Language',
     brandSub: 'Advocates · IP Attorneys',
     heroKicker: 'Advocates · Patent & Trademark Attorneys · Delhi NCR',
@@ -22,7 +22,7 @@ export const STRINGS = {
   },
   hi: {
     disclaimerBar: 'केवल जानकारी हेतु, बार काउंसिल ऑफ इंडिया के नियमों के अनुसार यह आग्रह नहीं है।',
-    navAbout: 'परिचय', navPractice: 'सेवा क्षेत्र', navPublications: 'प्रकाशन', navCareers: 'करियर', navContact: 'संपर्क',
+    navAbout: 'परिचय', navPractice: 'सेवा क्षेत्र', navPublications: 'ब्लॉग', navCareers: 'करियर', navContact: 'संपर्क',
     talkToLawyer: 'वकील से बात करें', selectLanguage: 'भाषा चुनें',
     brandSub: 'अधिवक्ता · आईपी अटॉर्नी',
     heroKicker: 'अधिवक्ता · पेटेंट और ट्रेडमार्क अटॉर्नी · दिल्ली एनसीआर',

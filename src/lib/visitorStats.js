@@ -47,7 +47,7 @@ const DEMO = [
   ['NL', 0.02, ['Amsterdam']],
 ];
 const DEMO_PAGES = ['/', '/international-clients', '/practice-areas/trademark-registration', '/practice-areas/patent', '/contact', '/practice-areas', '/about',
-  '/practice-areas/company-registration', '/publications'];
+  '/practice-areas/company-registration', '/blogs'];
 
 function demoReport(n) {
   let seed = 7;

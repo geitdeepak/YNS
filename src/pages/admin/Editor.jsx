@@ -67,7 +67,7 @@ export default function Editor() {
   const set = (patch) => setDoc((d) => ({ ...d, ...patch }));
 
   if (id && !existing && !justCreated) {
-    return <div className="panel panel-pad stack gap-12"><p>This publication no longer exists.</p><Link to="/admin/publications">Back to publications</Link></div>;
+    return <div className="panel panel-pad stack gap-12"><p>This blog no longer exists.</p><Link to="/admin/blogs">Back to blogs</Link></div>;
   }
 
   const pickCover = (file) => {
@@ -96,7 +96,7 @@ export default function Editor() {
     const newId = savePublication(next);
     setDoc({ ...next, id: newId });
     setFlash(mode === 'draft' ? 'Draft saved' : next.status === 'Scheduled' ? 'Scheduled' : 'Published');
-    if (!id) { setJustCreated(true); navigate(`/admin/publications/${newId}`, { replace: true }); }
+    if (!id) { setJustCreated(true); navigate(`/admin/blogs/${newId}`, { replace: true }); }
   };
 
   const dateValue = doc.date ? doc.date.slice(0, 10) : '';
@@ -104,7 +104,7 @@ export default function Editor() {
 
   return (
     <>
-      <AdminHeader title={existing ? 'Edit publication' : 'New publication'} subtitle="Write an article, newsletter, news item or IP alert">
+      <AdminHeader title={existing ? 'Edit blog' : 'New blog'} subtitle="Write an article, newsletter, news item or IP alert">
         {existing && <StatusBadge s={doc.status} />}
         <button type="button" className="btn btn-outline btn-sm" onClick={() => setPreview(true)}>Preview</button>
         <button type="button" className="btn btn-outline btn-sm" onClick={() => save('draft')}>Save draft</button>
@@ -143,7 +143,7 @@ export default function Editor() {
           <label className="field">
             <span className="sr">Title</span>
             <input value={hi ? doc.titleHi : doc.title} onChange={(e) => set(hi ? { titleHi: e.target.value } : { title: e.target.value })} lang={lang}
-              placeholder={hi ? 'हिन्दी शीर्षक' : 'Publication title'}
+              placeholder={hi ? 'हिन्दी शीर्षक' : 'Blog title'}
               style={{ border: 0, borderBottom: '1px solid var(--line)', padding: '8px 0', fontFamily: 'var(--display)', fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, outline: 'none', width: '100%' }} />
           </label>
 

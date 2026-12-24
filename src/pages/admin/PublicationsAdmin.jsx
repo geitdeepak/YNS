@@ -13,7 +13,7 @@ const text = (html = '') => html.replace(/<[^>]+>/g, ' ').trim();
 const placeholderBody = (html) => !text(html) || isPlaceholder(html) || /^\[[^\]]*\]$/.test(text(html).split(/\s{2,}/)[0]);
 export const isLive = (p) => p.status === 'Published' || (p.status === 'Scheduled' && p.date && new Date(p.date) <= new Date());
 
-/* What still stops a publication from looking finished on the website. */
+/* What still stops a blog from looking finished on the website. */
 export function problems(p) {
   const out = [];
   if (!p.title?.trim() || /^\[.*\]$/.test(p.title.trim())) out.push('Title');
@@ -78,17 +78,17 @@ export default function PublicationsAdmin() {
   const duplicate = (p) => {
     const id = savePublication({ ...p, id: undefined, title: `Copy of ${p.title}`, status: 'Draft', date: '', updatedAt: undefined });
     setFlash('Copied as a draft');
-    navigate(`/admin/publications/${id}`);
+    navigate(`/admin/blogs/${id}`);
   };
   const remove = (p) => {
-    if (window.confirm(`Delete “${p.title}”? ${isLive(p) ? 'It will disappear from the website. ' : ''}This cannot be undone.`)) { deletePublication(p.id); setFlash('Publication deleted'); }
+    if (window.confirm(`Delete “${p.title}”? ${isLive(p) ? 'It will disappear from the website. ' : ''}This cannot be undone.`)) { deletePublication(p.id); setFlash('Blog deleted'); }
   };
   const filtersOn = view !== 'All' || type !== 'All' || q.trim();
 
   return (
     <>
-      <AdminHeader title="Publications" subtitle="Articles, newsletters, news items and IP alerts">
-        <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New publication</Link>
+      <AdminHeader title="Blogs" subtitle="Articles, newsletters, news items and IP alerts">
+        <Link to="/admin/blogs/new" className="btn btn-navy btn-sm"><Icon name="plus" size={16} />New blog</Link>
       </AdminHeader>
 
       <div className={`insight${liveToFix.length || lastGap === null || lastGap > 30 ? '' : ' calm'}`}>
@@ -117,7 +117,7 @@ export default function PublicationsAdmin() {
       </div>
 
       <section className="panel" style={{ overflow: 'hidden' }}>
-        <div className="lead-tabs" role="tablist" aria-label="Publication status">
+        <div className="lead-tabs" role="tablist" aria-label="Blog status">
           {VIEWS.map(([k, label]) => (
             <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={(e) => { setView(k); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}>
               {label}<span className={`cnt${k === 'Fix' && count(k) ? ' hot' : ''}`}>{count(k)}</span>
@@ -126,7 +126,7 @@ export default function PublicationsAdmin() {
         </div>
         <div className="lead-filters">
           <label className="search-pill" style={{ flex: '1 1 220px' }}>
-            <Icon name="search" size={16} /><span className="sr">Search publications</span>
+            <Icon name="search" size={16} /><span className="sr">Search blogs</span>
             <input placeholder="Search title, summary, topic or author" value={q} onChange={(e) => setQ(e.target.value)} style={{ fontSize: 14, padding: '10px 0' }} />
           </label>
           <select className="input input-sm" value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
@@ -140,17 +140,17 @@ export default function PublicationsAdmin() {
         <ul className="pub-list">
           {rows.length === 0 && (
             <li className="pub-empty">
-              <span className="muted">{publications.length ? 'Nothing matches these filters.' : 'No publications yet.'}</span>
+              <span className="muted">{publications.length ? 'Nothing matches these filters.' : 'No blogs yet.'}</span>
               {filtersOn
                 ? <button type="button" className="btn btn-outline btn-sm" onClick={() => { setView('All'); setType('All'); setQ(''); }}>Clear filters</button>
-                : <Link to="/admin/publications/new" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />Write the first one</Link>}
+                : <Link to="/admin/blogs/new" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />Write the first one</Link>}
             </li>
           )}
           {rows.map((p) => {
             const issues = problems(p);
             return (
               <li key={p.id} className={`pub-row${menu === p.id ? ' menu-open' : ''}`}>
-                <Link to={`/admin/publications/${p.id}`} className="pub-row-main">
+                <Link to={`/admin/blogs/${p.id}`} className="pub-row-main">
                   <span className="pub-row-thumb" style={{ backgroundImage: `url(${coverFor(p)})` }} aria-hidden="true" />
                   <span className="stack grow" style={{ gap: 4, minWidth: 0 }}>
                     <span className="row wrap gap-6 pub-row-meta">
@@ -176,16 +176,16 @@ export default function PublicationsAdmin() {
                     <button type="button" className="icon-btn pub-act" aria-haspopup="menu" aria-expanded={menu === p.id} aria-label={`More actions for ${p.title}`} onClick={() => setMenu(menu === p.id ? null : p.id)}>⋯</button>
                     {menu === p.id && (
                       <span className="pub-menu-list" role="menu">
-                        <Link role="menuitem" to={`/admin/publications/${p.id}`}><Icon name="edit" size={15} />Edit</Link>
-                        {isLive(p) && <a role="menuitem" href={`/publications/${p.id}`} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} />View on website</a>}
+                        <Link role="menuitem" to={`/admin/blogs/${p.id}`}><Icon name="edit" size={15} />Edit</Link>
+                        {isLive(p) && <a role="menuitem" href={`/blogs/${p.id}`} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} />View on website</a>}
                         <button role="menuitem" type="button" onClick={() => { setMenu(null); duplicate(p); }}><Icon name="doc" size={15} />Duplicate as draft</button>
                         <button role="menuitem" type="button" className="danger" onClick={() => { setMenu(null); remove(p); }}><Icon name="trash" size={15} />Delete</button>
                       </span>
                     )}
                   </span>
                   <span className="row gap-6 hide-sm">
-                    {isLive(p) && <a href={`/publications/${p.id}`} target="_blank" rel="noopener noreferrer" className="icon-btn pub-act" aria-label={`View ${p.title} on the website`} title="View on website"><Icon name="external" size={15} /></a>}
-                    <Link to={`/admin/publications/${p.id}`} className="icon-btn pub-act" aria-label={`Edit ${p.title}`} title="Edit"><Icon name="edit" size={15} /></Link>
+                    {isLive(p) && <a href={`/blogs/${p.id}`} target="_blank" rel="noopener noreferrer" className="icon-btn pub-act" aria-label={`View ${p.title} on the website`} title="View on website"><Icon name="external" size={15} /></a>}
+                    <Link to={`/admin/blogs/${p.id}`} className="icon-btn pub-act" aria-label={`Edit ${p.title}`} title="Edit"><Icon name="edit" size={15} /></Link>
                     <button type="button" className="icon-btn pub-act" onClick={() => duplicate(p)} aria-label={`Duplicate ${p.title}`} title="Duplicate as draft"><Icon name="doc" size={15} /></button>
                     <button type="button" className="icon-btn pub-act" style={{ color: 'var(--danger)' }} onClick={() => remove(p)} aria-label={`Delete ${p.title}`} title="Delete"><Icon name="trash" size={15} /></button>
                   </span>
@@ -194,7 +194,7 @@ export default function PublicationsAdmin() {
             );
           })}
         </ul>
-        <p className="muted lead-foot">{rows.length} of {publications.length} publications</p>
+        <p className="muted lead-foot">{rows.length} of {publications.length} blogs</p>
       </section>
       {flash}
     </>

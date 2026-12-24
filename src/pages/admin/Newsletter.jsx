@@ -118,7 +118,7 @@ export default function Newsletter() {
 
   const nextIssue = (c) => {
     const id = savePublication({ ...c, id: undefined, state: undefined, title: `Copy of ${c.title}`, status: 'Draft', date: '', updatedAt: undefined });
-    navigate(`/admin/publications/${id}`);
+    navigate(`/admin/blogs/${id}`);
   };
 
   return (
@@ -126,7 +126,7 @@ export default function Newsletter() {
       <AdminHeader title="Newsletter" subtitle="Campaigns and subscribers">
         <button type="button" className="btn btn-outline btn-sm export-btn" onClick={() => fileRef.current?.click()} aria-label="Import subscribers" title="Import subscribers (CSV or text file)"><Icon name="upload" size={15} /><span className="btn-label">Import</span></button>
         <input ref={fileRef} type="file" accept=".csv,.txt" hidden onChange={(e) => onImport(e.target.files[0])} />
-        <Link to="/admin/publications/new?type=Newsletter" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />New newsletter</Link>
+        <Link to="/admin/blogs/new?type=Newsletter" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />New newsletter</Link>
       </AdminHeader>
 
       <div className={`insight${!next || nextIssues.length ? '' : ' calm'}`}>
@@ -140,8 +140,8 @@ export default function Newsletter() {
           )}
         </p>
         {next
-          ? <Link to={`/admin/publications/${next.id}`} className="btn btn-white btn-sm">{nextIssues.length ? 'Finish it' : 'Open'}</Link>
-          : <Link to="/admin/publications/new?type=Newsletter" className="btn btn-white btn-sm">Write one</Link>}
+          ? <Link to={`/admin/blogs/${next.id}`} className="btn btn-white btn-sm">{nextIssues.length ? 'Finish it' : 'Open'}</Link>
+          : <Link to="/admin/blogs/new?type=Newsletter" className="btn btn-white btn-sm">Write one</Link>}
       </div>
 
       <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
@@ -182,13 +182,13 @@ export default function Newsletter() {
         <ul className="pub-list">
           {campRows.length === 0 && (
             <li className="pub-empty"><span className="muted">{campView === 'Upcoming' ? 'No newsletter is scheduled.' : 'Nothing here yet.'}</span>
-              <Link to="/admin/publications/new?type=Newsletter" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />New newsletter</Link></li>
+              <Link to="/admin/blogs/new?type=Newsletter" className="btn btn-navy btn-sm"><Icon name="plus" size={15} />New newsletter</Link></li>
           )}
           {campRows.map((c) => {
             const issues = problems(c);
             return (
               <li key={c.id} className="pub-row">
-                <Link to={`/admin/publications/${c.id}`} className="pub-row-main">
+                <Link to={`/admin/blogs/${c.id}`} className="pub-row-main">
                   <span className="pub-row-thumb" style={{ backgroundImage: `url(${coverFor(c)})` }} aria-hidden="true" />
                   <span className="stack grow" style={{ gap: 4, minWidth: 0 }}>
                     <span className="row wrap gap-6 pub-row-meta"><span className="badge badge-tint">{c.type}</span><span className="show-sm"><StatusBadge s={c.state === 'Sent' ? 'Sent' : c.state === 'Upcoming' ? 'Scheduled' : 'Draft'} /></span></span>
@@ -207,8 +207,8 @@ export default function Newsletter() {
                 <span className="pub-row-side">
                   <StatusBadge s={c.state === 'Sent' ? 'Sent' : c.state === 'Upcoming' ? 'Scheduled' : 'Draft'} />
                   <span className="row gap-6">
-                    {c.state === 'Sent' && <a href={`/publications/${c.id}`} target="_blank" rel="noopener noreferrer" className="icon-btn pub-act" title="View on website" aria-label={`View ${c.title} on the website`}><Icon name="external" size={15} /></a>}
-                    <Link to={`/admin/publications/${c.id}`} className="icon-btn pub-act" title="Edit" aria-label={`Edit ${c.title}`}><Icon name="edit" size={15} /></Link>
+                    {c.state === 'Sent' && <a href={`/blogs/${c.id}`} target="_blank" rel="noopener noreferrer" className="icon-btn pub-act" title="View on website" aria-label={`View ${c.title} on the website`}><Icon name="external" size={15} /></a>}
+                    <Link to={`/admin/blogs/${c.id}`} className="icon-btn pub-act" title="Edit" aria-label={`Edit ${c.title}`}><Icon name="edit" size={15} /></Link>
                     <button type="button" className="icon-btn pub-act" onClick={() => nextIssue(c)} title="Use as template for a new issue" aria-label={`Copy ${c.title} as a new issue`}><Icon name="doc" size={15} /></button>
                   </span>
                 </span>
@@ -254,7 +254,7 @@ export default function Newsletter() {
               {shown.length === 0 && (
                 <tr><td colSpan={5} style={{ padding: 24 }}>
                   <span className="stack gap-10" style={{ alignItems: 'flex-start' }}>
-                    <span className="muted">{subscribers.length ? 'No subscribers match.' : 'No subscribers yet. Sign-ups from the website footer, chatbot and publications page appear here.'}</span>
+                    <span className="muted">{subscribers.length ? 'No subscribers match.' : 'No subscribers yet. Sign-ups from the website footer, chatbot and blogs page appear here.'}</span>
                     {(q || src !== 'All' || subView !== 'All') && subscribers.length > 0 && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setQ(''); setSrc('All'); setSubView('All'); }}>Clear filters</button>}
                   </span>
                 </td></tr>

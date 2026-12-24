@@ -17,7 +17,7 @@ const isLive = (p) => p.status === 'Published' || (p.status === 'Scheduled' && p
 
 export function PubCard({ p }) {
   return (
-    <Link to={`/publications/${p.id}`} className="pub-card">
+    <Link to={`/blogs/${p.id}`} className="pub-card">
       <div className="cover" role="img" aria-label="" style={{ height: 180, backgroundImage: `url(${coverFor(p)})` }} />
       <div className="stack gap-10" style={{ padding: 22 }}>
         <span className="eyebrow" style={{ fontSize: 12, letterSpacing: '.06em' }}>{p.type}</span>
@@ -48,7 +48,7 @@ export default function Publications() {
 
   return (
     <>
-      <PageHero title={<>Insights &amp; <em className="serif">publications</em></>} eyebrow="Knowledge centre" art="/img/art-newsletter.svg" crumbs={[['Publications']]} lead="Articles, monthly newsletters, legal news and IP alerts from our lawyers." />
+      <PageHero title={<>Insights &amp; <em className="serif">blogs</em></>} eyebrow="Knowledge centre" art="/img/art-newsletter.svg" crumbs={[['Blogs']]} lead="Articles, monthly newsletters, legal news and IP alerts from our lawyers." />
       <section className="overlap" style={{ marginTop: -56 }}>
         <div className="container">
           <div className="float-panel row wrap gap-10" style={{ padding: 12, justifyContent: 'space-between' }}>
@@ -89,12 +89,12 @@ export function PublicationDetail() {
   const p = publications.find((x) => x.id === id);
   useSeo(p && isLive(p) ? {
     title: `${p.seoTitle || p.title} | Y&S Legal`,
-    description: p.seoDescription || p.summary || PAGE_SEO['/publications'].description,
-    path: `/publications/${p.id}`,
+    description: p.seoDescription || p.summary || PAGE_SEO['/blogs'].description,
+    path: `/blogs/${p.id}`,
     type: 'article',
     noindex: isPlaceholder(p.body),
     image: p.cover || undefined,
-    jsonLd: [articleSchema(p), breadcrumbSchema([['Home', '/'], ['Publications', '/publications'], [p.title, `/publications/${p.id}`]])],
+    jsonLd: [articleSchema(p), breadcrumbSchema([['Home', '/'], ['Blogs', '/blogs'], [p.title, `/blogs/${p.id}`]])],
   } : {});
   if (!p || !isLive(p)) return <NotFound />;
 
@@ -105,7 +105,7 @@ export function PublicationDetail() {
 
   return (
     <>
-      <PageHero title={title} crumbs={[['Publications', '/publications'], [p.type]]}>
+      <PageHero title={title} crumbs={[['Blogs', '/blogs'], [p.type]]}>
         <p style={{ color: 'rgba(255,255,255,.8)', fontSize: 15 }}>{[p.date && formatDate(p.date), p.author, `${readingTime(body)} min read`].filter(Boolean).join(' · ')}</p>
       </PageHero>
       <article className="container" style={{ maxWidth: 860, paddingTop: 56, paddingBottom: 64 }}>
@@ -113,10 +113,10 @@ export function PublicationDetail() {
         {p.summary && <p style={{ fontSize: 19, lineHeight: 1.6, marginBottom: 24 }}>{p.summary}</p>}
         <div className="prose" dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }} />
         {p.topics?.length > 0 && <div className="row wrap gap-6" style={{ marginTop: 32 }}>{p.topics.map((tp) => <span key={tp} className="badge badge-tint">{tp}</span>)}</div>}
-        <p className="note" style={{ marginTop: 32 }}>This publication is general information only and is not legal advice. Please speak to a lawyer about your situation.</p>
+        <p className="note" style={{ marginTop: 32 }}>This blog is general information only and is not legal advice. Please speak to a lawyer about your situation.</p>
         <div className="card stack gap-12" style={{ padding: 24, marginTop: 32 }}>
           <h2 style={{ fontSize: 22 }}>Get the monthly newsletter</h2>
-          <SubscribeForm from="Publications page" dark={false} />
+          <SubscribeForm from="Blogs page" dark={false} />
         </div>
       </article>
       {related.length > 0 && (
