@@ -1777,3 +1777,41 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .exp-field .pick-chips button:first-child { grid-column: 1 / -1; }
   .apply-form .consent-box .check { font-size: 13px; }
 }
+
+/* Newsletter sign-up (footer = dark, blog posts = light) */
+.sub-form.dark, .sub-form.light { display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 6px 6px 16px; transition: border-color 0.15s, box-shadow 0.15s; }
+.sub-form.dark { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
+.sub-form.light { background: #fff; border: 1px solid var(--line-2); }
+.sub-form.dark:focus-within { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.2); }
+.sub-form.light:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+.sub-form.dark.bad { border-color: #fca5a5; box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.18); }
+.sub-form.light.bad { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.1); }
+.sub-form .sub-ic { display: inline-flex; flex: 0 0 auto; opacity: 0.6; }
+.sub-form.dark .sub-ic { color: #fff; }
+.sub-form.light .sub-ic { color: var(--navy); }
+.sub-form.dark input, .sub-form.light input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 15px; padding: 8px 4px; }
+.sub-form.dark input { color: #fff; }
+.sub-form.dark input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.sub-form .btn { flex: 0 0 auto; }
+.sub-err { font-size: 13px; margin: 0; }
+.sub-err.dark { color: #fca5a5; }
+.sub-err.light { color: var(--danger); }
+.sub-done { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: 18px; }
+.sub-done.dark { background: rgba(125, 211, 252, 0.12); border: 1px solid rgba(125, 211, 252, 0.35); color: #fff; }
+.sub-done.light { background: var(--ok-bg); color: var(--ink); }
+.sub-done-ic { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 999px; display: grid; place-items: center; }
+.sub-done.dark .sub-done-ic { background: var(--sky); color: var(--ink); }
+.sub-done.light .sub-done-ic { background: var(--ok); color: #fff; }
+.sub-done b { font-size: 15px; }
+.sub-done-mail { font-size: 13px; opacity: 0.85; overflow-wrap: anywhere; }
+.sub-done .sub-again { font-size: 13px; justify-self: end; }
+.sub-done.dark .sub-again { color: var(--sky); }
+@media (max-width: 700px) {
+  /* Phones: full-width email box (long addresses stay visible) with the button below */
+  .sub-form.dark, .sub-form.light { flex-wrap: wrap; border-radius: 18px; padding: 6px; gap: 6px; }
+  .sub-form .sub-ic { padding-left: 10px; }
+  .sub-form.dark input, .sub-form.light input { font-size: 16px; padding: 12px 6px; flex: 1 1 calc(100% - 40px); }
+  .sub-form .btn { flex: 1 1 100%; justify-content: center; padding-top: 13px; padding-bottom: 13px; border-radius: 13px; }
+  .sub-done { grid-template-columns: 34px minmax(0, 1fr); align-items: start; }
+  .sub-done .sub-again { grid-column: 2; justify-self: start; }
+}

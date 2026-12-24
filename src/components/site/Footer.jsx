@@ -10,24 +10,41 @@ import { FIRM } from '../../data/content';
 export function SubscribeForm({ from = 'Website footer', dark = true }) {
   const { subscribe } = useData();
   const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState(null);
+  const [bad, setBad] = useState('');
+  const [done, setDone] = useState(null);
+  const id = `sub-${from.replace(/\W+/g, '-').toLowerCase()}`;
   const submit = (e) => {
     e.preventDefault();
-    if (!isEmail(email)) return setMsg({ ok: false, text: 'Please enter a valid email address.' });
+    if (!email.trim()) { setBad('Please enter your email address.'); e.currentTarget.querySelector('input')?.focus(); return; }
+    if (!isEmail(email)) { setBad('That doesn’t look like a full email address — please check it.'); e.currentTarget.querySelector('input')?.focus(); return; }
     const r = subscribe(email, from);
-    setMsg({ ok: true, text: r === 'exists' ? 'You are already subscribed.' : 'Subscribed. Watch your inbox for the next issue.' });
-    setEmail('');
+    setDone({ email: email.trim().toLowerCase(), already: r === 'exists' });
+    setEmail(''); setBad('');
   };
+  const tone = dark ? 'dark' : 'light';
   return (
-    <div className="stack gap-8">
-      <form onSubmit={submit} noValidate style={dark ? undefined : { display: 'flex', gap: 8, border: '1px solid var(--line-2)', borderRadius: 999, padding: 6 }}>
-        <label htmlFor={`sub-${from}`} className="sr">Email address</label>
-        <input id={`sub-${from}`} type="email" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)}
-          style={dark ? undefined : { flex: 1, border: 0, outline: 'none', padding: '0 14px', minWidth: 0 }} />
-        <button type="submit" className={dark ? 'btn btn-white btn-sm' : 'btn btn-navy btn-sm'}>Subscribe</button>
-      </form>
-      {msg && <p role="status" style={{ fontSize: 13, color: msg.ok ? (dark ? 'var(--sky)' : 'var(--ok)') : (dark ? '#fca5a5' : 'var(--danger)') }}>{msg.text}</p>}
-      <p style={{ fontSize: 12, opacity: 0.75 }}>You can unsubscribe any time. See our <Link to="/legal/privacy" style={{ textDecoration: 'underline' }}>Privacy Notice</Link>.</p>
+    <div className={`stack gap-8 sub-wrap ${tone}`}>
+      {done ? (
+        <div className={`sub-done ${tone}`} role="status">
+          <span className="sub-done-ic"><Icon name="check" size={18} /></span>
+          <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+            <b>{done.already ? 'You’re already subscribed' : 'You’re subscribed'}</b>
+            <span className="sub-done-mail">{done.already ? `${done.email} is already on the list.` : `The next issue goes to ${done.email}.`}</span>
+          </span>
+          <button type="button" className="link-btn sub-again" onClick={() => setDone(null)}>Use another email</button>
+        </div>
+      ) : (
+        <form onSubmit={submit} noValidate className={`sub-form ${tone}${bad ? ' bad' : ''}`}>
+          <label htmlFor={id} className="sr">Email address</label>
+          <span className="sub-ic" aria-hidden="true"><Icon name="mail" size={17} /></span>
+          <input id={id} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
+            placeholder="Your email address" value={email} aria-invalid={!!bad} aria-describedby={bad ? `${id}-err` : undefined}
+            onChange={(e) => { setEmail(e.target.value); if (bad) setBad(''); }} />
+          <button type="submit" className={dark ? 'btn btn-white btn-sm' : 'btn btn-navy btn-sm'}>Subscribe</button>
+        </form>
+      )}
+      {bad && <p id={`${id}-err`} role="alert" className={`sub-err ${tone}`}>{bad}</p>}
+      <p style={{ fontSize: 12, opacity: 0.75 }}>Monthly, no spam. Unsubscribe any time. See our <Link to="/legal/privacy" style={{ textDecoration: 'underline' }}>Privacy Notice</Link>.</p>
     </div>
   );
 }
