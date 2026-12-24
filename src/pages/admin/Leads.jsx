@@ -7,7 +7,7 @@ import { LEAD_STATUSES, StatusBadge, useFlash } from './common';
 import { useData } from '../../state/DataContext';
 import { useAuth } from '../../state/AuthContext';
 import { SERVICE_OPTIONS } from '../../data/content';
-import { downloadCsv, formatDate, initials, isPhone, telHref, timeAgo, waHref } from '../../lib/utils';
+import { downloadCsv, formatDate, initials, isEmail, isPhone, telHref, timeAgo, waHref } from '../../lib/utils';
 
 const DAY = 86400000;
 const SOURCES = ['Website form', 'Chatbot', 'WhatsApp', 'Phone call', 'Walk-in', 'Newsletter', 'Data rights form'];
@@ -27,7 +27,30 @@ function ago(iso) {
   return `${d} day${d > 1 ? 's' : ''}`;
 }
 
-const pickFields = (l) => ({ assignee: l.assignee || '', st: l.st, note: l.note || '', followUp: l.followUp || '' });
+const pickFields = (l) => ({ assignee: l.assignee || '', st: l.st, note: l.note || '', followUp: l.followUp || '', e: l.e || '' });
+
+/* A ready-to-edit reply: a first reply for new enquiries, a follow-up after that. */
+function mailHref(lead, { signer = '', phone = '' } = {}) {
+  if (!lead.e) return undefined;
+  const first = (lead.n || '').split(' ')[0] || 'there';
+  const fresh = lead.st === 'New';
+  const what = lead.s && lead.s !== 'Something else' ? `${lead.s} enquiry` : 'enquiry';
+  const subject = fresh ? `Your ${what} — Y&S Legal` : `Following up: your ${what} — Y&S Legal`;
+  const body = [
+    `Dear ${first},`,
+    '',
+    fresh ? `Thank you for contacting Y&S Legal about your ${what}.` : `I am following up on your ${what} with Y&S Legal.`,
+    '',
+    '',
+    '',
+    phone ? `If it is easier, you can also call or WhatsApp us on ${phone}.` : '',
+    '',
+    'Regards,',
+    signer,
+    'Y&S Legal',
+  ].join('\n');
+  return `mailto:${lead.e}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 /* Human-readable list of what changed, for the activity timeline. */
 function describeChanges(before, after) {
@@ -36,14 +59,16 @@ function describeChanges(before, after) {
   if (before.assignee !== after.assignee) out.push(after.assignee ? `Assigned to ${after.assignee}` : 'Unassigned');
   if (before.followUp !== after.followUp) out.push(after.followUp ? `Follow-up set for ${formatDate(after.followUp)}` : 'Follow-up removed');
   if (before.note !== after.note) out.push(after.note ? 'Internal note updated' : 'Internal note cleared');
+  if ((before.e || '') !== (after.e || '')) out.push(after.e ? (before.e ? `Email changed to ${after.e}` : `Email added: ${after.e}`) : 'Email removed');
   return out;
 }
 
-function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, onNext, position }) {
+function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, onNext, position, mailOpts }) {
   const [draft, setDraft] = useState(() => pickFields(lead));
   const [copied, setCopied] = useState(false);
   useEffect(() => { setDraft(pickFields(lead)); setCopied(false); }, [lead]);
   const dirty = Object.entries(pickFields(lead)).some(([k, v]) => draft[k] !== v);
+  const emailBad = draft.e.trim() && !isEmail(draft.e);
 
   // Lock page scroll while the full-screen sheet is open on phones.
   useEffect(() => {
@@ -94,7 +119,9 @@ function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, o
       <div className="g3" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
         <a href={lead.p ? telHref(lead.p) : undefined} aria-disabled={!lead.p} className="btn btn-navy btn-sm" style={!lead.p ? { opacity: 0.5, pointerEvents: 'none' } : undefined}><Icon name="phone" size={15} />Call</a>
         <a href={lead.p ? waHref(lead.p, `Hello ${lead.n}, this is Y&S Legal about your ${lead.s} enquiry.`) : undefined} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" style={!lead.p ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>WhatsApp</a>
-        <a href={lead.e ? `mailto:${lead.e}?subject=${encodeURIComponent(`Your ${lead.s} enquiry — Y&S Legal`)}` : undefined} className="btn btn-outline btn-sm" style={!lead.e ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>Email</a>
+        {lead.e
+          ? <a href={mailHref(lead, mailOpts)} className="btn btn-outline btn-sm"><Icon name="mail" size={15} />Email</a>
+          : <button type="button" className="btn btn-outline btn-sm" onClick={() => document.getElementById('lead-email-input')?.focus()} title="No email yet — add one below"><Icon name="mail" size={15} />Add email</button>}
       </div>
 
       <div className="stack gap-6">
@@ -117,11 +144,15 @@ function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, o
           <input type="date" className="input input-sm" value={draft.followUp} onChange={(e) => setDraft({ ...draft, followUp: e.target.value })} />
         </label>
       </div>
+      <label className="field"><span>Email</span>
+        <input id="lead-email-input" type="email" inputMode="email" autoCapitalize="off" spellCheck={false} className="input input-sm" placeholder={lead.e ? '' : 'Not given yet — add it after a call'} value={draft.e} onChange={(e) => setDraft({ ...draft, e: e.target.value })} aria-invalid={!!emailBad} />
+        {emailBad && <span className="error-text">Please check the email address.</span>}
+      </label>
       <label className="field"><span>Internal note</span>
         <textarea className="input input-sm" rows={3} placeholder="Visible to the firm only" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
       </label>
       <div className={`detail-save${dirty ? ' dirty' : ''}`}>
-        <button type="button" className="btn btn-primary" disabled={!dirty} onClick={() => onSave(draft)}>Save changes</button>
+        <button type="button" className="btn btn-primary" disabled={!dirty || !!emailBad} onClick={() => onSave({ ...draft, e: draft.e.trim().toLowerCase() })}>Save changes</button>
       </div>
 
       <div className="stack gap-8">
@@ -133,6 +164,20 @@ function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, o
       </div>
       <button type="button" className="btn btn-danger btn-sm" onClick={onDelete}><Icon name="trash" size={15} />Erase lead (DPDP request)</button>
     </aside>
+  );
+}
+
+/* Call, WhatsApp and Email buttons for a lead. With no email on file, the Email button opens the lead to add one. */
+function LeadActions({ l, mailOpts, onAddEmail, row = false }) {
+  const stop = (e) => e.stopPropagation();
+  return (
+    <span className={`lead-item-acts${row ? ' lead-row-acts' : ''}`} onClick={stop}>
+      {l.p && <a href={telHref(l.p)} className="icon-btn" aria-label={`Call ${l.n}`} title={`Call ${l.p}`}><Icon name="phone" size={16} /></a>}
+      {l.p && <a href={waHref(l.p, `Hello ${l.n}, this is Y&S Legal about your ${l.s} enquiry.`)} target="_blank" rel="noopener noreferrer" className="icon-btn wa" aria-label={`WhatsApp ${l.n}`} title="WhatsApp"><Icon name="whatsapp" size={16} /></a>}
+      {l.e
+        ? <a href={mailHref(l, mailOpts)} className="icon-btn mail" aria-label={`Email ${l.n}`} title={`Email ${l.e}`}><Icon name="mail" size={16} /></a>
+        : <button type="button" className="icon-btn mail none" aria-label={`Add an email for ${l.n}`} title="No email yet — click to add one" onClick={() => onAddEmail(l.id)}><Icon name="mail" size={16} /></button>}
+    </span>
   );
 }
 
@@ -170,7 +215,7 @@ function AddLeadForm({ lawyers, onAdd, onCancel }) {
 
 export default function Leads() {
   const { leads: allLeads, settings, addLead, updateLead, deleteLead } = useData();
-  const { scopeLeads, leadScope } = useAuth();
+  const { scopeLeads, leadScope, user } = useAuth();
   // Lawyers with "only their leads" see just the enquiries assigned to them.
   const leads = useMemo(() => scopeLeads(allLeads), [allLeads, scopeLeads]);
   const [params, setParams] = useSearchParams();
@@ -191,7 +236,7 @@ export default function Leads() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const cards = narrow || listW < 760;
+  const cards = narrow || listW < 900;
   const [showFilters, setShowFilters] = useState(false);
   const [flash, setFlash] = useFlash();
 
@@ -240,6 +285,9 @@ export default function Leads() {
     return () => document.removeEventListener('keydown', onKey);
   }, [idx, rows, pick]);
 
+  const mailOpts = { signer: user?.name || '', phone: settings.phone };
+  // No email on file: open the lead and put the cursor in its Email box.
+  const addEmail = (id) => { pick(id); setTimeout(() => document.getElementById('lead-email-input')?.focus(), 80); };
   const save = (d) => {
     const changes = describeChanges(pickFields(sel), { ...pickFields(sel), ...d });
     const at = new Date().toISOString();
@@ -343,22 +391,17 @@ export default function Leads() {
                       </span>
                     </span>
                   </button>
-                  {l.p && (
-                    <span className="lead-item-acts">
-                      <a href={telHref(l.p)} className="icon-btn" aria-label={`Call ${l.n}`}><Icon name="phone" size={16} /></a>
-                      <a href={waHref(l.p, `Hello ${l.n}, this is Y&S Legal about your ${l.s} enquiry.`)} target="_blank" rel="noopener noreferrer" className="icon-btn wa" aria-label={`WhatsApp ${l.n}`}><Icon name="whatsapp" size={16} /></a>
-                    </span>
-                  )}
+                  <LeadActions l={l} mailOpts={mailOpts} onAddEmail={addEmail} />
                 </li>
               ))}
             </ul>
           ) : (
           <div className="table-wrap">
             <table className="table table-compact rtable">
-              <thead><tr><th>Lead</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th></tr></thead>
+              <thead><tr><th>Lead</th><th>Service</th><th>Source</th><th>Received</th><th>Status</th><th><span className="sr">Contact</span></th></tr></thead>
               <tbody>
                 {rows.length === 0 && (
-                  <tr><td colSpan={5} style={{ padding: 28 }}>
+                  <tr><td colSpan={6} style={{ padding: 28 }}>
                     <span className="stack gap-10" style={{ alignItems: 'flex-start' }}>
                       <span className="muted">{leads.length ? 'No leads match these filters.' : 'No leads yet. Enquiries from the website, chatbot and WhatsApp appear here.'}</span>
                       {filtersOn && <button type="button" className="btn btn-outline btn-sm" onClick={reset}>Clear filters</button>}
@@ -386,6 +429,7 @@ export default function Leads() {
                       {l.assignee && <span className="assignee" title={`Assigned to ${l.assignee}`}>{initials(l.assignee.replace(/^(Adv\.|Advocate|Ms\.|Mr\.)\s+/, ''))}</span>}
                     </td>
                     <td className="c-end"><StatusBadge s={l.st} /></td>
+                    <td className="c-acts"><LeadActions l={l} mailOpts={mailOpts} onAddEmail={addEmail} row /></td>
                   </tr>
                 ))}
               </tbody>
@@ -396,7 +440,7 @@ export default function Leads() {
         </section>
         <div style={{ display: 'contents' }}>
           {sel ? (
-            <LeadDetail lead={sel} lawyers={settings.lawyers} sheet={sheet} onClose={closeSheet} onSave={save}
+            <LeadDetail lead={sel} lawyers={settings.lawyers} sheet={sheet} onClose={closeSheet} onSave={save} mailOpts={mailOpts}
               position={idx >= 0 ? `${idx + 1} of ${rows.length}` : ''}
               onPrev={idx > 0 ? () => pick(rows[idx - 1].id, false) : null}
               onNext={idx >= 0 && idx < rows.length - 1 ? () => pick(rows[idx + 1].id, false) : null}

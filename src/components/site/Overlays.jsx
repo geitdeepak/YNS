@@ -5,7 +5,7 @@ import Logo from '../Logo';
 import ChatPanel from '../ChatPanel';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
-import { isPhone, telHref, waHref } from '../../lib/utils';
+import { isEmail, isPhone, telHref, waHref } from '../../lib/utils';
 import { SERVICE_OPTIONS } from '../../data/content';
 
 /* Bar Council of India rules: advocates may not solicit work, so visitors confirm they came of their own accord. */
@@ -132,7 +132,7 @@ export function EnquiryPopup() {
   const { settings, addLead } = useData();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: '', phone: '', service: '', consent: false });
+  const [f, setF] = useState({ name: '', phone: '', email: '', service: '', consent: false });
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
 
@@ -163,9 +163,10 @@ export function EnquiryPopup() {
     e.preventDefault();
     if (!f.name.trim()) return setErr('Please enter your name.');
     if (!isPhone(f.phone)) return setErr('Please enter a valid phone number.');
+    if (f.email.trim() && !isEmail(f.email)) return setErr('Please check your email address, or leave it empty.');
     if (!f.service) return setErr('Please choose a service area.');
     if (!f.consent) return setErr('Please give consent so we can contact you.');
-    addLead({ n: f.name.trim(), p: f.phone.trim(), s: f.service, src: 'Website form', m: 'Enquiry from the “Tell us what you need” pop-up.' });
+    addLead({ n: f.name.trim(), p: f.phone.trim(), e: f.email.trim().toLowerCase(), s: f.service, src: 'Website form', m: 'Enquiry from the “Tell us what you need” pop-up.' });
     enquiryDoneThisLoad = true;
     setErr(''); setSent(true);
   };
@@ -192,6 +193,7 @@ export function EnquiryPopup() {
             </div>
             <label className="field"><span>Your name</span><input className="input input-sm" autoComplete="name" autoFocus placeholder="Enter your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
             <label className="field"><span>Phone number</span><input className="input input-sm" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+            <label className="field"><span>Email <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></span><input className="input input-sm" type="email" inputMode="email" autoCapitalize="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
             <label className="field"><span>What kind of service do you need?</span>
               <select className="input input-sm" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>
                 <option value="">Choose a service area</option>

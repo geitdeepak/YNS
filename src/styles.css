@@ -530,7 +530,7 @@ details.faq p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(
     order: 2; font-size: 13px; color: var(--muted); min-width: 0 !important; white-space: normal; }
   .rtable td.c-main { order: 0; flex: 1 1 0; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
   .rtable td.c-end { order: 0; flex: 0 0 auto; }
-  .rtable td.c-act { order: 3; margin-left: auto; }
+  .rtable td.c-act, .rtable td.c-acts { order: 3; margin-left: auto; }
   .rtable td.c-meta + td.c-meta::before { content: '·'; margin-right: 10px; }
   .rtable td.c-indent { margin-left: 44px; }
   .rtable td.c-meta .badge-tint { background: none; padding: 0; color: inherit; font-weight: 400; font-size: 13px; }
@@ -1649,3 +1649,11 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
 .lead-items-wide .lead-item.selected { background: var(--tint); box-shadow: inset 3px 0 0 var(--navy); }
 .lead-items-wide .lead-item.selected .avatar-sm { background: var(--navy); color: #fff; }
 .lead-items-wide .lead-item-main { cursor: pointer; }
+.lead-item-acts .icon-btn.mail { background: var(--tint); color: var(--navy); border: 0; }
+.lead-item-acts .icon-btn.mail.none { background: #fff; color: var(--muted); border: 1px dashed var(--line-2); }
+.lead-item-acts .icon-btn.mail.none:hover { color: var(--navy); border-color: var(--navy); }
+.lead-row-acts { flex-direction: row; gap: 6px; }
+.lead-row-acts .icon-btn { width: 32px; height: 32px; flex: 0 0 32px; }
+.table-compact td.c-acts { padding-left: 4px; width: 1%; }
+
+.btn svg { flex-shrink: 0; }

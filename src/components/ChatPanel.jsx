@@ -4,7 +4,7 @@ import Icon from './Icon';
 import { useData } from '../state/DataContext';
 import { useUI } from '../state/UIContext';
 import { BOT_TEXT, detectInfo, detectIntent, wantsLawyer } from '../lib/chatbot';
-import { isPhone, waHref } from '../lib/utils';
+import { isEmail, isPhone, waHref } from '../lib/utils';
 
 /*
  * The assistant. Used inline on the home page, as a floating popover, and full screen at /assistant.
@@ -24,7 +24,7 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
   const [intent, setIntent] = useState(null);
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState('');
-  const [form, setForm] = useState({ name: '', phone: '', consent: false });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', consent: false });
   const [formErr, setFormErr] = useState('');
   const bodyRef = useRef(null);
   const seeded = useRef(false);
@@ -86,9 +86,10 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
     e.preventDefault();
     if (!form.name.trim()) return setFormErr('Please enter your name.');
     if (!isPhone(form.phone)) return setFormErr('Please enter a valid mobile number.');
+    if (form.email.trim() && !isEmail(form.email)) return setFormErr('Please check your email address, or leave it empty.');
     if (!form.consent) return setFormErr('Please agree to the Privacy Notice so we can call you.');
     setFormErr('');
-    addLead({ n: form.name.trim(), p: form.phone.trim(), s: intent?.service || 'Something else', src: 'Chatbot', m: userText() || 'Requested a call back from the assistant.' });
+    addLead({ n: form.name.trim(), p: form.phone.trim(), e: form.email.trim().toLowerCase(), s: intent?.service || 'Something else', src: 'Chatbot', m: userText() || 'Requested a call back from the assistant.' });
     setStage('done');
     botSay([B.done(form.name.trim().split(' ')[0])]);
   };
@@ -137,6 +138,7 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
             <div className="row gap-8 wrap">
               <input className="input input-sm grow" style={{ flexBasis: 140 }} aria-label="Your name" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               <input className="input input-sm grow" style={{ flexBasis: 140 }} aria-label="Mobile number" placeholder="Mobile number" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <input className="input input-sm grow" style={{ flexBasis: '100%' }} type="email" inputMode="email" autoCapitalize="off" spellCheck={false} autoComplete="email" aria-label="Email (optional)" placeholder="Email (optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
             <label className="check" style={{ fontSize: 12 }}>
               <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />

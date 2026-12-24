@@ -31,13 +31,13 @@ export const SEED = {
     lawyers: ['Adv. Mohammad Yunus', 'Ms. Shabnam Perween'],
   },
   leads: [
-    { n: 'Sample lead 1', p: '+91 98XXX XXX01', e: '', s: 'Trademark', src: 'Chatbot', at: iso(0.1), st: 'New', m: 'Someone is using my brand name online. My mark is registered.' },
+    { n: 'Sample lead 1', p: '+91 98XXX XXX01', e: 'sample.lead1@example.com', s: 'Trademark', src: 'Chatbot', at: iso(0.1), st: 'New', m: 'Someone is using my brand name online. My mark is registered.' },
     { n: 'Sample lead 2', p: '+91 98XXX XXX02', e: '', s: 'Patent', src: 'Website form', at: iso(0.2), st: 'New', m: 'I have a new device design and want to know if I can patent it.' },
-    { n: 'Sample lead 3', p: '+91 98XXX XXX03', e: '', s: 'Company / Corporate', src: 'WhatsApp', at: iso(1), st: 'Contacted', m: 'Want to register a private limited company.', followUp: ymd(0) },
-    { n: 'Sample lead 4', p: '+91 98XXX XXX04', e: '', s: 'Copyright / Design', src: 'Website form', at: iso(1.2), st: 'Contacted', m: 'Need copyright registration for software.' },
+    { n: 'Sample lead 3', p: '+91 98XXX XXX03', e: 'sample.lead3@example.com', s: 'Company / Corporate', src: 'WhatsApp', at: iso(1), st: 'Contacted', m: 'Want to register a private limited company.', followUp: ymd(0) },
+    { n: 'Sample lead 4', p: '+91 98XXX XXX04', e: 'sample.lead4@example.com', s: 'Copyright / Design', src: 'Website form', at: iso(1.2), st: 'Contacted', m: 'Need copyright registration for software.' },
     { n: 'Sample lead 5', p: '+91 98XXX XXX05', e: '', s: 'Trademark', src: 'Chatbot', at: iso(4), st: 'Converted', m: 'Register the name of my bakery.' },
     { n: 'Sample lead 6', p: '+91 98XXX XXX06', e: '', s: 'Property / RERA', src: 'Website form', at: iso(9), st: 'Closed', m: 'Builder has delayed possession of my flat.' },
-    { n: 'Sample lead 7', p: '+91 98XXX XXX07', e: '', s: 'Contracts', src: 'Newsletter', at: iso(12), st: 'Contacted', m: 'Need a vendor agreement reviewed.', followUp: ymd(2) },
+    { n: 'Sample lead 7', p: '+91 98XXX XXX07', e: 'sample.lead7@example.com', s: 'Contracts', src: 'Newsletter', at: iso(12), st: 'Contacted', m: 'Need a vendor agreement reviewed.', followUp: ymd(2) },
   ].map((l, i) => ({ id: `lead-${i + 1}`, assignee: i % 2 ? 'Ms. Shabnam Perween' : 'Adv. Mohammad Yunus', note: '', ...l })),
   // Careers: openings shown on /careers (manage them in Admin → Careers) and applications received.
   jobs: [
