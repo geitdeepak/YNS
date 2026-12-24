@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from '../Icon';
+import Logo from '../Logo';
 import ChatPanel from '../ChatPanel';
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
@@ -170,13 +171,7 @@ export function EnquiryPopup() {
     <div className="modal-backdrop enquiry-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
       <section className="modal enquiry-modal" role="dialog" aria-modal="true" aria-labelledby="enq-title">
         <div className="row gap-12" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <span className="row gap-10">
-            <span className="brand-mark" style={{ background: 'var(--navy)', color: '#fff' }}>Y&amp;S</span>
-            <span className="stack" style={{ lineHeight: 1.2 }}>
-              <b className="display" style={{ fontSize: 17 }}>Y&amp;S Legal</b>
-              <span style={{ fontSize: 11, letterSpacing: '.08em', color: 'var(--muted)', textTransform: 'uppercase' }}>Advocates · IP Attorneys</span>
-            </span>
-          </span>
+          <Logo sub={false} onLight className="enquiry-logo" />
           <button type="button" className="icon-btn" style={{ width: 40, height: 40, flexBasis: 40 }} onClick={close} aria-label="Close"><Icon name="close" size={16} /></button>
         </div>
 

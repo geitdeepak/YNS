@@ -1375,3 +1375,24 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .access-matrix th, .access-matrix td { padding: 12px 8px; }
   .access-panel .perm-legend { width: 100%; }
 }
+
+/* Firm logo (public/brand): short version in the header, full version with tagline elsewhere */
+.brand-logo { display: block; height: 44px; width: auto; max-width: 100%; }
+.brand-logo.with-sub { height: 76px; }
+.site-header .brand-logo { height: 46px; }
+.site-header.stuck .brand-logo { height: 38px; }
+.mobile-menu .brand-logo.with-sub { height: 64px; }
+.footer .brand-logo.with-sub { height: 88px; }
+@media (max-width: 700px) {
+  .site-header .brand-logo { height: 38px; }
+  .site-header.stuck .brand-logo { height: 34px; }
+}
+.admin-brand { display: flex; align-items: flex-end; gap: 10px; padding: 2px 8px 22px; }
+.admin-brand .brand-logo { height: 40px; }
+.admin-brand > span { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.65); padding-bottom: 2px; }
+.admin-bar-brand { display: inline-flex; align-items: flex-end; gap: 8px; }
+.admin-bar-brand .brand-logo { height: 30px; }
+.admin-bar-brand > span { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.login-brand .brand-logo { height: 72px; align-self: flex-start; }
+.enquiry-logo.brand-logo { height: 44px; }
+@media (max-width: 700px) { .enquiry-logo.brand-logo { height: 38px; } }

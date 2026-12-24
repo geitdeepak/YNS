@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { DEMO_ACCOUNTS, useAuth } from '../../state/AuthContext';
+import Logo from '../../components/Logo';
 
 export default function Login() {
   const { login, user } = useAuth();
@@ -30,9 +31,9 @@ export default function Login() {
   return (
     <div className="login-wrap dots">
       <form className="login-card" onSubmit={submit}>
-        <div className="row gap-10">
-          <span className="brand-mark" style={{ background: 'var(--navy)', color: '#fff' }}>Y&amp;S</span>
-          <span className="stack"><b className="display" style={{ fontSize: 19 }}>Y&amp;S Legal</b><span className="muted" style={{ fontSize: 13 }}>Admin sign in</span></span>
+        <div className="stack gap-8 login-brand">
+          <Logo onLight />
+          <span className="muted" style={{ fontSize: 13 }}>Admin sign in</span>
         </div>
         <h1 style={{ fontSize: 26 }}>Welcome back</h1>
         <label className="field"><span>Email</span><input className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>

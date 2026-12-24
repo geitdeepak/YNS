@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from '../Icon';
+import Logo from '../Logo';
+
+export { Logo };
 import { useUI } from '../../state/UIContext';
 import { useData } from '../../state/DataContext';
 import { LANGUAGES, PRACTICE_AREAS, SERVICE_PAGES } from '../../data/content';
 import { telHref, waHref } from '../../lib/utils';
 
 export function Brand({ sub = true }) {
-  const { t } = useUI();
   return (
-    <Link to="/" className="brand">
-      <span className="brand-mark">Y&amp;S</span>
-      <span className="brand-text">
-        <span className="brand-name">Y&amp;S Legal</span>
-        {sub && <span className="brand-sub">{t.brandSub}</span>}
-      </span>
+    <Link to="/" className="brand" aria-label="Y&S Legal — home">
+      <Logo sub={sub} />
     </Link>
   );
 }
@@ -81,7 +79,7 @@ function MobileMenu({ onClose }) {
       <div className="drawer-backdrop" onClick={onClose} />
       <div className="mobile-menu dots" role="dialog" aria-modal="true" aria-label="Menu">
         <header>
-          <Brand sub={false} />
+          <Brand />
           <button type="button" className="icon-btn on-dark" onClick={onClose} aria-label="Close menu"><Icon name="close" size={20} /></button>
         </header>
         <div style={{ padding: '4px 16px' }}>
@@ -159,7 +157,7 @@ export function Header() {
     <header className={`site-header${stuck ? ' stuck' : ''}`}>
       <div className="container">
         <div translate={noTr.translate} className={`nav-pill ${noTr.className || ''}`}>
-          <Brand />
+          <Brand sub={false} />
           <nav className="nav-links" aria-label="Main">
             {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
           </nav>
