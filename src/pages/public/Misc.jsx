@@ -86,59 +86,6 @@ export function FaqSection({ eyebrow, title, text, items, soft = false, cta = tr
   );
 }
 
-export function Careers() {
-  const perks = [
-    ['book', 'Learn by doing', 'Work on real trademark, patent, corporate and court matters from your first week.'],
-    ['users', 'Small team, real mentors', 'Sit with senior advocates, draft with them and get feedback that helps you grow.'],
-    ['target', 'Clear, honest work', 'We value plain language, careful research and doing right by every client.'],
-  ];
-  const roles = [
-    ['Associate Advocate — IP', 'Full time · Ghaziabad / Delhi NCR', 'Trademark & patent prosecution'],
-    ['Legal Intern', '1–3 months · On-site or hybrid', 'Law students in 3rd year and above'],
-    ['Office & Client Coordinator', 'Full time · Ghaziabad', 'Client communication and filings'],
-  ];
-  return (
-    <>
-      <PageHero title={<>Build your career in <em className="serif">law</em> with us</>} eyebrow="Careers" art="/img/art-company.svg" crumbs={[['Careers']]}
-        lead="We are always glad to hear from advocates, IP attorneys, law students and support staff who care about clear, honest legal work." />
-      <section className="section" style={{ paddingTop: 72 }}>
-        <div className="container stack gap-24">
-          <div className="section-head reveal" style={{ marginBottom: 0 }}>
-            <div className="stack gap-12"><p className="eyebrow lined">Why join us</p><h2>A place to <em className="serif">grow</em></h2></div>
-          </div>
-          <div className="g3">
-            {perks.map(([ic, h, d], i) => (
-              <div key={h} className={`perk reveal d${i}`}>
-                <span className="ic-badge" style={{ background: '#fff' }}><Icon name={ic} size={22} /></span>
-                <b className="display" style={{ fontSize: 19 }}>{h}</b>
-                <span className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>{d}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section section-soft">
-        <div className="container stack gap-20" style={{ maxWidth: 960 }}>
-          <div className="stack gap-12 reveal"><p className="eyebrow lined">Openings</p><h2 className="h2">Roles we hire for</h2>
-            <p className="muted">[Current openings to be confirmed by the firm.] Don’t see your role? Send your CV anyway — we keep every application on file.</p></div>
-          {roles.map(([h, m, d]) => (
-            <div key={h} className="role-row reveal">
-              <span className="stack gap-6">
-                <b className="display" style={{ fontSize: 18 }}>{h}</b>
-                <span className="muted" style={{ fontSize: 14 }}>{m} · {d}</span>
-              </span>
-              <Link to={`/contact?service=${encodeURIComponent('Something else')}`} className="btn btn-outline btn-sm">Apply <Icon name="arrow" size={16} /></Link>
-            </div>
-          ))}
-          <Link to="/contact?service=Something%20else" className="btn btn-primary" style={{ alignSelf: 'flex-start', marginTop: 8 }}>Send your CV <Icon name="arrow" size={16} /></Link>
-        </div>
-      </section>
-      <div style={{ height: 96 }} />
-      <CtaBand />
-    </>
-  );
-}
-
 /* Full-page assistant (desktop explainer + chat; full screen on mobile). */
 export function Assistant() {
   return (

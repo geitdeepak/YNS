@@ -10,6 +10,7 @@ import { useData } from '../../state/DataContext';
 import { formatDate, initials, timeAgo } from '../../lib/utils';
 import { countryName, fetchVisitorStats } from '../../lib/visitorStats';
 import { RankedBars } from './Visitors';
+import { jobState } from '../../lib/careers';
 
 const DAY = 86400000;
 // Ordinal blue ramp for the pipeline (validated: monotone lightness, visible steps); "Closed" is neutral grey.
@@ -154,7 +155,7 @@ function QuickLinks({ can }) {
 }
 
 export default function Dashboard() {
-  const { leads: allLeads, publications, subscribers } = useData();
+  const { leads: allLeads, publications, subscribers, jobs, applications } = useData();
   const { user, can, scopeLeads } = useAuth();
   // Each part shows only if the person's role includes that area.
   const L = can('leads');
@@ -290,6 +291,27 @@ export default function Dashboard() {
                 </Link>
               ))}
           </section>}
+          {can('careers') && (() => {
+            const fresh = applications.filter((a) => a.status === 'New').sort((a, b) => b.at.localeCompare(a.at));
+            const openJobs = jobs.filter((j) => jobState(j) === 'Open').length;
+            return (
+              <section className="panel panel-pad stack gap-10 d-careers">
+                <span className="row gap-8" style={{ justifyContent: 'space-between' }}>
+                  <h2 style={{ fontSize: 17 }}>Job applications</h2>
+                  <Link to="/admin/careers" style={{ fontSize: 13 }}>Open</Link>
+                </span>
+                <span className="muted" style={{ fontSize: 13 }}>{openJobs ? `${openJobs} open job${openJobs === 1 ? '' : 's'}` : 'No open jobs — the Careers page says “No openings right now”'} · {fresh.length} new</span>
+                {fresh.slice(0, 3).map((a) => (
+                  <Link key={a.id} to={`/admin/careers?id=${a.id}`} className="row gap-10 follow-row">
+                    <span className="avatar avatar-sm">{initials(a.name)}</span>
+                    <span className="grow" style={{ minWidth: 0 }}><b style={{ display: 'block' }}>{a.name}</b><span className="muted" style={{ fontSize: 12 }}>{a.jobTitle}</span></span>
+                    <span className="muted nowrap" style={{ fontSize: 12 }}>{timeAgo(a.at)}</span>
+                  </Link>
+                ))}
+                {!fresh.length && <span className="muted" style={{ fontSize: 14 }}>No new applications.</span>}
+              </section>
+            );
+          })()}
           {can('visitors') && <div className="d-visitors"><VisitorsCard /></div>}
           {(can('blogs') || can('newsletter')) && <section className="panel panel-pad stack gap-8 d-news">
             <h2 style={{ fontSize: 17 }}>Next newsletter</h2>

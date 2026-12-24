@@ -39,6 +39,37 @@ export const SEED = {
     { n: 'Sample lead 6', p: '+91 98XXX XXX06', e: '', s: 'Property / RERA', src: 'Website form', at: iso(9), st: 'Closed', m: 'Builder has delayed possession of my flat.' },
     { n: 'Sample lead 7', p: '+91 98XXX XXX07', e: '', s: 'Contracts', src: 'Newsletter', at: iso(12), st: 'Contacted', m: 'Need a vendor agreement reviewed.', followUp: ymd(2) },
   ].map((l, i) => ({ id: `lead-${i + 1}`, assignee: i % 2 ? 'Ms. Shabnam Perween' : 'Adv. Mohammad Yunus', note: '', ...l })),
+  // Careers: openings shown on /careers (manage them in Admin → Careers) and applications received.
+  jobs: [
+    {
+      id: 'job-1', title: 'Associate Advocate — Intellectual Property', type: 'Full time', workMode: 'On-site', location: 'Ghaziabad / Delhi NCR',
+      experience: '1–3 years', openings: 1, status: 'Open', closesOn: '', createdAt: iso(10), updatedAt: iso(10),
+      summary: 'Handle trademark and patent prosecution for start-ups and companies, from search to registration.',
+      description: 'You will work directly with our senior advocates on trademark, copyright and patent matters for Indian and international clients. Expect real files from the first week and clear feedback on your drafting.',
+      responsibilities: 'Run trademark searches and advise on registrability\nDraft and file trademark, copyright and design applications\nReply to examination reports and objections\nAttend hearings before the Trade Marks Registry\nKeep clients updated in plain language',
+      requirements: 'LL.B. and enrolment with a State Bar Council\n1–3 years in IP practice\nClear written English; Hindi is a plus\nComfortable with IP India e-filing',
+    },
+    {
+      id: 'job-2', title: 'Legal Intern', type: 'Internship', workMode: 'Hybrid', location: 'Ghaziabad / Delhi NCR',
+      experience: 'Law student', openings: 3, status: 'Open', closesOn: '', createdAt: iso(20), updatedAt: iso(20),
+      summary: 'One- to three-month internship for law students in their 3rd year and above.',
+      description: 'Interns research, draft and sit in on client calls across IP, corporate and dispute matters. You will get a certificate and a reference for good work.',
+      responsibilities: 'Legal research and case-law notes\nFirst drafts of notices, agreements and applications\nHelp prepare filings and court documents',
+      requirements: 'Law student in 3rd year (5-year course) or 2nd year (3-year course) and above\nAvailable for at least one month\nCareful, curious and on time',
+    },
+    {
+      id: 'job-3', title: 'Office & Client Coordinator', type: 'Full time', workMode: 'On-site', location: 'Ghaziabad',
+      experience: '1–3 years', openings: 1, status: 'Open', closesOn: '', createdAt: iso(30), updatedAt: iso(30),
+      summary: 'Be the first point of contact for clients and keep filings and deadlines on track.',
+      description: 'You will answer enquiries, book consultations, track government fees and deadlines, and keep client files organised.',
+      responsibilities: 'Answer calls, WhatsApp and email enquiries\nBook consultations and send reminders\nTrack filing deadlines and fee payments\nKeep client records up to date',
+      requirements: 'Graduate in any subject\nGood spoken English and Hindi\nComfortable with email, spreadsheets and WhatsApp Business',
+    },
+  ],
+  applications: [
+    { id: 'app-1', jobId: 'job-2', jobTitle: 'Legal Intern', name: 'Sample applicant 1', email: 'applicant1@example.com', phone: '+91 98XXX XXX11', city: 'Noida', experience: 'Law student', note: 'Fourth-year B.A. LL.B. student, interested in IP. Available for two months from January.', cvLink: 'https://example.com/sample-cv-1', cvFile: null, status: 'New', at: iso(0.3), notes: '', history: [] },
+    { id: 'app-2', jobId: 'job-1', jobTitle: 'Associate Advocate — Intellectual Property', name: 'Sample applicant 2', email: 'applicant2@example.com', phone: '+91 98XXX XXX12', city: 'Delhi', experience: '1–3 years', note: 'Two years of trademark prosecution at a boutique IP firm.', cvLink: 'https://example.com/sample-cv-2', cvFile: null, status: 'Shortlisted', at: iso(3), notes: '', history: [{ at: iso(2), text: 'Status: New → Shortlisted' }] },
+  ],
   publications: [
     {
       type: 'Article',

@@ -15,6 +15,7 @@ export const AREAS = [
   ['newsletter', 'Newsletter', 'Manage subscribers and newsletter campaigns', 'mail'],
   ['visitors', 'Visitors', 'See website visitor statistics', 'globe'],
   ['chatbot', 'Chatbot & WhatsApp', 'Change the chatbot, enquiry pop-up and WhatsApp button', 'chat'],
+  ['careers', 'Careers', 'Post jobs and review job applications', 'briefcase'],
   ['settings', 'Settings', 'Firm details, website team, lawyers, backup and reset', 'settings'],
   ['users', 'Users & roles', 'Add people, change their role and set permissions', 'users'],
 ];

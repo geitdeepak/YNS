@@ -16,7 +16,15 @@ const DataContext = createContext(null);
 function normalize(obj) {
   const roles = Array.isArray(obj.roles) && obj.roles.length ? obj.roles : SEED.roles;
   const users = Array.isArray(obj.users) && obj.users.length ? obj.users : SEED.users;
-  return { ...SEED, ...obj, users, roles: [DEFAULT_ROLES[0], ...roles.filter((r) => r.id !== OWNER_ROLE)], settings: { ...SEED.settings, ...obj.settings } };
+  let otherRoles = roles.filter((r) => r.id !== OWNER_ROLE);
+  // Careers arrived after roles: give it to Administrators once (they can remove it later).
+  if (!obj.careersReady) otherRoles = otherRoles.map((r) => (r.id === 'administrator' && !r.areas.includes('careers') ? { ...r, areas: [...r.areas, 'careers'] } : r));
+  return {
+    ...SEED, ...obj, users, roles: [DEFAULT_ROLES[0], ...otherRoles], careersReady: true,
+    jobs: Array.isArray(obj.jobs) ? obj.jobs : SEED.jobs,
+    applications: Array.isArray(obj.applications) ? obj.applications : SEED.applications,
+    settings: { ...SEED.settings, ...obj.settings },
+  };
 }
 
 function load() {
@@ -33,7 +41,10 @@ function load() {
 export function DataProvider({ children }) {
   const [data, setData] = useState(load);
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(data)); }, [data]);
+  useEffect(() => {
+    // Storage can fill up (e.g. many uploaded CVs); keep the app running instead of crashing.
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { console.warn('Could not save admin data', e); }
+  }, [data]);
 
   // Keep several open tabs (e.g. public site + admin) in sync.
   useEffect(() => {
@@ -129,9 +140,31 @@ export function DataProvider({ children }) {
   // Only roles nobody has can be deleted.
   const deleteRole = useCallback((id) => setData((d) => (id === OWNER_ROLE || d.users.some((u) => u.roleId === id) ? d : { ...d, roles: d.roles.filter((r) => r.id !== id) })), []);
 
+  // Careers: jobs on the website and applications for them.
+  const saveJob = useCallback((job) => {
+    const id = job.id || uid('job');
+    setData((d) => {
+      const exists = d.jobs.some((j) => j.id === id);
+      const next = { ...job, id, updatedAt: new Date().toISOString(), createdAt: job.createdAt || new Date().toISOString() };
+      return { ...d, jobs: exists ? d.jobs.map((j) => (j.id === id ? next : j)) : [next, ...d.jobs] };
+    });
+    return id;
+  }, []);
+  const deleteJob = useCallback((id) => setData((d) => ({ ...d, jobs: d.jobs.filter((j) => j.id !== id) })), []);
+  const addApplication = useCallback((app) => {
+    const full = { id: uid('app'), at: new Date().toISOString(), status: 'New', notes: '', history: [], ...app };
+    setData((d) => ({ ...d, applications: [full, ...d.applications] }));
+    return full;
+  }, []);
+  const updateApplication = useCallback((id, patch) => {
+    setData((d) => ({ ...d, applications: d.applications.map((a) => (a.id === id ? { ...a, ...patch } : a)) }));
+  }, []);
+  const deleteApplication = useCallback((id) => setData((d) => ({ ...d, applications: d.applications.filter((a) => a.id !== id) })), []);
+
   const value = useMemo(() => ({
     ...data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData, saveUser, deleteUser, saveRole, deleteRole,
-  }), [saveUser, deleteUser, saveRole, deleteRole, data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData]);
+    saveJob, deleteJob, addApplication, updateApplication, deleteApplication,
+  }), [saveJob, deleteJob, addApplication, updateApplication, deleteApplication, saveUser, deleteUser, saveRole, deleteRole, data, addLead, updateLead, deleteLead, savePublication, deletePublication, subscribe, importSubscribers, setSubscriberStatus, updateSettings, resetDemo, restoreData]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

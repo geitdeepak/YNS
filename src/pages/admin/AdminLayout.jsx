@@ -13,6 +13,7 @@ const NAV = [
   ['/admin/visitors', 'globe', 'Visitors', false, 'visitors'],
   ['/admin/blogs', 'doc', 'Blogs', false, 'blogs'],
   ['/admin/newsletter', 'mail', 'Newsletter', false, 'newsletter'],
+  ['/admin/careers', 'briefcase', 'Careers', false, 'careers'],
   ['/admin/chatbot', 'chat', 'Chatbot & WhatsApp', false, 'chatbot'],
   ['/admin/users', 'users', 'Users & roles', false, 'users'],
   ['/admin/settings', 'settings', 'Settings', false, 'settings'],
@@ -62,12 +63,13 @@ export function AdminHeader({ title, subtitle, children }) {
 
 export default function AdminLayout() {
   const { logout, user, can, scopeLeads } = useAuth();
-  const { leads: allLeads } = useData();
+  const { leads: allLeads, applications } = useData();
   const leads = scopeLeads(allLeads);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const newCount = leads.filter((l) => l.st === 'New').length;
+  const newApps = can('careers') ? applications.filter((a) => a.status === 'New').length : 0;
 
   useEffect(() => setOpen(false), [pathname]);
   // Each admin page opens at the top, not at the previous page's scroll position.
@@ -89,6 +91,7 @@ export default function AdminLayout() {
             <NavLink key={to} to={to} end={end}>
               <Icon name={icon} />{label}
               {label === 'Leads' && newCount > 0 && <span className="badge" style={{ marginLeft: 'auto', background: 'var(--sky)', color: 'var(--ink)', padding: '2px 8px' }}>{newCount}</span>}
+              {label === 'Careers' && newApps > 0 && <span className="badge" style={{ marginLeft: 'auto', background: 'var(--sky)', color: 'var(--ink)', padding: '2px 8px' }}>{newApps}</span>}
             </NavLink>
           ))}
         </nav>
