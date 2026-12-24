@@ -209,7 +209,11 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
   const [done, setDone] = useState(null);
   const fileRef = useRef(null);
   const topRef = useRef(null);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const set = (k) => (e) => {
+    setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+    const key = k === 'cvLink' ? 'cv' : k;
+    if (errors[key] || errors.form) setErrors((x) => ({ ...x, [key]: '', form: '' }));
+  };
   const job = open.find((j) => j.id === f.jobId);
 
   const pickFile = async (file) => {
@@ -222,8 +226,8 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
   const validate = () => {
     const e = {};
     if (!f.name.trim()) e.name = 'Please enter your full name.';
-    if (!isEmail(f.email)) e.email = 'Please enter a valid email address.';
     if (!isPhone(f.phone)) e.phone = 'Please enter a phone number with at least 10 digits.';
+    if (!isEmail(f.email)) e.email = 'Please enter a valid email address.';
     if (!f.experience) e.experience = 'Please choose your experience.';
     if (cvMode === 'file' && !cvFile) e.cv = 'Please attach your CV, or switch to “Share a link”.';
     if (cvMode === 'link' && !/^https?:\/\/\S+\.\S+/.test(f.cvLink.trim())) e.cv = 'Please paste a full link, starting with https://';
@@ -239,7 +243,12 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
     const e = validate();
     setErrors(e);
     if (Object.values(e).some(Boolean)) {
-      setTimeout(() => topRef.current?.querySelector('[aria-invalid="true"], .error-text')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
+      setTimeout(() => {
+        const first = ['name', 'phone', 'email', 'experience', 'cv', 'consent'].find((k) => e[k]);
+        const el = first ? topRef.current?.querySelector(`[name="${first}"]`) : topRef.current?.querySelector('.note');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus?.({ preventScroll: true });
+      }, 30);
       return;
     }
     setBusy(true);
@@ -290,18 +299,21 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
         </div>
       )}
       <div className="grid-form-2">
-        <label className="field"><span>Full name</span><input className="input" autoComplete="name" value={f.name} onChange={set('name')} aria-invalid={!!errors.name} />{err('name')}</label>
-        <label className="field"><span>Email</span><input className="input" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="email" value={f.email} onChange={set('email')} aria-invalid={!!errors.email} />{err('email')}</label>
-        <label className="field"><span>Phone / WhatsApp</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={set('phone')} aria-invalid={!!errors.phone} />{err('phone')}</label>
-        <label className="field"><span>Current city (optional)</span><input className="input" autoComplete="address-level2" value={f.city} onChange={set('city')} /></label>
+        <label className="field"><span>Full name</span><input className="input" name="name" autoComplete="name" enterKeyHint="next" placeholder="Your full name" value={f.name} onChange={set('name')} aria-invalid={!!errors.name} />{err('name')}</label>
+        <label className="field"><span>Phone / WhatsApp</span><input className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="+91 98XXX XXXXX" value={f.phone} onChange={set('phone')} aria-invalid={!!errors.phone} />{err('phone')}</label>
+        <label className="field"><span>Email</span><input className="input" name="email" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="email" enterKeyHint="next" placeholder="you@example.com" value={f.email} onChange={set('email')} aria-invalid={!!errors.email} />{err('email')}</label>
+        <label className="field"><span>Current city <span className="opt">(optional)</span></span><input className="input" name="city" autoComplete="address-level2" enterKeyHint="next" placeholder="e.g. Noida" value={f.city} onChange={set('city')} /></label>
       </div>
-      <label className="field"><span>Experience</span>
-        <select className="input" value={f.experience} onChange={set('experience')} aria-invalid={!!errors.experience}>
-          <option value="">Choose one</option>
-          {EXPERIENCE.map((x) => <option key={x}>{x}</option>)}
-        </select>
+      <fieldset className={`field slot-field exp-field${errors.experience ? ' bad' : ''}`}>
+        <legend>Experience</legend>
+        <div className="pick-chips" role="radiogroup" aria-label="Experience">
+          {EXPERIENCE.map((x, i) => (
+            <button key={x} type="button" role="radio" name={i === 0 ? 'experience' : undefined} aria-checked={f.experience === x} className={f.experience === x ? 'on' : ''}
+              onClick={() => { setF({ ...f, experience: x }); if (errors.experience) setErrors((y) => ({ ...y, experience: '' })); }}>{x}</button>
+          ))}
+        </div>
         {err('experience')}
-      </label>
+      </fieldset>
 
       <fieldset className="cv-field">
         <legend>Your CV</legend>
@@ -317,7 +329,7 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
               <button type="button" className="icon-btn" aria-label="Remove file" onClick={() => setCvFile(null)}><Icon name="close" size={15} /></button>
             </div>
           ) : (
-            <button type="button" className={`cv-drop${errors.cv ? ' bad' : ''}`} onClick={() => fileRef.current?.click()}
+            <button type="button" name="cv" className={`cv-drop${errors.cv ? ' bad' : ''}`} onClick={() => fileRef.current?.click()}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pickFile(e.dataTransfer.files[0]); }}>
               <Icon name="upload" size={20} />
               <span><b className="hide-sm">Choose your CV</b><span className="hide-sm"> or drop it here</span><b className="show-sm">Tap to choose your CV</b></span>
@@ -326,7 +338,7 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
           )
         ) : (
           <label className="field"><span className="sr">Link to your CV</span>
-            <input className="input" type="url" placeholder="https://drive.google.com/… or LinkedIn profile" value={f.cvLink} onChange={set('cvLink')} aria-invalid={!!errors.cv} />
+            <input className="input" name="cv" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://drive.google.com/… or LinkedIn profile" value={f.cvLink} onChange={set('cvLink')} aria-invalid={!!errors.cv} />
             <span className="muted" style={{ fontSize: 13 }}>Google Drive, Dropbox or LinkedIn. Please make sure the link can be opened without signing in.</span>
           </label>
         )}
@@ -334,15 +346,18 @@ export function ApplicationForm({ jobs, presetJobId = '' }) {
         {err('cv')}
       </fieldset>
 
-      <label className="field"><span>Why this role? (optional)</span>
+      <label className="field"><span>Why this role? <span className="opt">(optional)</span></span>
         <textarea className="input" rows={4} maxLength={1000} placeholder="A few lines about you, your interests and when you can join." value={f.note} onChange={set('note')} />
         <span className="muted" style={{ fontSize: 12, textAlign: 'right' }}>{f.note.length}/1000</span>
       </label>
-      <label className="row gap-10 consent-row" style={{ alignItems: 'flex-start' }}>
-        <input type="checkbox" checked={f.consent} onChange={set('consent')} aria-invalid={!!errors.consent} style={{ marginTop: 4 }} />
-        <span style={{ fontSize: 14, lineHeight: 1.55 }}>I agree that Y&amp;S Legal may store my details and CV to consider me for this and future roles, as described in the <Link to="/legal/privacy">Privacy Notice</Link>.</span>
-      </label>
+      <div className={`consent-box${errors.consent ? ' bad' : ''}`}>
+        <label className="check">
+          <input type="checkbox" name="consent" checked={f.consent} onChange={set('consent')} aria-invalid={!!errors.consent} />
+          <span>I agree that Y&amp;S Legal may store my details and CV to consider me for this and future roles, as described in the <Link to="/legal/privacy">Privacy Notice</Link>.</span>
+        </label>
+      </div>
       {err('consent')}
+      {Object.entries(errors).filter(([k, v]) => v && k !== 'form').length > 1 && <p className="error-text" role="alert">Please fix the {Object.entries(errors).filter(([k, v]) => v && k !== 'form').length} highlighted fields.</p>}
       {errors.form && <p className="note" role="alert" style={{ background: 'var(--warn-bg)', color: 'var(--warn)' }}>{errors.form}</p>}
       <button type="submit" className="btn btn-primary apply-submit" disabled={busy}>Submit application <Icon name="arrow" size={16} /></button>
     </form>

@@ -1764,3 +1764,16 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .svc-form .consent-box .check input { width: 18px; height: 18px; }
   .svc-form .btn { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* Careers apply form */
+.apply-form .opt { font-weight: 400; color: var(--muted); }
+.apply-form .input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.1); }
+.apply-form .field .error-text, .apply-form .cv-field .error-text { font-size: 13px; }
+.exp-field.bad .pick-chips button { border-color: #f3c5c0; }
+.apply-form .consent-box .check { font-size: 14px; color: var(--ink); }
+@media (max-width: 700px) {
+  .exp-field .pick-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .exp-field .pick-chips button { justify-content: center; padding: 12px 8px; }
+  .exp-field .pick-chips button:first-child { grid-column: 1 / -1; }
+  .apply-form .consent-box .check { font-size: 13px; }
+}
