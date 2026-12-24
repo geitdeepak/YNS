@@ -116,12 +116,12 @@ function LeadDetail({ lead, lawyers, onSave, onDelete, sheet, onClose, onPrev, o
         <p className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Message</p>{lead.m || '—'}
         {lead.booking && <p style={{ marginTop: 8 }}><span className="badge badge-tint">Booking: {lead.booking.meeting} · {lead.booking.date} · {lead.booking.time} IST</span></p>}
       </div>
-      <div className="g3" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
+      <div className="lead-contact-btns">
         <a href={lead.p ? telHref(lead.p) : undefined} aria-disabled={!lead.p} className="btn btn-navy btn-sm" style={!lead.p ? { opacity: 0.5, pointerEvents: 'none' } : undefined}><Icon name="phone" size={15} />Call</a>
-        <a href={lead.p ? waHref(lead.p, `Hello ${lead.n}, this is Y&S Legal about your ${lead.s} enquiry.`) : undefined} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" style={!lead.p ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>WhatsApp</a>
+        <a href={lead.p ? waHref(lead.p, `Hello ${lead.n}, this is Y&S Legal about your ${lead.s} enquiry.`) : undefined} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" style={!lead.p ? { opacity: 0.5, pointerEvents: 'none' } : undefined}><Icon name="whatsapp" size={15} />WhatsApp</a>
         {lead.e
           ? <a href={mailHref(lead, mailOpts)} className="btn btn-outline btn-sm"><Icon name="mail" size={15} />Email</a>
-          : <button type="button" className="btn btn-outline btn-sm" onClick={() => document.getElementById('lead-email-input')?.focus()} title="No email yet — add one below"><Icon name="mail" size={15} />Add email</button>}
+          : <button type="button" className="btn btn-outline btn-sm no-email" onClick={() => document.getElementById('lead-email-input')?.focus()} title="No email yet — add one below" aria-label="No email yet — add one"><Icon name="mail" size={15} />Email</button>}
       </div>
 
       <div className="stack gap-6">

@@ -1657,3 +1657,12 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
 .table-compact td.c-acts { padding-left: 4px; width: 1%; }
 
 .btn svg { flex-shrink: 0; }
+/* Lead panel: Call / WhatsApp / Email always fit, even in a narrow panel */
+.lead-contact-btns { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 6px; }
+.lead-contact-btns .btn { min-width: 0; padding-left: 6px; padding-right: 6px; gap: 6px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lead-contact-btns .btn.no-email { color: var(--muted); border-style: dashed; }
+.lead-contact-btns .btn.no-email:hover { color: var(--navy); border-color: var(--navy); }
+@media (max-width: 1500px) and (min-width: 961px) {
+  .lead-contact-btns .btn { font-size: 13px; }
+  .lead-contact-btns .btn svg { width: 14px; height: 14px; }
+}
