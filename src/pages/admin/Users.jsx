@@ -9,29 +9,56 @@ import { initials, isEmail, timeAgo } from '../../lib/utils';
 
 const roleAreas = (role) => (role?.id === OWNER_ROLE ? AREAS.map(([k]) => k) : role?.areas || []);
 
-/* Ticks per role and area: who can do what, at a glance. */
-function AccessMatrix({ roles, counts }) {
+/* One cell of the access table: yes, assigned leads only, or no. Shape and text, not colour alone. */
+function Perm({ level }) {
+  if (level === 'all') return <span className="perm yes" title="Full access"><Icon name="check" size={14} /><span className="sr">Full access</span></span>;
+  if (level === 'own') return <span className="perm part" title="Only leads assigned to them"><Icon name="user" size={13} />Assigned</span>;
+  return <span className="perm no" title="No access"><span className="sr">No access</span></span>;
+}
+
+/* Who can do what, at a glance: areas down the side, roles across the top. */
+function AccessMatrix({ roles, counts, onEdit }) {
+  const level = (r, k) => (!roleAreas(r).includes(k) ? 'none' : k === 'leads' && r.leadScope === 'own' && r.id !== OWNER_ROLE ? 'own' : 'all');
   return (
-    <section className="panel hide-sm" style={{ overflow: 'hidden' }}>
-      <div className="panel-head"><span className="stack gap-6"><h2>Who can do what</h2><span className="muted" style={{ fontSize: 13 }}>Every person gets the access of their role</span></span></div>
+    <section className="panel hide-sm access-panel">
+      <div className="panel-head">
+        <span className="stack gap-6"><h2>Who can do what</h2><span className="muted" style={{ fontSize: 13 }}>Each person gets the access of their role. Everyone can open the Dashboard.</span></span>
+        <span className="perm-legend" aria-hidden="true">
+          <span><Perm level="all" />Full access</span>
+          <span><Perm level="own" />Own leads</span>
+          <span><Perm level="none" />No access</span>
+        </span>
+      </div>
       <div className="table-wrap">
-        <table className="table access-matrix">
+        <table className="access-matrix">
           <thead>
-            <tr><th>Area</th>{roles.map((r) => <th key={r.id}>{r.name}<span>{counts[r.id] || 0} {counts[r.id] === 1 ? 'person' : 'people'}</span></th>)}</tr>
+            <tr>
+              <th scope="col" className="am-area">Area</th>
+              {roles.map((r) => {
+                const n = counts[r.id] || 0;
+                const areas = roleAreas(r).length;
+                return (
+                  <th key={r.id} scope="col">
+                    <span className="am-role">
+                      <b>{r.name}{r.locked && <Icon name="lock" size={12} />}</b>
+                      <span>{n} {n === 1 ? 'person' : 'people'} · {areas}/{AREAS.length} areas</span>
+                      {!r.locked && <button type="button" className="am-edit" onClick={() => onEdit(r.id)} aria-label={`Edit ${r.name}`}><Icon name="edit" size={12} />Edit</button>}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
           </thead>
           <tbody>
-            <tr><td><b>Dashboard</b></td>{roles.map((r) => <td key={r.id}><Icon name="check" size={16} /><span className="sr">Yes</span></td>)}</tr>
-            {AREAS.map(([k, label]) => (
+            {AREAS.map(([k, label, text, icon]) => (
               <tr key={k}>
-                <td><b>{label}</b></td>
-                {roles.map((r) => {
-                  const on = roleAreas(r).includes(k);
-                  return (
-                    <td key={r.id} className={on ? 'on' : 'off'}>
-                      {on ? <><Icon name="check" size={16} /><span className="sr">Yes</span>{k === 'leads' && r.leadScope === 'own' && <span className="scope">assigned only</span>}</> : <span aria-label="No">—</span>}
-                    </td>
-                  );
-                })}
+                <th scope="row" className="am-area">
+                  <span className="am-area-in">
+                    <span className="am-ic"><Icon name={icon} size={16} /></span>
+                    <span className="stack" style={{ gap: 2, minWidth: 0 }}><b>{label}</b><span>{text}</span></span>
+                  </span>
+                </th>
+                {roles.map((r) => <td key={r.id}><Perm level={level(r, k)} /></td>)}
               </tr>
             ))}
           </tbody>
@@ -352,7 +379,10 @@ export default function Users() {
               );
             })}
           </div>
-          <AccessMatrix roles={roles} counts={counts} />
+          <AccessMatrix roles={roles} counts={counts} onEdit={(id) => {
+            setEditingRole(id);
+            setTimeout(() => document.querySelector('.role-card.editing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+          }} />
         </div>
       )}
 
