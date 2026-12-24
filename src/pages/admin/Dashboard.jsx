@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
 import { LEAD_STATUSES, StatusBadge } from './common';
+import useNarrow from '../../lib/useNarrow';
 import { useAuth } from '../../state/AuthContext';
 import { useData } from '../../state/DataContext';
 import { formatDate, initials, timeAgo } from '../../lib/utils';
@@ -134,6 +135,8 @@ function VisitorsCard() {
 export default function Dashboard() {
   const { leads, publications, subscribers } = useData();
   const { user } = useAuth();
+  const narrow = useNarrow();
+  const [mix, setMix] = useState('sources');
   const now = Date.now();
   const inRange = (iso, from, to) => { const t = new Date(iso).getTime(); return t > from && t <= to; };
 
@@ -176,7 +179,7 @@ export default function Dashboard() {
         {oldest && <Link to={`/admin/leads?id=${oldest.id}`} className="btn btn-sky btn-sm">Reply now <Icon name="arrow" size={15} /></Link>}
       </div>
 
-      <div className="g4 kpis" style={{ gap: 16 }}>
+      <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
         <Tile to="/admin/leads" label="New leads this week" icon="plus" value={thisWeek}>
           <Change cur={thisWeek} prev={lastWeek} label="vs last week" />
         </Tile>
@@ -218,6 +221,19 @@ export default function Dashboard() {
             </table>
           </div>
         </section>
+        {narrow ? (
+          /* Phones: sources and services share one card with a switch. */
+          <section className="panel panel-pad stack gap-12 d-sources">
+            <div className="row" style={{ justifyContent: 'space-between', gap: 10 }}>
+              <h2 style={{ fontSize: 17 }}>Leads by</h2>
+              <div className="seg seg-sm" role="group" aria-label="Group leads by">
+                {[['sources', 'Source'], ['services', 'Service']].map(([k, l]) => <button key={k} type="button" className={mix === k ? 'on' : ''} aria-pressed={mix === k} onClick={() => setMix(k)}>{l}</button>)}
+              </div>
+            </div>
+            <RankedBars compact label={mix === 'sources' ? 'Source' : 'Service'} total={leads.length}
+              rows={(mix === 'sources' ? Object.entries(bySource).sort((a, b) => b[1] - a[1]) : byService).map(([s, n]) => ({ key: s, name: s, visits: n }))} />
+          </section>
+        ) : (
         <div className="row wrap gap-20 d-sources" style={{ alignItems: 'stretch' }}>
           <section className="panel panel-pad stack gap-12" style={{ flex: '1 1 260px', minWidth: 0 }}>
             <h2 style={{ fontSize: 17 }}>Where leads come from</h2>
@@ -228,6 +244,7 @@ export default function Dashboard() {
             {byService.map(([s, n]) => <span key={s} className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}><span>{s}</span><span className="badge badge-tint">{n}</span></span>)}
           </section>
         </div>
+        )}
         </div>
 
         <div className="stack gap-20 dash-col" style={{ flex: '1 1 320px', minWidth: 0 }}>
