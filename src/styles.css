@@ -1642,3 +1642,10 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .job-mobile-bar .job-st-draft { color: var(--warn); }
   .job-mobile-bar .job-st-closed { color: var(--muted); }
 }
+
+/* Leads: card list beside the open lead on desktop (when the table would not fit) */
+.lead-items-wide .lead-item { cursor: pointer; transition: background 0.12s; }
+.lead-items-wide .lead-item:hover { background: #f7f9fe; }
+.lead-items-wide .lead-item.selected { background: var(--tint); box-shadow: inset 3px 0 0 var(--navy); }
+.lead-items-wide .lead-item.selected .avatar-sm { background: var(--navy); color: #fff; }
+.lead-items-wide .lead-item-main { cursor: pointer; }

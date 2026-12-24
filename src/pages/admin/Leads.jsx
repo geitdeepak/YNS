@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import useNarrow from '../../lib/useNarrow';
@@ -181,6 +181,17 @@ export default function Leads() {
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const narrow = useNarrow();
+  // When the open lead takes space beside the list, the table may not fit; use the card list then.
+  const listRef = useRef(null);
+  const [listW, setListW] = useState(1000);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !('ResizeObserver' in window)) return undefined;
+    const ro = new ResizeObserver(([e]) => setListW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cards = narrow || listW < 760;
   const [showFilters, setShowFilters] = useState(false);
   const [flash, setFlash] = useFlash();
 
@@ -275,7 +286,7 @@ export default function Leads() {
       </div>
 
       <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
-        <section className="panel" style={{ flex: '999 1 600px', minWidth: 0, overflow: 'hidden' }}>
+        <section className="panel" ref={listRef} style={{ flex: '999 1 600px', minWidth: 0, overflow: 'hidden' }}>
           <div className="lead-tabs" role="tablist" aria-label="Lead status">
             {VIEWS.map(([k, label, test]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={(e) => { setView(k); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}>
@@ -306,8 +317,8 @@ export default function Leads() {
             </select>
             </>}
           </div>
-          {narrow ? (
-            <ul className="lead-items">
+          {cards ? (
+            <ul className={`lead-items${narrow ? '' : ' lead-items-wide'}`}>
               {rows.length === 0 && (
                 <li className="pub-empty">
                   <span className="muted">{leads.length ? 'No leads match these filters.' : 'No leads yet. Enquiries from the website, chatbot and WhatsApp appear here.'}</span>
@@ -315,7 +326,7 @@ export default function Leads() {
                 </li>
               )}
               {rows.map((l) => (
-                <li key={l.id} className={`lead-item${l.st === 'New' ? ' unread' : ''}`}>
+                <li key={l.id} className={`lead-item${l.st === 'New' ? ' unread' : ''}${!narrow && sel?.id === l.id ? ' selected' : ''}`}>
                   <button type="button" className="lead-item-main" onClick={() => pick(l.id)}>
                     <span className="avatar avatar-sm">{initials(l.n)}</span>
                     <span className="stack grow" style={{ gap: 3, minWidth: 0 }}>
