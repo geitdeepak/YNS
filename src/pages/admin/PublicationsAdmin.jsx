@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { AdminHeader } from './AdminLayout';
@@ -39,6 +39,14 @@ export default function PublicationsAdmin() {
   const [sort, setSort] = useState('recent');
   const [q, setQ] = useState('');
   const [flash, setFlash] = useFlash();
+  const [menu, setMenu] = useState(null);
+  // Close the phone "⋯" menu on any outside tap.
+  useEffect(() => {
+    if (!menu) return undefined;
+    const close = (e) => { if (!e.target.closest('.pub-menu')) setMenu(null); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [menu]);
 
   const VIEWS = useMemo(() => [
     ['All', 'All', () => true],
@@ -86,7 +94,7 @@ export default function PublicationsAdmin() {
       <div className={`insight${liveToFix.length || lastGap === null || lastGap > 30 ? '' : ' calm'}`}>
         <span className="insight-ic"><Icon name={liveToFix.length ? 'bulb' : 'calendar'} size={20} /></span>
         <p className="grow">
-          {lastGap === null ? <>Nothing is published yet. </> : <>Last published <b>{lastGap === 0 ? 'today' : `${lastGap} day${lastGap > 1 ? 's' : ''} ago`}</b> — “{live[0].title}”. </>}
+          {lastGap === null ? <>Nothing is published yet. </> : <>Last published <b>{lastGap === 0 ? 'today' : `${lastGap} day${lastGap > 1 ? 's' : ''} ago`}</b><span className="hide-sm"> — “{live[0].title}”</span>. </>}
           {next ? <>Next up: <b>{next.type.toLowerCase()} {when(next).split(' · ')[0].toLowerCase()}</b>. </> : <>Nothing is scheduled — regular posts help the site rank in search. </>}
           {liveToFix.length > 0 && <><b>{liveToFix.length} live item{liveToFix.length > 1 ? 's' : ''}</b> still {liveToFix.length > 1 ? 'show' : 'shows'} placeholder text and {liveToFix.length > 1 ? 'are' : 'is'} hidden from Google.</>}
         </p>
@@ -111,7 +119,7 @@ export default function PublicationsAdmin() {
       <section className="panel" style={{ overflow: 'hidden' }}>
         <div className="lead-tabs" role="tablist" aria-label="Publication status">
           {VIEWS.map(([k, label]) => (
-            <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>
+            <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={(e) => { setView(k); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}>
               {label}<span className={`cnt${k === 'Fix' && count(k) ? ' hot' : ''}`}>{count(k)}</span>
             </button>
           ))}
@@ -141,21 +149,22 @@ export default function PublicationsAdmin() {
           {rows.map((p) => {
             const issues = problems(p);
             return (
-              <li key={p.id} className="pub-row">
+              <li key={p.id} className={`pub-row${menu === p.id ? ' menu-open' : ''}`}>
                 <Link to={`/admin/publications/${p.id}`} className="pub-row-main">
                   <span className="pub-row-thumb" style={{ backgroundImage: `url(${coverFor(p)})` }} aria-hidden="true" />
                   <span className="stack grow" style={{ gap: 4, minWidth: 0 }}>
                     <span className="row wrap gap-6 pub-row-meta">
                       <span className="badge badge-tint">{p.type}</span>
+                      <span className="show-sm"><StatusBadge s={isLive(p) ? 'Published' : p.status} /></span>
                       {(p.topics || []).slice(0, 2).map((t) => <span key={t} className="muted">{t}</span>)}
                       {p.email && <span className="badge badge-blue"><Icon name="mail" size={12} />For newsletter</span>}
                     </span>
                     <b className="pub-row-title">{p.title || '(Untitled)'}</b>
                     {p.summary && !/^\[.*\]$/.test(p.summary.trim()) && <span className="muted pub-row-sum">{p.summary}</span>}
                     <span className="row wrap gap-6 pub-row-foot">
-                      <span className="muted">{p.author}</span>
-                      <span className="muted">· {when(p)}</span>
-                      {!placeholderBody(p.body) && <span className="muted">· {readingTime(p.body)} min read</span>}
+                      <span className="muted m">{p.author}</span>
+                      <span className="muted m">{when(p)}</span>
+                      {!placeholderBody(p.body) && <span className="muted m">{readingTime(p.body)} min read</span>}
                       {p.titleHi && <span className="badge badge-grey">हिंदी</span>}
                       {issues.length > 0 && <span className="badge badge-warn" title="Shown on the site but hidden from Google until filled in">To finish: {issues.join(', ')}</span>}
                     </span>
@@ -163,7 +172,18 @@ export default function PublicationsAdmin() {
                 </Link>
                 <span className="pub-row-side">
                   <StatusBadge s={isLive(p) ? 'Published' : p.status} />
-                  <span className="row gap-6">
+                  <span className="pub-menu show-sm">
+                    <button type="button" className="icon-btn pub-act" aria-haspopup="menu" aria-expanded={menu === p.id} aria-label={`More actions for ${p.title}`} onClick={() => setMenu(menu === p.id ? null : p.id)}>⋯</button>
+                    {menu === p.id && (
+                      <span className="pub-menu-list" role="menu">
+                        <Link role="menuitem" to={`/admin/publications/${p.id}`}><Icon name="edit" size={15} />Edit</Link>
+                        {isLive(p) && <a role="menuitem" href={`/publications/${p.id}`} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} />View on website</a>}
+                        <button role="menuitem" type="button" onClick={() => { setMenu(null); duplicate(p); }}><Icon name="doc" size={15} />Duplicate as draft</button>
+                        <button role="menuitem" type="button" className="danger" onClick={() => { setMenu(null); remove(p); }}><Icon name="trash" size={15} />Delete</button>
+                      </span>
+                    )}
+                  </span>
+                  <span className="row gap-6 hide-sm">
                     {isLive(p) && <a href={`/publications/${p.id}`} target="_blank" rel="noopener noreferrer" className="icon-btn pub-act" aria-label={`View ${p.title} on the website`} title="View on website"><Icon name="external" size={15} /></a>}
                     <Link to={`/admin/publications/${p.id}`} className="icon-btn pub-act" aria-label={`Edit ${p.title}`} title="Edit"><Icon name="edit" size={15} /></Link>
                     <button type="button" className="icon-btn pub-act" onClick={() => duplicate(p)} aria-label={`Duplicate ${p.title}`} title="Duplicate as draft"><Icon name="doc" size={15} /></button>
