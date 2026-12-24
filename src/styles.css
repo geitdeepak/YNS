@@ -1885,3 +1885,46 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .values-grid { grid-template-columns: minmax(0, 1fr); }
   .about-stats b { font-size: 27px; }
 }
+
+/* Home page on phones */
+@media (max-width: 640px) {
+  /* Numbers card: smaller figures, "Pan-India" on one line */
+  .stats-band { padding: 18px 6px; row-gap: 14px; }
+  .stats-band .stat-num { font-size: 31px; line-height: 1.1; white-space: nowrap; }
+  .stats-band > div { padding: 4px 14px; }
+  .stats-band .muted { font-size: 13px !important; }
+  /* Trademark feature: a little tighter */
+  .practice-feature .display { font-size: 28px !important; }
+  .practice-feature { gap: 12px; }
+  .practice-feature .feature-art { width: 190px; right: -30px; bottom: -24px; }
+  /* Service cards as compact rows: icon | title + line | arrow */
+  .practice-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 14px 14px 16px; }
+  .practice-card .card-num { display: none; }
+  .practice-card .ic-badge { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; align-self: start; }
+  .practice-card .display { grid-column: 2; grid-row: 1; font-size: 17px !important; line-height: 1.25; }
+  .practice-card .muted { grid-column: 2; grid-row: 2; font-size: 13.5px !important; line-height: 1.45 !important; }
+  .practice-card .link-arrow { grid-column: 3; grid-row: 1 / span 2; margin: 0 !important; font-size: 0 !important; gap: 0; color: var(--navy); justify-self: end; }
+  .g4:has(.practice-card) { gap: 10px; }
+  .bento-cta { padding: 18px; gap: 14px; }
+  /* How it works: number beside each step */
+  .steps-grid { row-gap: 0; gap: 0; }
+  .steps-grid li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 16px 0; }
+  .steps-grid .big-num { font-size: 38px; grid-row: 1 / span 2; }
+  .steps-grid b { font-size: 17px; }
+  .steps-grid span:not(.big-num) { font-size: 14px; line-height: 1.5; }
+  .steps-dark .section-head { margin-bottom: 8px; }
+  /* Testimonials: lighter cards */
+  .testi-card { padding: 20px; gap: 14px; }
+  .testi-card .testi-mark { width: 40px; height: 40px; border-radius: 12px; }
+  .testi-card .testi-mark svg { width: 20px; height: 20px; }
+  .testi-card blockquote { font-size: 17.5px; }
+  .testi-grid { gap: 12px; }
+}
+@media (max-width: 640px) {
+  /* Home already shows these promises in the hero */
+  .section:not(.why-on-about) > .split > .why-art { display: none; }
+}
+@media (max-width: 360px) {
+  .stats-band .stat-num { font-size: 25px; }
+  .stats-band > div { padding: 4px 10px; }
+}
