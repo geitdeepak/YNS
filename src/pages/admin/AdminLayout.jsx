@@ -49,6 +49,8 @@ export default function AdminLayout() {
   const newCount = leads.filter((l) => l.st === 'New').length;
 
   useEffect(() => setOpen(false), [pathname]);
+  // Each admin page opens at the top, not at the previous page's scroll position.
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => { document.title = 'Y&S Legal — Admin'; }, []);
 
   return (
