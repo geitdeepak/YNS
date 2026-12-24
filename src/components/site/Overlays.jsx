@@ -192,8 +192,10 @@ export function EnquiryPopup() {
               <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>Share a few details and a lawyer will call you back — the first call is free.</p>
             </div>
             <label className="field"><span>Your name</span><input className="input input-sm" autoComplete="name" autoFocus placeholder="Enter your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-            <label className="field"><span>Phone number</span><input className="input input-sm" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-            <label className="field"><span>Email <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></span><input className="input input-sm" type="email" inputMode="email" autoCapitalize="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            <div className="enq-row">
+              <label className="field"><span>Phone number</span><input className="input input-sm" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+              <label className="field"><span>Email <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></span><input className="input input-sm" type="email" inputMode="email" autoCapitalize="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+            </div>
             <label className="field"><span>What kind of service do you need?</span>
               <select className="input input-sm" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>
                 <option value="">Choose a service area</option>
@@ -210,7 +212,7 @@ export function EnquiryPopup() {
             <div className="enquiry-alt">
               <a href={telHref(settings.phone)} className="btn btn-outline btn-sm"><Icon name="phone" size={15} />Call us</a>
               <a href={waHref(settings.whatsapp, settings.waMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" onClick={close}><Icon name="whatsapp" size={15} />WhatsApp</a>
-              {settings.chatEnabled && <button type="button" className="btn btn-navy btn-sm" onClick={() => { close(); openChat(); }}><Icon name="chat" size={15} />Ask our assistant</button>}
+              {settings.chatEnabled && <button type="button" className="btn btn-navy btn-sm" onClick={() => { close(); openChat(); }}><Icon name="chat" size={15} />Ask us</button>}
             </div>
             <p className="muted row gap-6" style={{ fontSize: 12 }}><Icon name="lock" size={13} />Please don’t share confidential details here.</p>
           </form>
