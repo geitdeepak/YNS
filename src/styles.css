@@ -1615,3 +1615,30 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .job-row-acts { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
   .job-row-acts .btn-label { display: none; }
 }
+
+/* Careers admin on phones */
+.app-panel-foot { display: none; }
+@media (max-width: 700px) {
+  .careers-filters .search-pill, .careers-filters select { flex: 1 1 100% !important; }
+  .app-row-job { font-size: 13px; }
+  .app-row-meta { gap: 4px 10px; font-size: 12px; }
+  .app-panel-head { padding: 12px 14px; }
+  .app-panel-body { gap: 18px; }
+  .app-stages { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px 2px; }
+  .app-stages button { flex: 0 0 auto; padding: 9px 15px; }
+  .app-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 14px; }
+  .app-dl .wide { grid-column: 1 / -1; }
+  .app-panel-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: #fff; font-size: 13px;
+  }
+  .app-panel-foot .btn { min-width: 110px; justify-content: center; }
+  .job-editor .grid-form-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .job-editor .grid-form-3 > :last-child { grid-column: 1 / -1; }
+  .job-mobile-bar { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) !important; align-items: center; }
+  .job-mobile-bar .btn { padding: 10px 12px; }
+  .job-mobile-bar select { height: 40px; min-height: 40px; padding-top: 0; padding-bottom: 0; font-weight: 600; }
+  .job-mobile-bar .job-st-open { color: var(--ok); }
+  .job-mobile-bar .job-st-draft { color: var(--warn); }
+  .job-mobile-bar .job-st-closed { color: var(--muted); }
+}

@@ -81,11 +81,11 @@ function ApplicationPanel({ app, job, onClose, onPrev, onNext, pos, total }) {
           </div>
 
           <dl className="app-dl">
-            <div><dt>Position</dt><dd>{job ? <Link to={`/admin/careers/jobs/${job.id}`}>{app.jobTitle}</Link> : app.jobTitle}</dd></div>
+            <div className="wide"><dt>Position</dt><dd>{job ? <Link to={`/admin/careers/jobs/${job.id}`}>{app.jobTitle}</Link> : app.jobTitle}</dd></div>
             <div><dt>Experience</dt><dd>{app.experience || '—'}</dd></div>
             <div><dt>City</dt><dd>{app.city || '—'}</dd></div>
+            <div className="wide"><dt>Email</dt><dd><a href={`mailto:${app.email}`} style={{ overflowWrap: 'anywhere' }}>{app.email}</a></dd></div>
             <div><dt>Phone</dt><dd><a href={telHref(app.phone)}>{app.phone}</a></dd></div>
-            <div><dt>Email</dt><dd><a href={`mailto:${app.email}`} style={{ overflowWrap: 'anywhere' }}>{app.email}</a></dd></div>
             <div><dt>Applied</dt><dd>{formatDate(app.at, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</dd></div>
           </dl>
 
@@ -124,6 +124,13 @@ function ApplicationPanel({ app, job, onClose, onPrev, onNext, pos, total }) {
 
           <button type="button" className="btn btn-danger btn-sm" style={{ alignSelf: 'flex-start', marginTop: 8 }} onClick={remove}><Icon name="trash" size={14} />Delete application</button>
         </div>
+        {total > 1 && (
+          <div className="app-panel-foot">
+            <button type="button" className="btn btn-outline btn-sm" onClick={onPrev} disabled={!onPrev}><span style={{ display: 'inline-flex' }}><Icon name="back" size={15} /></span>Previous</button>
+            <span className="muted tnum">{pos} of {total}</span>
+            <button type="button" className="btn btn-outline btn-sm" onClick={onNext} disabled={!onNext}>Next<span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="back" size={15} /></span></button>
+          </div>
+        )}
         {flash}
       </aside>
     </>
@@ -221,7 +228,7 @@ export default function CareersAdmin() {
               </button>
             ))}
           </div>
-          <div className="lead-filters">
+          <div className="lead-filters careers-filters">
             <label className="search-pill" style={{ flex: '1 1 220px' }}>
               <Icon name="search" size={16} /><span className="sr">Search applications</span>
               <input placeholder="Search name, email, city or reference" value={q} onChange={(e) => setQ(e.target.value)} style={{ fontSize: 14, padding: '10px 0' }} />
@@ -348,7 +355,9 @@ export function JobEditor() {
   const [flash, setFlash] = useFlash();
   const put = (patch) => setF((x) => ({ ...x, ...patch }));
   const set = (k) => (e) => put({ [k]: e.target.value });
-  const dirty = JSON.stringify(f) !== JSON.stringify(existing ? { ...EMPTY_JOB, ...existing } : EMPTY_JOB);
+  // Only the fields on the form count (not the saved/created times).
+  const base = existing ? { ...EMPTY_JOB, ...existing } : EMPTY_JOB;
+  const dirty = Object.keys(EMPTY_JOB).some((k) => String(f[k] ?? '').trim() !== String(base[k] ?? '').trim());
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -404,6 +413,14 @@ export function JobEditor() {
       <AdminHeader title={isNew ? 'New job' : 'Edit job'} subtitle={isNew ? 'It appears on the Careers page with its own Apply form' : `${(() => { const n = applications.filter((a) => a.jobId === id).length; return `${n} application${n === 1 ? '' : 's'}`; })()} · last saved ${timeAgo(existing.updatedAt)}`}>
         <Link to="/admin/careers?tab=jobs" className="btn btn-outline btn-sm"><Icon name="back" size={15} /><span className="btn-label">All jobs</span></Link>
       </AdminHeader>
+
+      <div className="editor-mobile-bar job-mobile-bar">
+        <Link to="/admin/careers?tab=jobs" className="btn btn-outline btn-sm"><Icon name="back" size={15} />Jobs</Link>
+        <select className={`input input-sm job-st-${f.status.toLowerCase()}`} value={f.status} onChange={set('status')} aria-label="Status">
+          <option value="Open">Open</option><option value="Draft">Draft</option><option value="Closed">Closed</option>
+        </select>
+        <button type="button" className="btn btn-navy btn-sm" onClick={() => save(false)} disabled={!dirty && !isNew}>{isNew ? 'Create' : dirty ? 'Save' : 'Saved'}</button>
+      </div>
 
       <div className="job-editor">
         <div className="stack gap-20" style={{ minWidth: 0 }}>
