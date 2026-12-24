@@ -116,13 +116,16 @@ export function CookieModal() {
 
 /* Floating chat button + popover (desktop), WhatsApp FAB, and bottom quick-contact bar (mobile). */
 // Closing hides it for this visit (browser session); submitting hides it for good.
-const ENQUIRY_CLOSED_KEY = 'yns-enquiry-closed';
-const ENQUIRY_SENT_KEY = 'yns-enquiry-sent';
-const enquiryDone = () => sessionStorage.getItem(ENQUIRY_CLOSED_KEY) || localStorage.getItem(ENQUIRY_SENT_KEY);
+// Closed or sent on this page load. Kept in memory only, so every refresh (or new visit) shows the
+// pop-up again, while moving between pages of the site does not.
+let enquiryDoneThisLoad = false;
+const enquiryDone = () => enquiryDoneThisLoad;
+// Older versions remembered it in the browser; clear that so those visitors see it again too.
+try { sessionStorage.removeItem('yns-enquiry-closed'); localStorage.removeItem('yns-enquiry-sent'); } catch { /* storage blocked */ }
 
 /*
  * "Tell us what you need" — opens by itself for new visitors a few seconds after they arrive
- * (after the disclaimer). Closing or submitting it is remembered, so it does not come back.
+ * (after the disclaimer), on every page load. Once closed or sent it stays away until the next refresh.
  */
 export function EnquiryPopup() {
   const { disclaimerOk, openChat, chat, cookieModal } = useUI();
@@ -143,7 +146,7 @@ export function EnquiryPopup() {
     return () => clearTimeout(id);
   }, [eligible, open, chat.open, cookieModal, settings.enquiryPopupDelay]);
 
-  const close = () => { sessionStorage.setItem(ENQUIRY_CLOSED_KEY, '1'); setOpen(false); };
+  const close = () => { enquiryDoneThisLoad = true; setOpen(false); };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -163,7 +166,7 @@ export function EnquiryPopup() {
     if (!f.service) return setErr('Please choose a service area.');
     if (!f.consent) return setErr('Please give consent so we can contact you.');
     addLead({ n: f.name.trim(), p: f.phone.trim(), s: f.service, src: 'Website form', m: 'Enquiry from the “Tell us what you need” pop-up.' });
-    localStorage.setItem(ENQUIRY_SENT_KEY, '1');
+    enquiryDoneThisLoad = true;
     setErr(''); setSent(true);
   };
 

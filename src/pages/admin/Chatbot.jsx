@@ -114,7 +114,7 @@ export function ChatbotSettings() {
               <Toggle checked={!!draft.chatEnabled} onChange={(v) => put({ chatEnabled: v })} label="Floating assistant button"
                 hint="The chat bubble in the corner of every page. The home page assistant and the /assistant page stay available either way." />
               <Toggle checked={draft.enquiryPopup !== false} onChange={(v) => put({ enquiryPopup: v })} label="Open “Tell us what you need” automatically"
-                hint="Once per visit, after the disclaimer. It stops appearing for a visitor once they send it.">
+                hint="Every time someone opens or refreshes the website, after the disclaimer. Once closed or sent, it stays away while they browse other pages.">
                 {draft.enquiryPopup !== false && (
                   <span className="row wrap gap-10" style={{ marginTop: 10, alignItems: 'center' }}>
                     <span className="muted" style={{ fontSize: 13 }}>Open after</span>
