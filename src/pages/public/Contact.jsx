@@ -183,19 +183,22 @@ export default function Contact() {
             <ContactForm key={`${tab}-${preset}`} mode={tab} preset={preset} />
           </div>
           <div className="aside stack gap-16">
-            <div className="card" style={{ overflow: 'hidden' }}>
-              <iframe title="Office location" style={{ border: 0, width: '100%', height: 220, display: 'block', background: 'var(--tint)' }} loading="lazy"
+            <div className="card office-card" style={{ overflow: 'hidden' }}>
+              <iframe title="Office location" className="office-map" style={{ border: 0, width: '100%', height: 220, display: 'block', background: 'var(--tint)' }} loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(settings.address.replace(/\[.*?\],?\s*/g, '') || 'Delhi NCR')}&output=embed`} />
               <div className="stack gap-10 muted" style={{ padding: 22, fontSize: 15, lineHeight: 1.6 }}>
                 <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>Visit our office</h2>
                 <p>{settings.address}</p>
                 <p>{settings.hours}</p>
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="link-arrow" style={{ color: 'var(--blue)' }}>Get directions <Icon name="arrow" size={16} /></a>
+                <div className="office-acts">
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="link-arrow" style={{ color: 'var(--blue)' }}>Get directions <Icon name="arrow" size={16} /></a>
+                  <a href={telHref(settings.phone)} className="office-call"><Icon name="phone" size={16} />Call before you visit</a>
+                </div>
               </div>
             </div>
-            <div className="stack gap-10" style={{ background: 'var(--soft)', borderRadius: 24, padding: 22 }}>
+            <div className="stack gap-10 next-box" style={{ background: 'var(--soft)', borderRadius: 24, padding: 22 }}>
               <b className="display" style={{ fontSize: 17 }}>What happens next</b>
-              <ol className="muted stack gap-6" style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.5 }}>
+              <ol className="muted stack gap-6 next-steps" style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.5 }}>
                 <li>We read your query the same day.</li>
                 <li>A lawyer replies within one working day.</li>
                 <li>You get a clear next step, with no obligation.</li>

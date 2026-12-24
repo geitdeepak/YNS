@@ -1985,3 +1985,21 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .g3:has(.intl-card) { gap: 10px; }
 }
 @media (max-width: 640px) { .intl-steps { padding-top: 48px !important; } }
+
+/* Contact page — office card & next steps */
+.office-call { display: none; }
+@media (max-width: 700px) {
+  .office-map { height: 170px !important; }
+  .office-card > .stack { padding: 16px 18px 18px !important; font-size: 14.5px !important; }
+  .office-card h2 { font-size: 18px !important; }
+  .office-acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  .office-acts a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; padding: 0 10px; text-align: center; line-height: 1.2; }
+  .office-acts .link-arrow { background: var(--navy); color: #fff !important; }
+  .office-acts .office-call { display: inline-flex; border: 1px solid var(--line-2); color: var(--navy); background: #fff; }
+  /* What happens next: numbered circles */
+  .next-box { padding: 18px !important; border-radius: 18px !important; }
+  .next-steps { list-style: none; padding-left: 0 !important; counter-reset: nx; gap: 10px !important; }
+  .next-steps li { counter-increment: nx; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: center; color: var(--ink); }
+  .next-steps li::before { content: counter(nx); width: 26px; height: 26px; border-radius: 999px; background: #fff; border: 2px solid var(--blue); color: var(--navy); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .next-steps li:last-child::before { background: var(--navy); border-color: var(--navy); color: #fff; }
+}
