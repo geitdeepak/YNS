@@ -223,7 +223,7 @@ export default function Visitors() {
 
   return (
     <>
-      <AdminHeader title="Visitors" subtitle="Where people visit the website from — by country, region and city" />
+      <AdminHeader title="Visitors" subtitle={narrow ? null : 'Where people visit the website from — by country, region and city'} />
 
       <div className="vis-toolbar">
         <div className="seg" role="group" aria-label="Date range">
@@ -243,7 +243,7 @@ export default function Visitors() {
       {r?.demo && (
         <div className="note row gap-10" style={{ alignItems: 'flex-start', background: 'var(--warn-bg)', color: 'var(--warn)' }}>
           <Icon name="settings" size={18} />
-          <span><b>Demo data.</b> {state.reason === 'not-configured'
+          <span><b>Demo data.</b> {narrow ? 'Real numbers appear once visitor storage is connected on Vercel.' : state.reason === 'not-configured'
             ? 'Tracking is live but storage is not connected yet: in Vercel, add Upstash Redis (Storage) and a STATS_KEY environment variable, then redeploy.'
             : 'Real numbers appear once the site is deployed on Vercel with Upstash Redis connected (README → Visitor statistics).'}</span>
         </div>

@@ -1246,3 +1246,20 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .member-card { padding: 12px; gap: 12px; }
   .member-ctrls .btn-danger { padding: 6px 12px; }
 }
+
+/* Visitors on phones: country and region rows on two lines (name + visits, then bar + share + change) */
+@media (max-width: 700px) {
+  .vis-body .rank-table, .vis-body .rank-table tbody { display: block; }
+  .vis-body .rank-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "bar bar"; gap: 6px 12px; align-items: center; padding: 9px 8px; border-radius: 12px; }
+  .vis-body .rank-table td { padding: 0 !important; background: none !important; border-radius: 0 !important; }
+  .vis-body .rank-table .rank-name { grid-area: name; min-width: 0 !important; display: flex; align-items: center; overflow: hidden; }
+  .vis-body .rank-table .rank-name > span { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .vis-body .rank-table .rank-bar-cell { grid-area: bar; }
+  .vis-body .rank-table .rank-val { grid-area: val; display: flex; align-items: center; gap: 8px; }
+  .vis-body .rank-table .rank-val > span { display: inline-block !important; margin: 0; min-width: 0; }
+  .vis-body .rank-table .rank-val .delta { display: inline-block !important; margin: 0; }
+  .vis-body .rank-table.compact .rank-val > span:not([class]) { display: inline-block !important; }
+  .vis-body .rank-table.selectable tbody tr:hover, .vis-body .rank-table.selectable tbody tr:focus-visible { background: var(--soft); }
+  .vis-body .rank-table.selectable tbody tr.selected { background: var(--tint); }
+  .vis-body .rank-table.selectable tbody tr { -webkit-tap-highlight-color: transparent; }
+}
