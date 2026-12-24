@@ -61,6 +61,7 @@ export function ChatbotSettings() {
   const [greetLang, setGreetLang] = useState('en');
   const [restart, setRestart] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState('settings'); // phones only: settings | preview | activity
   const put = (patch) => setDraft({ ...draft, ...patch });
   const waErr = waProblem(draft.whatsapp);
   const link = waHref(draft.whatsapp, draft.waMessage);
@@ -82,20 +83,27 @@ export function ChatbotSettings() {
   return (
     <>
       <AdminHeader title="Chatbot & WhatsApp" subtitle="How the assistant greets visitors, and where WhatsApp chats go">
-        <button type="button" className="btn btn-navy btn-sm" disabled={!dirty} onClick={doSave}>Save changes</button>
+        <button type="button" className="btn btn-navy btn-sm hide-sm" disabled={!dirty} onClick={doSave}>Save changes</button>
       </AdminHeader>
 
-      <div className="status-strip">
+      <div className={`cb-page tab-${tab}`}>
+      <div className="seg cb-tabs show-sm" role="tablist" aria-label="Sections">
+        {[['settings', 'Settings'], ['preview', 'Preview'], ['activity', 'Activity']].map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{l}</button>
+        ))}
+      </div>
+
+      <div className="status-strip cb-settings">
         <span className={`status-pill${draft.chatEnabled ? ' on' : ''}`}><i />Assistant {draft.chatEnabled ? 'on' : 'off'}</span>
         <span className={`status-pill${draft.enquiryPopup !== false ? ' on' : ''}`}><i />Pop-up {draft.enquiryPopup !== false ? `after ${delay}s` : 'off'}</span>
         <span className={`status-pill${waErr ? ' warn' : ' on'}`}><i />WhatsApp {waErr ? 'needs a valid number' : prettyNumber(draft.whatsapp)}</span>
       </div>
 
-      <Performance leads={leads} />
+      <div className="cb-activity"><Performance leads={leads} /></div>
 
       <div className="row wrap gap-20" style={{ alignItems: 'flex-start' }}>
         <div className="stack gap-20" style={{ flex: '999 1 440px', minWidth: 0 }}>
-          <section className="panel">
+          <section className="panel cb-settings">
             <div className="panel-head"><span className="stack gap-6"><h2>On the website</h2><span className="muted" style={{ fontSize: 13 }}>What new visitors see</span></span></div>
             <div className="setting-list">
               <Toggle checked={!!draft.chatEnabled} onChange={(v) => put({ chatEnabled: v })} label="Floating assistant button"
@@ -115,7 +123,7 @@ export function ChatbotSettings() {
             </div>
           </section>
 
-          <section className="panel panel-pad stack gap-14">
+          <section className="panel panel-pad stack gap-14 cb-settings">
             <span className="row gap-10"><span className="wa-dot"><Icon name="whatsapp" size={18} /></span><span className="stack gap-6"><h2 style={{ fontSize: 18 }}>WhatsApp</h2><span className="muted" style={{ fontSize: 13 }}>Every WhatsApp button on the site opens a chat with this number</span></span></span>
             <label className="field"><span>WhatsApp Business number <span className="muted" style={{ fontWeight: 400 }}>— country code + number, digits only</span></span>
               <input className="input" inputMode="numeric" value={draft.whatsapp} aria-invalid={!!waErr} onChange={(e) => put({ whatsapp: e.target.value.replace(/[\s+()-]/g, '') })} placeholder="919876543210" />
@@ -137,7 +145,7 @@ export function ChatbotSettings() {
             <p className="muted" style={{ fontSize: 13 }}>The chat link works anywhere — email signatures, visiting cards, Instagram bio.</p>
           </section>
 
-          <section className="panel panel-pad stack gap-14">
+          <section className="panel panel-pad stack gap-14 cb-settings">
             <div className="row wrap gap-10" style={{ justifyContent: 'space-between' }}>
               <span className="stack gap-6"><h2 style={{ fontSize: 18 }}>Assistant greeting</h2><span className="muted" style={{ fontSize: 13 }}>The first message in the chat, in the visitor’s language</span></span>
               <span className="seg seg-sm" role="group" aria-label="Language">
@@ -154,9 +162,10 @@ export function ChatbotSettings() {
             </label>
             {!draft.chatGreetingHi?.trim() && <p className="note">The Hindi greeting is empty — Hindi visitors would see a blank first message.</p>}
             <p className="note">The assistant recognises trademarks, patents, copyright, company set-up, contracts, property/RERA and disputes. It never gives legal advice — it hands visitors to a lawyer, and every hand-off becomes a lead.</p>
+            <button type="button" className="btn btn-outline btn-sm show-sm" style={{ alignSelf: 'flex-start' }} onClick={() => { setTab('preview'); window.scrollTo({ top: 0 }); }}><Icon name="chat" size={15} />Try it in the preview</button>
           </section>
 
-          <div className="row wrap gap-20" style={{ alignItems: 'stretch' }}>
+          <div className="row wrap gap-20 cb-activity" style={{ alignItems: 'stretch' }}>
             <section className="panel" style={{ flex: '1 1 300px', minWidth: 0 }}>
               <div className="panel-head"><span className="stack gap-6"><h2>What people ask about</h2><span className="muted" style={{ fontSize: 13 }}>All chatbot & WhatsApp leads</span></span></div>
               <div style={{ padding: '0 20px 16px' }}>
@@ -181,15 +190,17 @@ export function ChatbotSettings() {
           </div>
         </div>
 
-        <aside className="chat-preview" aria-label="Live preview">
+        <aside className="chat-preview cb-preview" aria-label="Live preview">
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
             <span className="stack" style={{ gap: 2 }}><b>Live preview</b><span className="muted" style={{ fontSize: 12 }}>{dirty ? 'Showing your unsaved changes' : 'As visitors see it now'} · test chats don’t create leads</span></span>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setRestart((k) => k + 1)}>Restart</button>
           </div>
-          <div style={{ height: 560 }}>
+          <div className="chat-preview-box">
             <ChatPanel key={`${restart}-${draft.chatGreeting}-${draft.chatGreetingHi}`} compact demo override={draft} />
           </div>
         </aside>
+      </div>
+
       </div>
 
       <SaveBar dirty={dirty} onSave={doSave} onDiscard={reset} />

@@ -1162,3 +1162,15 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
 }
 .sub-email { font-weight: 600; overflow-wrap: normal; word-break: normal; min-width: 0; }
 @media (max-width: 700px) { .sub-email { font-size: 14px; } }
+
+/* Chatbot & WhatsApp: tabs on phones */
+.cb-page { display: flex; flex-direction: column; gap: 20px; }
+.chat-preview-box { height: 560px; }
+@media (max-width: 700px) {
+  .cb-tabs { display: flex !important; width: 100%; position: sticky; top: 76px; z-index: 20; box-shadow: 0 6px 18px rgba(10, 30, 80, 0.08); }
+  .cb-tabs button { flex: 1 1 0; }
+  .cb-page:not(.tab-settings) .cb-settings,
+  .cb-page:not(.tab-activity) .cb-activity,
+  .cb-page:not(.tab-preview) .cb-preview { display: none !important; }
+  .chat-preview-box { height: max(420px, calc(100dvh - 380px)); }
+}
