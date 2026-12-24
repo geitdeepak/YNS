@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import PageHero from '../../components/site/PageHero';
@@ -22,43 +22,91 @@ function ServiceLeadForm({ page }) {
   const { addLead, subscribe, settings } = useData();
   const empty = { name: '', phone: '', email: '', brand: '', message: '', consent: false, newsletter: false };
   const [f, setF] = useState(empty);
-  const [err, setErr] = useState('');
-  const [sent, setSent] = useState(false);
+  const [errs, setErrs] = useState({});
+  const [sent, setSent] = useState('');
+  const formRef = useRef(null);
+  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); if (errs[k]) setErrs({ ...errs, [k]: '' }); };
 
   const submit = (e) => {
     e.preventDefault();
-    if (!f.name.trim()) return setErr('Please enter your name.');
-    if (!isPhone(f.phone)) return setErr('Please enter a valid mobile number.');
-    if (f.email && !isEmail(f.email)) return setErr('Please check your email address.');
-    if (!f.consent) return setErr('Please give consent so we can reply to your query.');
+    const x = {};
+    if (!f.name.trim()) x.name = 'Please enter your name.';
+    if (!isPhone(f.phone)) x.phone = 'Please enter a valid mobile number (10 digits).';
+    if (f.email.trim() && !isEmail(f.email)) x.email = 'Please check your email address, or leave it empty.';
+    if (!f.consent) x.consent = 'Please tick the consent box so we can reply.';
+    setErrs(x);
+    const first = Object.keys(x)[0];
+    if (first) {
+      setTimeout(() => {
+        const el = formRef.current?.querySelector(`[name="${first}"]`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus({ preventScroll: true });
+      }, 30);
+      return;
+    }
     addLead({
-      n: f.name.trim(), p: f.phone.trim(), e: f.email.trim(), s: page.service, src: 'Website form',
+      n: f.name.trim(), p: f.phone.trim(), e: f.email.trim().toLowerCase(), s: page.service, src: 'Website form',
       m: [f.brand && `Brand: ${f.brand}`, f.message].filter(Boolean).join(' — ') || `Requested a call about ${page.short.toLowerCase()}.`,
     });
     if (f.newsletter && isEmail(f.email)) subscribe(f.email, 'Service page');
-    setSent(true); setErr(''); setF(empty);
+    setSent(f.name.trim().split(' ')[0]); setErrs({}); setF(empty);
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30);
   };
+  const er = (k) => errs[k] && <span className="error-text">{errs[k]}</span>;
 
   return (
-    <aside className="aside float-panel service-form" style={{ overflow: 'hidden', boxShadow: '0 24px 60px rgba(10,30,80,.14)' }}>
-      <div className="dots stack gap-6" style={{ padding: '24px 26px' }}>
+    <aside id="enquire" className="aside float-panel service-form" style={{ overflow: 'hidden', boxShadow: '0 24px 60px rgba(10,30,80,.14)' }}>
+      <div className="dots stack gap-6 svc-form-head">
         <h2 style={{ fontSize: 23, fontWeight: 700 }}>{page.formTitle}</h2>
         <p style={{ fontSize: 14, color: 'rgba(255,255,255,.82)' }}>Free first call. Reply within one working day.</p>
       </div>
-      <form className="stack gap-12" style={{ padding: '24px 26px' }} onSubmit={submit} noValidate>
-        {sent && <div className="success-box" role="status">Thank you — a lawyer will call you within one working day.</div>}
-        <label className="field"><span>Full name</span><input className="input" autoComplete="name" placeholder="Your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-        <label className="field"><span>Mobile number</span><input className="input" inputMode="tel" autoComplete="tel" placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-        <label className="field"><span>Email</span><input className="input" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-        {page.brandField && <label className="field"><span>Brand name (optional)</span><input className="input" placeholder="e.g. GreenLeaf" value={f.brand} onChange={(e) => setF({ ...f, brand: e.target.value })} /></label>}
-        <label className="field"><span>Your message</span><textarea className="input" rows={3} placeholder="Tell us briefly what you need — avoid confidential details" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></label>
-        <ConsentChecks value={f} onChange={setF} />
-        {err && <p className="error-text" role="alert">{err}</p>}
+      {sent ? (
+        <div className="stack gap-12 svc-form-body svc-done" ref={formRef} role="status">
+          <span className="apply-done-ic" style={{ alignSelf: 'center' }}><Icon name="check" size={26} /></span>
+          <b className="display" style={{ fontSize: 20, textAlign: 'center' }}>Thank you, {sent} — your query is in</b>
+          <p className="muted" style={{ textAlign: 'center', lineHeight: 1.6, margin: 0 }}>A lawyer will call you within one working day. If it is urgent, message us on WhatsApp.</p>
+          <a href={waHref(settings.whatsapp, page.waText)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><Icon name="whatsapp" />Chat on WhatsApp</a>
+          <button type="button" className="btn btn-outline" onClick={() => setSent('')}>Send another query</button>
+        </div>
+      ) : (
+      <form className="stack gap-12 svc-form-body svc-form" onSubmit={submit} noValidate ref={formRef}>
+        <label className="field"><span>Full name</span><input className="input" name="name" autoComplete="name" enterKeyHint="next" placeholder="Your name" value={f.name} onChange={set('name')} aria-invalid={!!errs.name} />{er('name')}</label>
+        <label className="field"><span>Mobile number</span><input className="input" name="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="+91 98XXX XXXXX" value={f.phone} onChange={set('phone')} aria-invalid={!!errs.phone} />{er('phone')}</label>
+        <label className="field"><span>Email <span className="opt">(optional)</span></span><input className="input" name="email" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="email" enterKeyHint="next" placeholder="you@example.com" value={f.email} onChange={set('email')} aria-invalid={!!errs.email} />{er('email')}</label>
+        {page.brandField && <label className="field"><span>Brand name <span className="opt">(optional)</span></span><input className="input" name="brand" enterKeyHint="next" placeholder="e.g. GreenLeaf" value={f.brand} onChange={set('brand')} /></label>}
+        <label className="field"><span>Your message <span className="opt">(optional)</span></span><textarea className="input" name="message" rows={3} placeholder="Tell us briefly what you need — avoid confidential details" value={f.message} onChange={set('message')} /></label>
+        <div className={`consent-box${errs.consent ? ' bad' : ''}`}>
+          <ConsentChecks value={f} name="consent" onChange={(v) => { setF(v); if (v.consent && errs.consent) setErrs({ ...errs, consent: '' }); }} />
+        </div>
+        {er('consent')}
         <button type="submit" className="btn btn-primary">Send my query</button>
         <a href={waHref(settings.whatsapp, page.waText)} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><Icon name="whatsapp" />Chat on WhatsApp</a>
         <p className="muted row gap-6" style={{ fontSize: 12, justifyContent: 'center' }}><Icon name="lock" size={14} />Confidential · reply within 1 working day</p>
       </form>
+      )}
     </aside>
+  );
+}
+
+/* Phones: the form sits at the end of a long page, so offer a shortcut near the top. */
+function QuickEnquire({ page }) {
+  const { settings } = useData();
+  const go = () => {
+    const el = document.getElementById('enquire');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => el?.querySelector('input[name="name"]')?.focus({ preventScroll: true }), 600);
+  };
+  return (
+    <div className="svc-quick">
+      <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+        <b className="display">{page.formTitle}</b>
+        <span className="muted">Free first call · reply within one working day</span>
+      </span>
+      <span className="svc-quick-acts">
+        <button type="button" className="btn btn-primary btn-sm" onClick={go}>Request a call back</button>
+        <a href={waHref(settings.whatsapp, page.waText)} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm" aria-label="WhatsApp"><Icon name="whatsapp" size={16} />WhatsApp</a>
+      </span>
+    </div>
   );
 }
 
@@ -89,6 +137,7 @@ export default function ServiceDetail({ slug: fixedSlug }) {
       <section className="container" style={{ paddingTop: 64, paddingBottom: 96 }}>
         <div className="two-col" style={{ gap: 56 }}>
           <div className="main stack" style={{ gap: 56 }}>
+            <QuickEnquire page={page} />
             <img className="service-banner" src={SERVICE_IMAGES[slug] || '/img/brand.svg'} alt="" width="1200" height="630" />
             <div className="stack gap-16" style={{ marginTop: -24 }}>
               <p className="eyebrow">Why it matters</p>

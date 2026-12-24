@@ -119,7 +119,15 @@ export function CookieModal() {
 // Closed or sent on this page load. Kept in memory only, so every refresh (or new visit) shows the
 // pop-up again, while moving between pages of the site does not.
 let enquiryDoneThisLoad = false;
-const enquiryDone = () => enquiryDoneThisLoad;
+// Someone already typing in a form on the page (contact, service, careers…) shouldn't be interrupted by the pop-up.
+let usingAForm = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el?.matches?.('input, textarea, select') && el.closest('form') && !el.closest('.enquiry-modal, .chat-form')) usingAForm = true;
+  });
+}
+const enquiryDone = () => enquiryDoneThisLoad || usingAForm;
 // Older versions remembered it in the browser; clear that so those visitors see it again too.
 try { sessionStorage.removeItem('yns-enquiry-closed'); localStorage.removeItem('yns-enquiry-sent'); } catch { /* storage blocked */ }
 
@@ -142,7 +150,7 @@ export function EnquiryPopup() {
   useEffect(() => {
     if (!eligible || open || chat.open || cookieModal || enquiryDone()) return undefined;
     const delay = Math.max(0, Number(settings.enquiryPopupDelay ?? 4)) * 1000;
-    const id = setTimeout(() => setOpen(true), delay);
+    const id = setTimeout(() => { if (!enquiryDone()) setOpen(true); }, delay);
     return () => clearTimeout(id);
   }, [eligible, open, chat.open, cookieModal, settings.enquiryPopupDelay]);
 

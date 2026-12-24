@@ -1737,3 +1737,30 @@ a.contact-tile:hover { border-color: var(--blue); box-shadow: 0 12px 30px rgba(1
   .consent-box.bad .check:first-child { box-shadow: inset 0 0 0 1px var(--danger); }
   .contact-submit { align-self: stretch; justify-content: center; padding-top: 15px; padding-bottom: 15px; }
 }
+
+/* Service page enquiry form */
+.svc-form-head { padding: 24px 26px; }
+.svc-form-body { padding: 24px 26px; }
+.svc-form .opt, .contact-form .opt { font-weight: 400; color: var(--muted); }
+.svc-form .input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.1); }
+.svc-form .field .error-text { font-size: 13px; }
+#enquire { scroll-margin-top: 90px; }
+.svc-quick { display: none; }
+@media (max-width: 960px) {
+  .svc-quick {
+    display: flex; flex-direction: column; gap: 12px; padding: 16px; margin-bottom: -24px; border-radius: 20px;
+    background: var(--soft); border: 1px solid var(--line);
+  }
+  .svc-quick b { font-size: 18px; }
+  .svc-quick .muted { font-size: 13px; }
+  .svc-quick-acts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+  .svc-quick-acts .btn { justify-content: center; padding-top: 12px; padding-bottom: 12px; white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  .svc-form-head { padding: 20px 18px; }
+  .svc-form-head h2 { font-size: 21px !important; }
+  .svc-form-body { padding: 18px 16px 20px; }
+  .svc-form .consent-box .check { padding: 10px 12px; background: var(--soft); border-radius: 12px; font-size: 13px; }
+  .svc-form .consent-box .check input { width: 18px; height: 18px; }
+  .svc-form .btn { padding-top: 14px; padding-bottom: 14px; }
+}
