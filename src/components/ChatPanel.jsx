@@ -26,6 +26,14 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
   const [input, setInput] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', email: '', consent: false });
   const [formErr, setFormErr] = useState('');
+  const [badField, setBadField] = useState('');
+  const formRef = useRef(null);
+  // On phones, close the keyboard when the form appears so the whole form is visible.
+  useEffect(() => {
+    if (stage !== 'form' || typing) return;
+    if (window.matchMedia?.('(pointer: coarse)').matches && document.activeElement?.closest?.('.chat-form')) document.activeElement.blur();
+    setTimeout(() => formRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+  }, [stage, typing]);
   const bodyRef = useRef(null);
   const seeded = useRef(false);
 
@@ -84,11 +92,15 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
 
   const submitLead = (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return setFormErr('Please enter your name.');
-    if (!isPhone(form.phone)) return setFormErr('Please enter a valid mobile number.');
-    if (form.email.trim() && !isEmail(form.email)) return setFormErr('Please check your email address, or leave it empty.');
-    if (!form.consent) return setFormErr('Please agree to the Privacy Notice so we can call you.');
-    setFormErr('');
+    const fail = (field, msg) => {
+      setBadField(field); setFormErr(msg);
+      setTimeout(() => formRef.current?.querySelector(`[name="${field}"]`)?.focus(), 30);
+    };
+    if (!form.name.trim()) return fail('name', 'Please enter your name.');
+    if (!isPhone(form.phone)) return fail('phone', 'Please enter a valid mobile number (10 digits).');
+    if (form.email.trim() && !isEmail(form.email)) return fail('email', 'Please check your email address, or leave it empty.');
+    if (!form.consent) return fail('consent', 'Please tick the box so we can call you.');
+    setFormErr(''); setBadField('');
     addLead({ n: form.name.trim(), p: form.phone.trim(), e: form.email.trim().toLowerCase(), s: intent?.service || 'Something else', src: 'Chatbot', m: userText() || 'Requested a call back from the assistant.' });
     setStage('done');
     botSay([B.done(form.name.trim().split(' ')[0])]);
@@ -133,21 +145,30 @@ export default function ChatPanel({ seed = null, onClose, compact = false, overr
         )}
 
         {!typing && stage === 'form' && (
-          <form className="lead-card" onSubmit={submitLead} noValidate>
+          <form className="lead-card" onSubmit={submitLead} noValidate ref={formRef}>
             <b className="display">{B.form(lawyerWord)}</b>
-            <div className="row gap-8 wrap">
-              <input className="input input-sm grow" style={{ flexBasis: 140 }} aria-label="Your name" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              <input className="input input-sm grow" style={{ flexBasis: 140 }} aria-label="Mobile number" placeholder="Mobile number" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              <input className="input input-sm grow" style={{ flexBasis: '100%' }} type="email" inputMode="email" autoCapitalize="off" spellCheck={false} autoComplete="email" aria-label="Email (optional)" placeholder="Email (optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <div className="lc-fields">
+              <label className="lc-field"><span>Your name</span>
+                <input className="input input-sm" name="name" autoComplete="name" enterKeyHint="next" placeholder="Full name" value={form.name} aria-invalid={badField === 'name'}
+                  onChange={(e) => { setForm({ ...form, name: e.target.value }); if (badField === 'name') { setBadField(''); setFormErr(''); } }} />
+              </label>
+              <label className="lc-field"><span>Mobile number</span>
+                <input className="input input-sm" name="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="+91 98XXX XXXXX" value={form.phone} aria-invalid={badField === 'phone'}
+                  onChange={(e) => { setForm({ ...form, phone: e.target.value }); if (badField === 'phone') { setBadField(''); setFormErr(''); } }} />
+              </label>
+              <label className="lc-field"><span>Email <em>(optional)</em></span>
+                <input className="input input-sm" name="email" type="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="email" enterKeyHint="done" placeholder="you@example.com" value={form.email} aria-invalid={badField === 'email'}
+                  onChange={(e) => { setForm({ ...form, email: e.target.value }); if (badField === 'email') { setBadField(''); setFormErr(''); } }} />
+              </label>
             </div>
-            <label className="check" style={{ fontSize: 12 }}>
-              <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
+            <label className={`check lc-consent${badField === 'consent' ? ' bad' : ''}`}>
+              <input type="checkbox" name="consent" checked={form.consent} onChange={(e) => { setForm({ ...form, consent: e.target.checked }); if (badField === 'consent') { setBadField(''); setFormErr(''); } }} />
               <span>I agree to be contacted about this query as described in the <Link to="/legal/privacy">Privacy Notice</Link>.</span>
             </label>
             {formErr && <p className="error-text" role="alert">{formErr}</p>}
-            <div className="row gap-8 wrap">
-              <button type="submit" className="btn btn-primary btn-sm grow">Request a call back</button>
-              <button type="button" className="btn btn-wa btn-sm grow" onClick={openWhatsApp}>WhatsApp</button>
+            <div className="lc-acts">
+              <button type="submit" className="btn btn-primary btn-sm"><Icon name="phone" size={15} />Request a call back</button>
+              <button type="button" className="btn btn-wa btn-sm" onClick={openWhatsApp}><Icon name="whatsapp" size={15} />Chat on WhatsApp instead</button>
             </div>
           </form>
         )}
