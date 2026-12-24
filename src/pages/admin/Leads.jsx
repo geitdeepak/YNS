@@ -248,14 +248,14 @@ export default function Leads() {
   return (
     <>
       <AdminHeader title="Leads" subtitle="Every enquiry from forms, chatbot, WhatsApp and phone">
-        <button type="button" className="btn btn-outline btn-sm" onClick={exportCsv}><Icon name="upload" size={15} />Export {filtersOn ? `${rows.length} ` : ''}CSV</button>
+        <button type="button" className="btn btn-outline btn-sm export-btn" onClick={exportCsv} aria-label="Export CSV" title="Export CSV"><Icon name="upload" size={15} /><span className="btn-label">Export {filtersOn ? `${rows.length} ` : ''}CSV</span></button>
         <button type="button" className="btn btn-navy btn-sm" onClick={() => setAdding(true)}><Icon name="plus" size={15} />Add lead</button>
       </AdminHeader>
 
       {adding && <AddLeadForm lawyers={settings.lawyers} onCancel={() => setAdding(false)}
         onAdd={(f) => { const l = addLead({ ...f, history: [] }); setAdding(false); reset(); pick(l.id); setFlash('Lead added'); }} />}
 
-      <div className="g4 kpis" style={{ gap: 16 }}>
+      <div className="g4 kpis lead-kpis" style={{ gap: 16 }}>
         {[
           ['all', 'New this week', thisWeek, `${leads.length} in total`, 'plus'],
           ['New', 'Waiting for reply', count((l) => l.st === 'New'), `${count(overdueReply)} past 1 working day`, 'clock', count(overdueReply) > 0],
